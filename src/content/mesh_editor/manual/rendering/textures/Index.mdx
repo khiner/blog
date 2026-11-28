@@ -8,11 +8,11 @@ A texture slot connects an image to a material property. Each slot can use its o
 
 ## Texture assignment
 
-The document network's **Add** menu accepts PNG, JPEG, WebP and KTX2 files as either **Color texture** (sRGB) or **Data texture** (unmodified channel values). Use **Color texture** for base color, emission, specular color, sheen color and diffuse transmission color. The RGB channels are decoded from sRGB. Use **Data texture** for normal maps, roughness, metallic and other numeric inputs. If an imported glTF uses the same image for both purposes, the texture picker can show separate **(sRGB)** and **(Linear)** entries.
+The document graph's **Add** menu accepts PNG, JPEG, WebP and KTX2 files as either **Color texture** (sRGB) or **Data texture** (unmodified channel values). Use **Color texture** for base color, emission, specular color, sheen color and diffuse transmission color. The RGB channels are decoded from sRGB. Use **Data texture** for normal maps, roughness, metallic and other numeric inputs. If an imported glTF uses the same image for both purposes, the texture picker can show separate **(sRGB)** and **(Linear)** entries.
 
 A material's texture slot selects an image. **None** uses the material factor alone. The texture node’s **Properties** show the source and color space. **Used by** lists the assignments. Clicking an owner reveals it in **Nodes**. Deleting a texture disconnects it from every material slot and geometry operation that uses it.
 
-A document texture can also supply an **Image** operation in a geometry procedure. To turn a procedural field into an image for use elsewhere in that procedure, use **Bake**. [Image baking](/MeshEditor/manual/modeling/fields/#image-baking)
+To sample a document texture in a geometry or shader graph, add an **Image** node and choose the texture in its **Image** input. In a geometry graph, **Bake** can also turn a procedural field into an image. [Image sampling](/MeshEditor/manual/modeling/materialx/textures/#image) · [Image baking](/MeshEditor/manual/modeling/fields/#image-baking)
 
 ## UV coordinates and transforms
 
@@ -20,7 +20,7 @@ Each texture slot has its own mapping, even when slots share an image. Scale is 
 
 | Property | Description |
 | --- | --- |
-| **Texture** | Document texture used by this slot. **None** leaves the material factor in control. |
+| **Texture** | Document texture used by this slot. With **None**, only the material factor applies. |
 | **UV set** | Mesh texture coordinate set used by this slot, from 0 to 3. |
 | **UV offset** | Translation in U and V, applied after scale and rotation. |
 | **UV scale** | Multiplier on each coordinate. With **Repeat** wrapping, a scale of 4 tiles the image four times along that axis. |

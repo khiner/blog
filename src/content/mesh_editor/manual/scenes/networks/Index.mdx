@@ -1,21 +1,21 @@
 ---
 path: /MeshEditor/manual/scenes/networks/
-title: "Scene and document networks"
-navTitle: Scene networks
+title: "Scene and document graphs"
+navTitle: Scene graphs
 navOrder: 4
 ---
 
-The document network contains scenes and shared resources. Enter a scene to work with objects, an armature to inspect bones or a mesh to edit its geometry procedure. Click a breadcrumb to return to an enclosing network.
+The document graph shows the scenes and resources in the project. Each scene has its own graph of objects. In **Nodes**, double-click a scene to open it. Click a breadcrumb above the canvas to go back.
 
-Double-click a scene, armature, mesh, subnet or hierarchy instance to open its network. The **Nodes** editor follows the active selection. While viewing a mesh procedure, selecting a different mesh opens that mesh’s procedure. Selecting another instance of the same mesh keeps the procedure open in the context of the new object.
+Double-click an armature to see its bones, a mesh to edit its geometry graph, or a material with a node graph to edit its surface. Double-click a scene subgraph to see its original items, or an instance to see its copies. While a geometry graph is open, selecting another mesh switches to its graph. Selecting another object with the same mesh keeps that graph open for the newly selected object.
 
 ## Resource assignments
 
-The document network’s **Add** menu contains **Scene**, **Material**, **Color texture**, **Data texture**, **Physics material**, **Collision system**, **Collision filter** and **Joint definition**. Inside a scene, **Add** creates mesh primitives, empties, armatures, cameras and lights. Inside a scene subnet it places the new object in that group.
+The document graph’s **Add** menu contains **Scene**, **Material**, **Color texture**, **Data texture**, **Physics material**, **Collision system**, **Collision filter** and **Joint description**. Inside a scene, **Add** creates mesh primitives, empties, armatures, cameras and lights. When a scene subgraph is open, new objects of these types join that subgraph. **Add → Subgraphs** lists scene subgraphs available to instance.
 
-Drag a source node’s output to a compatible input to assign it. To assign an item on another page, right-click the input and choose **Assign**. **Go to** reveals the target on its page, opening the procedure for a geometry target. On a resource, **Used by** lists the owners and sockets that reference it. Click an owner to reveal it.
+Drag a source node’s output to a compatible input to assign it. To assign an item on another page, right-click the input and choose **Assign**. **Go to** reveals the target on its page, opening the geometry graph for a mesh target. On a resource, **Used by** lists the owners and sockets that reference it. Click an owner to reveal it.
 
-An assignment between items on the same page appears as a wire. A socket that refers to another page shows the target's name. For objects sharing a mesh, one object represents the geometry in the network. Its own **Geometry** input is empty. Other objects show the representative as their geometry source. All share its material slots. To give one object its own assignments, right-click its **Geometry** input and choose **Clear** to make a local copy of the shared mesh.
+An assignment between items on the same page appears as a wire. A socket that refers to another page shows the target's name. For objects sharing a mesh, one object represents the geometry in the graph. Its own **Geometry** input is empty. Other objects show the representative as their geometry source. All share its material slots. To give one object its own assignments, right-click its **Geometry** input and choose **Clear** to make a local copy of the shared mesh.
 
 ## Reference sockets
 
@@ -24,35 +24,40 @@ A socket’s chooser lists compatible items. Assigning a parent or shared geomet
 | Reference | Target |
 | --- | --- |
 | Parent, geometry, skin | A parent object, shared mesh, or armature object compatible with the mesh's existing skin. |
-| Constraint target, instance source | An object to follow or a hierarchy to instance. |
+| Constraint target | Object a pose bone follows. |
+| Subgraph | Source of a placed subgraph instance. Reassign it to replace the contents and reset that instance’s exposed values. **Clear** makes the instance unique. [Subgraph instances](/MeshEditor/manual/scenes/hierarchies/#subgraph-instances) |
 | Material slot, texture | A material assigned to geometry or an image texture assigned to a material. |
 | Collider geometry, physics material, collision filter | A contact mesh, its surface response or its collision partner rules. Clearing **Collider geometry** restores the object's own mesh. |
-| Joint body, joint definition | A connected attachment or the joint's shared limits and drives. |
+| Joint body, joint description | A connected attachment or the joint's shared limits and drives. |
 | Trigger filter, trigger member | The collision filter a trigger uses, or an object included in a compound trigger. |
 | Member system, collide system, blocked system | A system the filter belongs to, or a partner system it allows or blocks. |
 
-For a list of references, use its **Add** socket to append a member. Right-click an existing entry and choose **Clear** to remove it. Clearing **Instance source** makes the hierarchy instance independent.
+For a list of references, use its **Add** socket to append a member. Right-click an existing entry and choose **Clear** to remove it.
 
-## Subnets
+<span id="subnets" />
 
-Right-click a scene or document node to open its menu.
+## Subgraphs
+
+Select items on the same graph page, right-click and choose **Collapse into subgraph**. The items become one node on that page. Their transforms, parenting and scene membership stay the same. Select the new node and edit **Name** in **Properties** to name the group.
 
 | Command | Effect |
 | --- | --- |
-| **Group selected**, **Ungroup** | Put the selection in a subnet or return its contents to the enclosing network. Both preserve object transforms and scene membership. |
-| **Enter subnet** | Open a subnet in the canvas. |
-| **Move selected into subnet**, **Move selected to parent** | Move selected items into the target group or up one level. |
+| **Enter** | Opens the subgraph. Double-clicking it has the same effect. |
+| **Move selected into subgraph** | Moves the selected items inside the subgraph you right-clicked. |
+| **Move selected to parent** | Moves the selected items up one graph level. |
+| **Expand** | Returns the subgraph’s items to the enclosing page and selects them. |
+| **Expand all levels** | Also expands instances among those items, including instances inside them. |
 
-Groups can be nested. Moves stay within the same scene or document network. Deleting a group deletes the items inside it. **Ungroup** keeps those items and selects them on the enclosing page.
-
-References between members are visible inside the group. A reference between a member and a node on the enclosing page appears as a socket on the group, labeled with the member's name.
+Moves stay within one scene or document graph. A subgraph can contain other subgraphs. A connection between two of its items is visible inside. A connection to another node on the enclosing page appears on the subgraph node, labeled with the item it belongs to.
 
 ### Exposed properties
 
-1. Right-click an editable property on a subnet member and choose **Expose on subnet**.
-2. Select the subnet. Its new input edits the original property. Edit **Port name** to change the label.
-3. Use **Move up** to reorder the input or **Remove port** to remove it from the group. In a nested subnet, **Expose on parent** makes the property available one level higher. Moving the owner outside the subnet removes ports that can no longer reach that property.
+1. Open the subgraph in **Nodes** and select a member. In **Properties**, right-click a field that you want to edit from outside and choose **Expose on subgraph**.
+2. Select the subgraph. The field now appears under **Input**. Changing it here changes the original item. Use **Port name** for the label, **Move up** to reorder the list or **Remove port** to remove the control and its overrides from all instances.
+3. For a nested subgraph, choose **Expose on parent** to make the field available one level higher. If you move the item outside the subgraph, MeshEditor removes the subgraph inputs that exposed its property.
 
-## Generated hierarchies
+Each exposed property can take a different value on each [instance of the subgraph](/MeshEditor/manual/scenes/hierarchies/#instance-properties).
 
-**Inspect generated instances** on a generating object opens its hierarchy. On a hierarchy instance, **Enter hierarchy** opens the instance root. [Geometry instances](/MeshEditor/manual/modeling/instances/)
+<span id="generated-hierarchies" />
+
+For copies placed by **Instance On Points**, see [Generated instances](/MeshEditor/manual/modeling/instances/#generated-instances).

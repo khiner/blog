@@ -4,20 +4,24 @@ title: "Geometry instances"
 navOrder: 10
 ---
 
-An instance places a copy of a mesh or an object hierarchy at a point. Each point can supply its own rotation and scale.
+An instance places a mesh or the objects in a scene subgraph at a point. Each point can supply its own rotation and scale.
 
 ## Instances on points
 
-Connect a mesh to **Points** on **Instance On Points** to place one copy at each vertex. Faces and edges on this input are ignored. **Mesh To Points** exposes those vertex positions as a point mesh for use elsewhere in the network.
+Connect a mesh to **Points** on **Instance On Points** to place one copy at each vertex. Faces and edges on this input are ignored. **Mesh To Points** exposes those vertex positions as a point mesh for use elsewhere in the graph.
 
-Connect the mesh to copy to **Instance**. To place a hierarchy instead, choose its root in **Prototype**. **Scale** and **Rotation** accept fields evaluated at each point.
+Connect the mesh to copy to **Instance**. A **Prototype** set to a scene subgraph takes precedence over this connection.
+
+**Scale** and **Rotation** are evaluated on the vertices of **Points**. Each instance is scaled along its local axes, rotated and then placed at the vertex position. Rotation is a quaternion in X, Y, Z, W order. A zero quaternion leaves the orientation unchanged.
 
 [Instance On Points inputs and properties](/MeshEditor/manual/modeling/nodes/data/#instanceonpoints)
 
 ## Realize Instances
 
-Connect **Realize Instances** to turn mesh instances into one editable mesh. Realization requires a mesh on **Instance** with **Prototype** left empty. A hierarchy prototype stays a set of generated objects.
+Connect **Realize Instances** to turn mesh instances into one editable mesh. Realization requires a mesh on **Instance** with **Prototype** left empty. A scene subgraph prototype stays a set of generated objects.
 
-## Generated hierarchies
+<span id="generated-hierarchies" />
 
-For a hierarchy prototype, select the generating object in the scene network and choose **Inspect generated instances**. Its generated objects include the prototype’s child lights, rigs and sound sources. [Hierarchy instances](/MeshEditor/manual/scenes/hierarchies/#hierarchy-instances)
+## Generated instances
+
+Display the **Instances** output, select the generating object in the scene graph and choose **Properties → Inspect generated instances**. For a scene subgraph prototype, double-click a generated instance to inspect its objects. Edits to the source subgraph reach its instances. [Subgraph instances](/MeshEditor/manual/scenes/hierarchies/#subgraph-instances)

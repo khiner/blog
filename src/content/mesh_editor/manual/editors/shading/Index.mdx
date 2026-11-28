@@ -12,8 +12,8 @@ Choose a shading mode in the viewport header. **Z** cycles from Solid to Materia
 | --- | --- |
 | **Wireframe** | Edge flow, overlapping parts and bones inside geometry. Adjust X-ray opacity to distinguish depth. |
 | **Solid** | Shape and face orientation under workspace lights. Enable **Backface Culling** to hide back-facing surfaces. |
-| **Material Preview** | Materials and textures under a repeatable studio environment. |
-| **Rendered** | The shot with scene lighting, world and render settings. |
+| **Material Preview** | Materials and textures under studio lighting by default. |
+| **Rendered** | Materials and textures under the scene’s lights and world environment by default. |
 
 Backface visibility also determines which faces you can pick. Wireframe shows both sides. Solid uses its **Backface Culling** toggle. Material Preview and Rendered use each material’s **Double Sided** setting.
 
@@ -26,7 +26,7 @@ To compare two finishes or inspect a color, roughness or normal map on its own, 
 | Property | Description |
 | --- | --- |
 | **X-ray** | The header button or **Alt+Z** toggles X-ray. In Solid and Wireframe the shading popover also has a checkbox beside the **X-ray** slider. |
-| **X-ray opacity** | Sets the opacity of the front surface when X-ray is on. Lower values reveal more of the geometry behind it. Solid and Wireframe each remember their own enable and opacity settings. |
+| **X-ray opacity** | Sets the opacity of the front surface when X-ray is on. Lower values reveal more of the geometry behind it. You can set X-ray and its opacity separately for Solid and Wireframe. |
 
 In mesh Edit mode, enabling X-ray lets you select elements behind the front surface, even at full opacity. In Material Preview and Rendered this uses the Solid X-ray setting. The material stays opaque where it normally would, and hidden edit wires appear dimmed.
 
@@ -53,11 +53,11 @@ In the Solid shading popover, **Solid lighting** contains four independently adj
 | **Specular color** | Color and brightness this light contributes to highlights when **Specular highlights** is on. |
 | **Wrap** | How far this light’s diffuse contribution extends around the surface. Higher values soften the transition into shadow. |
 
-For image-based illumination or authored light objects, use Material Preview or Rendered. [World and environment lighting](/MeshEditor/manual/rendering/world/)
+For image-based illumination or lights placed in the scene, use Material Preview or Rendered. [World and environment lighting](/MeshEditor/manual/rendering/world/)
 
 ## Overlays
 
-Show or hide all guides with the overlays button in the viewport header. Open its arrow to choose individual guides.
+Show or hide all guides with the overlays button in the viewport header. Click the arrow beside the button to choose individual guides.
 
 | Overlay | What it shows |
 | --- | --- |

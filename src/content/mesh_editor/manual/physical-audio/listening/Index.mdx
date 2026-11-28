@@ -31,7 +31,7 @@ Hovering over a bar highlights the same mode across the charts and its frequency
 | **Mode T60s** | Time in seconds for each mode in the model to decay by 60 dB. |
 | **Mode gains** | Strength with which a strike at the selected vertex and angle excites each mode. |
 
-Retuning **Fundamental** or **T60 Scale** under **Synthesis** changes the sound of a recorded strike. The charts continue to show the model's frequencies and decay times.
+Under **Synthesis**, **Fundamental** changes the pitch of synthesized strikes and **T60 Scale** changes their decay time. The charts show the original model frequencies and decay times.
 
 ### WAV export
 
@@ -81,7 +81,7 @@ Select **Document** in **Nodes** and open **Properties**. **Modal synthesis** ap
 
 ## Audio diagnostics
 
-Open **Panels → Debug → Audio** while a scene is sounding.
+Open **Panels → Debug → Audio** while audio is playing.
 
 | Readout | Meaning |
 | --- | --- |
@@ -98,5 +98,5 @@ With surface audio enabled, the **Audio** debug panel also reports sustained con
 | --- | --- |
 | **Voices** | Number of sounding sustained contacts against the voice limit. |
 | **Refused** | Number of contacts left silent because the voice limit was reached. |
-| **Surface tracks** | **Slots** shows occupied tracks, capacity and memory. Surfaces with the same finish can share a track. **Named by voices** counts tracks that sounding contacts are using. **Refused** here counts surfaces that could not obtain a track and therefore sound smooth. |
+| **Surface tracks** | **Slots** shows occupied tracks, capacity and memory. Surfaces with the same finish can share a track. **Named by voices** counts tracks used by active contact sounds. **Refused** counts surfaces for which no track was available. MeshEditor treats those surfaces as smooth when generating contact sound. |
 | **Contact meter** | With `CONTACT_REPORT=1`, **Shocks** counts renewed contacts per second. **Free** is the fraction of samples with the surfaces apart. **bearing** is the fraction of surface samples carrying load. The meter reads **Off** when there are no shocks to report. |

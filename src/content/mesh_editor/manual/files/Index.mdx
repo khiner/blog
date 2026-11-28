@@ -13,19 +13,20 @@ You can also drop files from Finder onto the MeshEditor window. Dropping an OBJ,
 | OBJ, PLY | A mesh with the material or color data supplied by the file. |
 | glTF, GLB | A scene with objects and resources. **File → Save glTF** exports the evaluated scene. |
 | RealImpact | Measured geometry, strike locations and available microphone recordings. |
-| Native project | Modeling procedures, workspace and edit history. |
+| MaterialX (`.mtlx`) | **Export MaterialX** in a material's **Properties** writes its shader graph and surface material. [Shader graphs](/MeshEditor/manual/rendering/materials/shader-graphs/) |
+| Native project | Scene, geometry and shader graphs, workspace and edit history. |
 
 ## External files
 
 Imported meshes, samples and textures use repository-relative or absolute paths. An `asset:/` path refers to generated data stored in the project.
 
-In the document network, **Used by** lists the owners of a resource. Click an owner to find the assignment. [Scene and document networks](/MeshEditor/manual/scenes/networks/)
+In the document graph, **Used by** lists the items that reference a resource and the assignment on each item. Click an item’s name to locate it in **Nodes**. [Scene and document graphs](/MeshEditor/manual/scenes/networks/)
 
 ## Wavefront OBJ and MTL
 
 Choose **File → Import → Wavefront (.obj)**. The file's face groups become one mesh object, named after the file. Faces are triangulated. The importer retains the first UV map and supplied normals. A position with different UVs or normals on either side of a seam becomes separate vertices. Standalone OBJ lines and points are skipped.
 
-Face material groups become material slots. The MTL library supplies diffuse and specular colors, shininess and opacity. A diffuse image supplies base color. A normal map, or a bump image when no normal map is named, supplies the normal texture. A separate opacity map enables alpha blending, but its image is not sampled as an opacity mask.
+Face material groups become material slots. The MTL file defines the diffuse and specular colors, shininess and opacity. MeshEditor uses the diffuse image as the base color texture. For the normal texture, it uses the normal map if one is named, otherwise the bump image. A separate opacity map enables alpha blending. MeshEditor does not sample that image as an opacity mask.
 
 Relative image paths start at the OBJ's directory. Import stops if MeshEditor cannot read a referenced MTL library or a texture used for base color or normals.
 

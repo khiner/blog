@@ -18,13 +18,13 @@ The selected mesh's **Properties → Material** lists its slots. On a glTF mesh 
 
 ## Shared materials
 
-The document network's **Add → Material** creates an unassigned material. Existing materials can be assigned from a mesh's **Assigned material** field or the slot’s socket in **Nodes**. Deleting the material node clears every slot that uses it.
+The document graph's **Add → Material** creates an unassigned material. Existing materials can be assigned from a mesh's **Assigned material** field or the slot’s socket in **Nodes**. Deleting the material node clears every slot that uses it.
 
-Linked instances share the mesh's slots. For a copy with independent assignments, use **Duplicate** (**Shift+D**), then assign a different material. [Duplicates and linked objects](/MeshEditor/manual/scenes/hierarchies/) · [Scene networks and references](/MeshEditor/manual/scenes/networks/)
+Linked instances share the mesh's slots. For a copy with independent assignments, use **Duplicate** (**Shift+D**), then assign a different material. [Duplicates and linked objects](/MeshEditor/manual/scenes/hierarchies/) · [Scene graphs and references](/MeshEditor/manual/scenes/networks/)
 
 ## Material features
 
-These checkboxes appear below the material slots in **Properties → Material**. Enabling a feature on any mesh makes it available for rendering throughout the document. Each material supplies its own strength, color and textures.
+These checkboxes appear below the material slots in **Properties → Material**. Enabling a feature on any mesh makes it available for rendering throughout the document. Each material supplies its own strength, color and textures. On a visible material, a shader graph input for clearcoat, anisotropy, sheen or iridescence also enables the corresponding layer. [Surface inputs](/MeshEditor/manual/rendering/materials/shader-graphs/#surface-inputs)
 
 | Feature | Effect |
 | --- | --- |

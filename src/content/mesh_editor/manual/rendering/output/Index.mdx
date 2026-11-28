@@ -23,7 +23,7 @@ In a project with multiple viewports, command-line screenshots and movies use th
 
 ## Movie recording
 
-**MP4** records the viewport during playback as H.264 video. It requires FFmpeg on `PATH`.
+MeshEditor records viewport playback as H.264 video in an **MP4** file. Recording requires FFmpeg on `PATH`.
 
 ```sh
 ./build/MeshEditor res/examples/FallingCube/FallingCube.gltf --headless --record /tmp/falling-cube.mp4 --play 1
@@ -31,7 +31,7 @@ In a project with multiple viewports, command-line screenshots and movies use th
 
 | Option | Effect |
 | --- | --- |
-| `--record-audio` | Adds the master mix to a movie. For audio alone, use a `.wav` recording path. A sounding object must be excited during the capture to produce sound. |
+| `--record-audio` | Adds the master mix to a movie. For audio alone, use a `.wav` recording path. To record an impact, strike the object or let it collide with another object during capture. |
 | `--fps` | Sets the interactive recording rate, 60 fps by default. Headless recording uses the Timeline frame rate. |
 | `--play` | Sets the playback duration in seconds. At 24 fps, one second of headless recording contains 24 frames. |
 | `--frames` | Limits the number of rendered frames. |
@@ -44,7 +44,7 @@ In Material Preview and Rendered, video capture uses the viewport’s motion blu
 
 ## Audio recording
 
-A `.wav` recording path writes the scene’s master audio at the listener position. `AUDIO_SAMPLE_RATE` sets the sample rate. This command uses the ContactDuration scene from the physical-audio sample submodule.
+Use a filename ending in `.wav` to record the scene’s master audio at the listener position. `AUDIO_SAMPLE_RATE` sets the sample rate. This command uses the ContactDuration scene from the physical-audio sample submodule.
 
 ```sh
 AUDIO_SAMPLE_RATE=48000 ./build/MeshEditor glTF_PhysicalAudio/samples/test/ContactDuration/a_5g.gltf --headless --record /tmp/contact.wav --play 1

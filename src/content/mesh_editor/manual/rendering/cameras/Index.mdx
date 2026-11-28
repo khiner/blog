@@ -4,18 +4,18 @@ title: "Cameras"
 navOrder: 1
 ---
 
-A camera object's transform places and aims the shot. Its projection determines the frame. Each viewport can look through a different camera or show the shot from outside.
+A camera object’s transform sets its position and viewing direction. Its projection determines the frame. Each viewport can look through a different camera or show the camera object from another viewpoint.
 
 ## Camera view
 
-**Scene controls → Scene → Add object → Camera** creates a camera. Its object transform determines the position and direction of the shot.
+**Scene controls → Scene → Add object → Camera** creates a camera.
 
 | Property | Description |
 | --- | --- |
 | **Look through** | Switches the active viewport to the selected camera. The camera gate outlines the area included in a capture. |
 | **Exit camera view** | Restores the previous working view. Appears while looking through the selected camera. |
 
-Orbiting or zooming leaves camera view and starts navigation from the shot. The camera keeps its placement. Use **Look through** to return to it or to switch to another selected camera. The **Extras** overlay shows camera outlines from outside. [Render output](/MeshEditor/manual/rendering/output/)
+Orbiting or zooming exits camera view. Navigation starts from the camera’s position and orientation. The camera itself stays in place. Use **Look through** to return to it or to switch to another selected camera. The **Extras** overlay shows camera outlines from outside. [Render output](/MeshEditor/manual/rendering/output/)
 
 **Scene controls → Camera** sets the lens and orbit target of the working view. To animate a camera object, key its transform or a lens field in **Properties**. [Keyframes and playback](/MeshEditor/manual/animation/)
 

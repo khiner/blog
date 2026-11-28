@@ -20,6 +20,8 @@ An animated field is green between keys and yellow at a key. Orange means its cu
 
 In the viewport, **I** keys position, rotation and scale for every selected object or pose bone. **Alt+I** deletes *all* keys on those items at the current frame in the active clip, including keyed lens or light properties on a selected camera or light. Use the filled diamond to delete just one property's key.
 
+To animate one [subgraph instance](/MeshEditor/manual/scenes/hierarchies/#subgraph-instances) moving through the scene, key its root object. The members share their source animation. Adding or deleting a key on a member copy edits that source channel.
+
 ## Auto keying
 
 **Auto keying** in the Timeline records edits to properties that already have a channel in the active clip. Finishing an edit inserts or updates a key at the current frame. The first key for each property must be added manually.

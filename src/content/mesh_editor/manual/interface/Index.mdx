@@ -8,7 +8,7 @@ navOrder: 2
 
 Open a panel from **Panels**. Drag its tab to a docking region to place it beside another panel or stack their tabs.
 
-**Panels → New Viewport** creates another view of the current scene. Each viewport has its own scene selection, lens, shading and overlays. Move the pointer over a viewport to make it active. Its settings stay selected when you move into **Scene controls**. Toggle its name in **Panels** to hide it and keep its settings. Close its tab to remove it. The document keeps at least one viewport.
+**Panels → New Viewport** creates another view of the current scene. Each viewport has its own scene selection, lens, shading and overlays. Move the pointer over a viewport to make it active. The viewport remains active when you move the pointer into **Scene controls**. Toggle its name in **Panels** to hide it and keep its settings. Close its tab to remove it. The document keeps at least one viewport.
 
 ## Panels
 
@@ -16,7 +16,7 @@ Open a panel from **Panels**. Drag its tab to a docking region to place it besid
 | --- | --- |
 | **Scene controls** | Object tree, object creation, viewport settings and audio device. |
 | **Properties** | Fields and actions for the active item. |
-| **Nodes** | Connections between objects, resources or geometry operations. |
+| **Nodes** | Scene and document graphs, geometry graphs, shader graphs and armature bones. |
 | **Timeline** | Scene time, playback and animation keys. |
 | **History** | Recorded edits and alternate branches. |
 | **Info** | Description of the control under the pointer. |
@@ -48,17 +48,17 @@ Open **Panels → Debug** to view these readouts.
 | Optional | Use the checkbox to enable or clear an override. |
 | Multiple selected objects | On supported fields, hold **Alt** as you begin. Type to give all selected objects the same value. Drag to offset their values together, preserving differences. |
 | Animated | Use the control beside the field to insert or remove a key at the current frame. [Key a property](/MeshEditor/manual/animation/keyframes/) |
-| Subnet member | With its group open in **Nodes**, right-click a supported property and choose **Expose on subnet** to edit it from the group. [Subnet properties](/MeshEditor/manual/scenes/networks/#exposed-properties) |
+| Subgraph member | With the subgraph open in **Nodes**, right-click a supported property and choose **Expose on subgraph**. The field appears on the subgraph and can be overridden on each scene instance. [Exposed properties](/MeshEditor/manual/scenes/networks/#exposed-properties) |
 
 ## Keyboard focus
 
-Point at the editor where you want the shortcut to act. **G** moves the viewport selection or grabs nodes on the node canvas. **I** insets selected faces in mesh Edit mode or inserts transform keys on selected objects in Object mode. Finish editing a text field before using shortcuts.
+Move the pointer over the editor before pressing its shortcut. **G** moves the viewport selection or grabs nodes on the node canvas. **I** insets selected faces in mesh Edit mode or inserts transform keys on selected objects in Object mode. Finish editing a text field before using shortcuts.
 
 | Where | Shortcuts |
 | --- | --- |
 | [Viewport](/MeshEditor/manual/interface/shortcuts/) | **A** selects all. **Alt+A** clears the selection. **G**, **R** and **S** move, rotate and scale. In mesh Edit mode, **1**, **2** and **3** select vertices, edges and faces. |
-| [Nodes](/MeshEditor/manual/interface/nodes/) | **Shift+A** opens **Add**, **Shift+D** duplicates geometry nodes and **L** arranges the network. |
-| [Timeline](/MeshEditor/manual/editors/timeline/) | **Left** and **Right** step one frame. Add **Shift** to jump to the start or end. **Up** and **Down** visit the previous or next key for the selection. |
+| [Nodes](/MeshEditor/manual/interface/nodes/) | **Shift+A** opens **Add**. In a geometry or shader graph, **Shift+D** duplicates the selected nodes. **L** arranges the current graph. |
+| [Timeline](/MeshEditor/manual/editors/timeline/) | **Left** and **Right** step one frame. Add **Shift** to jump to the start or end. **Up** and **Down** jump to the previous or next keyframe for the selection. |
 | Document | **Command+S** saves, **Command+Shift+S** opens **Save as…**, **Command+Z** undoes and **Command+Shift+Z** redoes. |
 
 Some viewport and Timeline shortcuts labeled **Ctrl** also accept **Command** on macOS.

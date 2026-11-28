@@ -16,9 +16,9 @@ The cylinder in **File → glTF Samples → RiggedSimple** bends at **Bone.001**
 
 ## Armature assignment
 
-In the scene network, right-click the mesh object's **Skin armature** socket and choose a rig under **Assign**. **Clear** disconnects the rig and leaves the mesh’s skin weights available for reassignment. The picker lists rigs that use the skeleton the mesh was bound to. Meshes assigned to one rig share its pose. Separate armature objects can share a rest skeleton and pose independently. Editing that shared skeleton affects both rigs.
+In the scene graph, right-click the mesh object's **Skin armature** socket and choose a rig under **Assign**. **Clear** disconnects the rig and leaves the mesh’s skin weights available for reassignment. The picker lists rigs that use the skeleton the mesh was bound to. Meshes assigned to one rig share its pose. Separate armature objects can share a rest skeleton and pose independently. Editing that shared skeleton affects both rigs.
 
-Skin binding and weights come from the imported asset. To bind an unweighted mesh, author the weights in the source asset and import the resulting glTF. Parenting positions the mesh within the hierarchy. Skin weights determine its deformation.
+Skin binding and weights come from the imported asset. To bind an unweighted mesh, assign the joint weights in the source application and import the resulting glTF. Parenting positions the mesh within the hierarchy. Skin weights determine its deformation.
 
 ## Bone attachments
 

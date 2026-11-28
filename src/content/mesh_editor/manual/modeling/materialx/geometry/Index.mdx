@@ -50,7 +50,7 @@ Find the open borders of a mesh.
 
 ### Bump
 
-Tilt a surface normal according to changes in height.
+Tilt a surface normal according to changes in height. Connect **Normal**, **Tangent** and **Bitangent** in the coordinate space of the result. Their world-space defaults are unavailable in MeshEditor graphs.
 
 <OperationPorts
   identifier="bump"
@@ -67,7 +67,7 @@ Tilt a surface normal according to changes in height.
     "Normal, Tangent, Bitangent": "vector3",
     "Output": "vector3",
   }}
-  contexts="face corners, UV bakes, image filters over 0–1 UV coordinates"
+  contexts="face corners, UV bakes, image filters over 0–1 UV coordinates, shaded surfaces"
 />
 
 ### Convert Domain
@@ -174,7 +174,7 @@ Read the mesh’s color. Faces can have different colors on either side of a sha
   rows={[
     ["float, color3, color4"],
   ]}
-  contexts="face corners, vertices on meshes without faces, UV bakes"
+  contexts="face corners, vertices on meshes without faces, UV bakes, shaded surfaces"
 />
 
 ### Geometric Property
@@ -189,12 +189,12 @@ Read a mesh attribute by name.
   properties={{
     "Geomprop": "The name of the mesh attribute to read.",
   }}
-  result="The attribute value at the current element, or the supplied fallback."
+  result="The attribute value at the mesh element or shaded surface point. A missing attribute or a different storage type gives the supplied fallback."
   columns={["Default", "Output"]}
   rows={[
     ["boolean, integer, float, vector2, vector3, vector4, color3, color4", {"sameAs": "Default"}],
   ]}
-  contexts="vertices, edges, faces, face corners, UV bakes"
+  contexts="vertices, edges, faces, face corners, UV bakes, shaded surfaces"
 />
 
 ### Linked
@@ -227,7 +227,7 @@ Read a surface normal.
   fixedTypes={{
     "Output": "vector3",
   }}
-  contexts="vertices, faces, face corners, UV bakes"
+  contexts="vertices, faces, face corners, UV bakes, shaded surfaces"
 />
 
 ### Plane Side
@@ -249,7 +249,7 @@ Classify points relative to a plane defined by a point and normal.
     "Tolerance": "float",
     "Output": "boolean",
   }}
-  contexts="vertices, face corners, UV bakes"
+  contexts="vertices, face corners, UV bakes, shaded surfaces"
 />
 
 ### Position
@@ -265,7 +265,7 @@ Read a point’s coordinates on the mesh.
   fixedTypes={{
     "Output": "vector3",
   }}
-  contexts="vertices, face corners, UV bakes"
+  contexts="vertices, face corners, UV bakes, shaded surfaces"
 >
 
 An object-local position stays the same when the whole object moves. A pattern sampled at that position moves with the object.
@@ -303,7 +303,7 @@ Read a surface tangent.
     "Index": "integer",
     "Output": "vector3",
   }}
-  contexts="face corners, UV bakes"
+  contexts="face corners, UV bakes, shaded surfaces"
 />
 
 ### Texture Coordinate
@@ -323,7 +323,7 @@ Read a mesh UV set. Corners that share a vertex can have different UVs at a seam
   rows={[
     ["vector2, vector3"],
   ]}
-  contexts="face corners, UV bakes, image filters over 0–1 UV coordinates"
+  contexts="face corners, UV bakes, image filters over 0–1 UV coordinates, shaded surfaces"
 />
 
 ## Application

@@ -17,14 +17,14 @@ In Pose mode, select a bone and open **Properties → Bone Constraints**. Choose
 
 ## Constraint properties
 
-Constraints run from top to bottom. Each receives the pose produced by the entry above it.
+MeshEditor applies constraints in list order, starting at the top. Each constraint modifies the result of the previous one.
 
 | Property | Description |
 | --- | --- |
 | **Target** | Object the bone follows. The bone's numbered **Constraint target** inputs in **Nodes** show the same assignments. Select **None** in Properties or clear the input in Nodes to disconnect the target. |
 | **Set Inverse** | Stores the current offset for **Child Of**. Setting **Influence** to 0 before storing the offset preserves the unconstrained placement when influence returns to 1. |
 | **Clear Inverse** | Removes the stored **Child Of** offset. At full influence the bone then matches the target's position and orientation. |
-| **Influence** | Blends between the pose entering this constraint (0) and its fully constrained result (1). |
+| **Influence** | At 0, the pose is unchanged. At 1, the constraint applies in full. Intermediate values blend the two poses. |
 | **X** | Removes this constraint from the bone. |
 
 ## glTF constraints

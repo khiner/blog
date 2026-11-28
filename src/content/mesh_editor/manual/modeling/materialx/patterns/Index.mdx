@@ -6,7 +6,7 @@ navOrder: 6
 
 import OperationPorts from '../OperationPorts'
 
-Use UV coordinates for a pattern that follows an unwrapped surface. For a pattern that runs through the object, connect object-local **Position** to a 3D noise node.
+Use the mesh’s UV coordinates to place a 2D pattern on its surface. For a 3D pattern, connect object-local **Position** to a 3D noise node.
 
 ## Procedural
 
@@ -262,7 +262,7 @@ Build a gradient from color stops.
   identifier="ramp"
   inputs={{
     "Texcoord": "UV coordinates to sample.",
-    "Type": "Standard follows U. Radial follows the angle around the center. Circular follows distance from the center. Box follows square contours.",
+    "Type": "Standard varies along U, Radial by angle around the center, and Circular by distance from the center. Box produces concentric square contours.",
     "Interpolation": "Blend linearly, ease smoothly or step directly between stop colors.",
     "Num Intervals": "Number of active stops.",
     "Interval1–Interval10": "The positions of successive stops along the gradient.",
@@ -475,7 +475,7 @@ Choose and shape a 2D noise pattern.
   inputs={{
     "Texcoord": "UV coordinates to sample.",
     "Frequency": "Frequency per axis. Higher values make smaller features.",
-    "Offset": "Shifts the sample position through the noise.",
+    "Offset": "Offset added to the noise sample coordinates.",
     "Jitter": "Irregularity of the Worley feature points.",
     "Output Min": "Lower bound of the remapped range.",
     "Output Max": "Upper bound of the remapped range.",
@@ -507,7 +507,7 @@ Generate a cellular pattern from nearby points on a plane.
     "Jitter": "How far feature points move from their grid positions.",
     "Cell Style": "Choose a distance pattern or solid cells.",
   }}
-  result="Distance gives the distance to the nearest feature point. Vector outputs also give the second and, with three components, third nearest distances. Solid gives a constant value per cell."
+  result="With Distance, the first component is the distance to the nearest feature point. Additional vector components are the distances to the second and third nearest points. With Solid, the value is constant within each cell."
   fixedTypes={{
     "Texcoord": "vector2",
     "Jitter": "float",
@@ -632,7 +632,7 @@ Choose and shape a 3D noise pattern.
   inputs={{
     "Position": "Position to sample in 3D.",
     "Frequency": "Frequency per axis. Higher values make smaller features.",
-    "Offset": "Shifts the sample position through the noise.",
+    "Offset": "Offset added to the noise sample coordinates.",
     "Jitter": "Irregularity of the Worley feature points.",
     "Output Min": "Lower bound of the remapped range.",
     "Output Max": "Upper bound of the remapped range.",
@@ -664,7 +664,7 @@ Generate a cellular pattern from nearby points in a volume.
     "Jitter": "How far feature points move from their grid positions.",
     "Cell Style": "Choose a distance pattern or solid cells.",
   }}
-  result="Distance gives the distance to the nearest feature point. Vector outputs also give the second and, with three components, third nearest distances. Solid gives a constant value per cell."
+  result="With Distance, the first component is the distance to the nearest feature point. Additional vector components are the distances to the second and third nearest points. With Solid, the value is constant within each cell."
   fixedTypes={{
     "Position": "vector3",
     "Jitter": "float",

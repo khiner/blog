@@ -10,6 +10,10 @@ UV coordinates place an image on a mesh. Each face corner can have its own coord
 
 **Properties → glTF metadata → Mesh source layout** lists the imported attribute sets on each primitive, including UV sets such as **UV0** and **UV1** and color sets such as **COL0**. Each material texture slot selects its UV set independently.
 
+Mesh primitive generators supply UV set 0 when an assigned material uses it, when a downstream **Bake** or field reads UVs, or when another geometry graph reads the mesh. The cube and quad sphere unfold into six squares. The UV sphere maps longitude and latitude across a rectangle. For a bake on sets 1–3, use a mesh that already contains the chosen set.
+
+**Save glTF** writes the UV sets present on the evaluated mesh. If a generated mesh has no UV set 0, a shader graph on that mesh exports with the material’s values. [Shader graph baking](/MeshEditor/manual/files/gltf/#shader-graph-baking)
+
 In **Material Preview** and **Rendered**, the **Texture Coordinates 0** and **Texture Coordinates 1** debug channels display the corresponding UV set across the surface. **None** restores lit shading.
 
 ## Face-corner operations

@@ -5,7 +5,7 @@ navTitle: Shading and instancing
 navOrder: 4
 ---
 
-These nodes change surface data, bake an image or place instances at mesh points. For math, geometry readers and image filters, see the [MaterialX operations](/MeshEditor/manual/modeling/materialx/).
+Connect a mesh to [**Geometry**](/MeshEditor/manual/modeling/nodes/#geometry-input) to edit its surface data, bake an image or convert its vertices to points. For math, geometry readers and image filters, see the [MaterialX operations](/MeshEditor/manual/modeling/materialx/).
 
 <h3 id="flipnormals">Flip Normals</h3>
 
@@ -13,7 +13,6 @@ Reverses the direction the selected faces point.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Faces whose normals will reverse. |
 
 **Output** · Geometry
@@ -24,7 +23,6 @@ Orients neighboring faces consistently toward the outside of a closed shell. On 
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Faces to orient consistently. |
 
 **Output** · Geometry
@@ -35,7 +33,6 @@ Sets or clears sharp marks on the selection. Sharp marks create shading breaks a
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Edges, vertices or faces whose sharp marks or shading will change. |
 | **Sharp** | `Boolean` | Enables a sharp mark or clears it. Acts on selected edges, edges incident to selected vertices, or the flat shading of selected faces. |
 
@@ -47,7 +44,6 @@ Sets the shading of the whole mesh.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Angle** | `Float` | Largest angle between adjacent face normals that remains smooth in **By Angle** mode. |
 
 | Property | Description |
@@ -62,7 +58,6 @@ Rearranges data among the corners of each selected face while keeping the vertic
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Faces whose corner values will be rearranged. |
 | **UVSet** | `Integer` | UV coordinate set to edit when **Attribute** is **UVs**. |
 
@@ -75,11 +70,10 @@ Rearranges data among the corners of each selected face while keeping the vertic
 
 <h3 id="storenamedattribute">Store Named Attribute</h3>
 
-Writes a named mesh attribute. An existing attribute with the same name is replaced.
+Writes a named attribute on the input mesh. An existing attribute with the same name is replaced.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Value** | field of `Float`, `2D Vector`, `Vector`, `4D Vector`, `Color`, `Color with Alpha`, `Integer` or `Boolean` | Field to evaluate on the chosen domain. |
 
 | Property | Description |
@@ -89,13 +83,29 @@ Writes a named mesh attribute. An existing attribute with the same name is repla
 
 **Output** · Geometry
 
+<h3 id="capture">Capture</h3>
+
+Evaluates a field at this point in the geometry graph. Add it from **Add → Attributes → Capture**. Connect its **Geometry** output to the rest of the mesh operations and its **Value** output wherever you need the captured values.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Value** | `Float`, `2D Vector`, `Vector`, `4D Vector`, `Color`, `Color with Alpha`, `Integer` or `Boolean` | Value or field to capture on the input mesh. |
+
+| Property | Description |
+| --- | --- |
+| **Domain** | Elements on which to evaluate **Value**. The choices are **Vertex** (default), **Edge**, **Face** and **Corner**. A field from another domain is converted to the selected domain. |
+
+| Output | Description |
+| --- | --- |
+| **Geometry** | The input mesh with the captured values available to later nodes. |
+| **Value** | The captured field, with the same type as the **Value** input. Connect it directly to a field input. No attribute name is required. |
+
 <h3 id="storeselection">Store Selection</h3>
 
 Stores the selection as a Boolean attribute in its selection or linked field domain.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Selection to write as a named Boolean attribute. |
 
 | Property | Description |
@@ -110,7 +120,6 @@ Writes a field to an image using the input mesh’s UV layout. [Image baking](/M
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Value** | field of `Float`, `2D Vector`, `Vector`, `4D Vector`, `Color` or `Color with Alpha` | Value or field sampled at the mesh surface. |
 | **Uv Set** | `Integer` | Texture coordinates that place the faces in the output image. |
 | **Width** | `Integer` | Horizontal size of the image in pixels. |
@@ -121,11 +130,7 @@ Writes a field to an image using the input mesh’s UV layout. [Image baking](/M
 
 <h3 id="meshtopoints">Mesh To Points</h3>
 
-Creates one point at the position of each mesh vertex.
-
-| Input | Type | Description |
-| --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
+Creates one point at each vertex of the mesh connected to **Geometry**.
 
 **Output** · Points (`Geometry`)
 
@@ -138,17 +143,17 @@ Places an instance at each input point.
 | **Points** | `Geometry` | Geometry whose points supply the instance locations. |
 | **Instance** | `Geometry` | Mesh to place when **Prototype** is empty. |
 | **Scale** | `Vector` field | Size multiplier on each axis, evaluated per point. |
-| **Rotation** | `4D Vector` field | Orientation of the instance, evaluated per point. |
+| **Rotation** | `4D Vector` field | Quaternion (X, Y, Z, W) evaluated per point. A zero value gives the identity rotation. |
 
 | Property | Description |
 | --- | --- |
-| **Prototype** | Object hierarchy to place at the points. When set, this takes precedence over **Instance**. |
+| **Prototype** | Scene subgraph to place at every point. When set, it takes precedence over the **Instance** geometry input. |
 
 **Output** · Instances
 
 <h3 id="realizeinstances">Realize Instances</h3>
 
-Converts mesh instances into editable geometry. For object hierarchies, **Inspect generated instances** opens the generated objects in the scene network.
+Converts mesh instances into editable geometry. Realization requires mesh instances. For a scene subgraph prototype, use [Inspect generated instances](/MeshEditor/manual/modeling/instances/#generated-instances) to open its objects.
 
 | Input | Type | Description |
 | --- | --- | --- |
@@ -156,9 +161,11 @@ Converts mesh instances into editable geometry. For object hierarchies, **Inspec
 
 **Output** · Geometry
 
-<h3 id="subnet">Subnet</h3>
+<span id="subnet" />
 
-Groups nodes behind a shared interface. Its definition supplies the input and output sockets. Each instance can override input defaults. [Subnet interfaces](/MeshEditor/manual/interface/nodes/#geometry-subnets)
+<h3 id="subgraphnode">Subgraph Node</h3>
+
+Uses a shared subgraph whose ports provide the input and output sockets. **Add → Operators → Subgraph Node** starts with an empty subgraph. To reuse an existing definition, choose its name under **Add → Subgraphs**. [Subgraph controls](/MeshEditor/manual/interface/nodes/#subgraphs)
 
 <h3 id="op">Op</h3>
 

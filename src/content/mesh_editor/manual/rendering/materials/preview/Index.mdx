@@ -4,24 +4,26 @@ title: "Material preview"
 navOrder: 4
 ---
 
-Use **Material Preview** to compare finishes under studio lighting and **Rendered** to judge a finish in the shot.
+**Material Preview** and **Rendered** both show the material on the mesh. By default, Material Preview uses studio lighting and Rendered uses the scene’s lights and world environment.
+
+When a material is selected, **Properties → Preview** shows it on a sphere under fixed studio lighting. Selecting a shader operation previews its output. [Shader graph previews](/MeshEditor/manual/rendering/materials/shader-graphs/#preview-and-rendering)
 
 ## Preview lighting
 
 The viewport shading popover controls lighting in **Material Preview** and **Rendered**. **Scene lights** includes the light objects. **Scene world** selects the scene's environment. With **Scene world** off, **Environment** selects a studio image, **Rotation** turns it and **Exposure** adjusts the displayed brightness.
 
-Each mode remembers its lighting settings. **Reset** restores the active mode's lighting defaults. [World and environment lighting](/MeshEditor/manual/rendering/world/)
+Lighting settings are stored separately for each mode. **Reset** restores the active mode's lighting defaults. [World and environment lighting](/MeshEditor/manual/rendering/world/)
 
 ## Debug channels
 
-**Debug → Channel** in the viewport shading popover replaces the lit material with a view of one property. Debug channels are available in **Material Preview** and **Rendered**. Their readouts bypass exposure and tone mapping.
+**Debug → Channel** in the viewport shading popover replaces the lit material with a view of one property. Debug channels are available in **Material Preview** and **Rendered**. Channels show the values used for shading, including the result of a connected shader graph input. Their readouts bypass exposure and tone mapping.
 
 | Property | Description |
 | --- | --- |
 | **None** | Displays the lit material. |
 | **Texture Coordinates 0** | U and V of the first texture coordinate set, displayed as red and green. |
 | **Texture Coordinates 1** | U and V of the second texture coordinate set, displayed as red and green. |
-| **Normal Texture** | Direction sampled from the normal map, in tangent space. |
+| **Normal Texture** | Tangent-space direction supplied by the normal map or the shader graph. |
 | **Geometry Normal** | Surface normal before the normal map is applied. |
 | **Geometry Tangent** | Surface direction along the texture’s U axis. |
 | **Geometry Bitangent** | Surface direction perpendicular to the tangent and normal, along the texture’s V axis. |
@@ -30,9 +32,9 @@ Each mode remembers its lighting settings. **Reset** restores the active mode's 
 | **Alpha** | Coverage after the alpha mode is applied. Opaque surfaces appear white. Masked surfaces show solid white where the mask passes and holes where it fails. Blend shows the combined material, texture and vertex alpha. |
 | **Occlusion** | Ambient occlusion from the material. Darker areas receive less indirect light. |
 | **Emissive** | Color emitted by the surface. |
-| **Base Color** | Base color after combining the material, texture and vertex color, before lighting. |
-| **Metallic** | Metallic factor after texturing. White is fully metallic. |
-| **Roughness** | Surface roughness after texturing. White is the roughest surface. |
+| **Base Color** | Base RGB after applying vertex color, before lighting. |
+| **Metallic** | Metallic fraction. White is fully metallic. |
+| **Roughness** | Base surface roughness. White is the roughest surface. |
 
 ### Material extension channels
 
@@ -46,7 +48,7 @@ Each mode remembers its lighting settings. **Reset** restores the active mode's 
 | **Specular Strength** | Strength of the dielectric reflection. |
 | **Specular Color** | Tint of the dielectric reflection. |
 | **Transmission Strength** | Fraction of light transmitted through the surface. |
-| **Volume Thickness** | Relative thickness across the surface. The green channel of the thickness texture controls the pattern. A positive, untextured thickness appears white. |
+| **Volume Thickness** | Thickness relative to the material’s **Thickness Factor**. A thickness texture or shader graph can vary the result. The view is black when the factor is zero. |
 | **Diffuse Transmission Strength** | Fraction of light transmitted diffusely. |
 | **Diffuse Transmission Color** | Tint of diffusely transmitted light. |
 | **Iridescence Strength** | Amount of thin-film interference in the surface reflection. |

@@ -23,7 +23,7 @@ The surface finish describes the small ridges and depressions that produce sound
 | --- | --- |
 | **Roughness** | Root-mean-square height of the fine surface relief. |
 | **Correlation length** | Characteristic lateral spacing of that relief. At the same height, more closely spaced features make steeper slopes. |
-| **Spectral Slope** | Distribution of roughness across wavelengths. More negative values give less weight to fine detail and sound smoother. |
+| **Spectral Slope** | Distribution of roughness across wavelengths. More negative values reduce fine-scale roughness, producing a smoother contact sound. |
 | **Short wavelength** | Smallest wavelength in the synthesized relief. |
 
 ## Waviness
@@ -37,7 +37,7 @@ Changing the finish preset preserves the waviness settings.
 
 ## Imported surface data
 
-A finish can supply a measured height profile and the distance between samples, or a surface normal map. A finish preset preserves an imported profile and map. When the finish has no normal map, MeshEditor can use the visual material's normal map.
+A surface finish can include a measured height profile and its sample spacing, or a surface normal map. A finish preset preserves an imported profile and map. When the finish has no normal map, MeshEditor can use the visual material's normal map.
 
 Each child collider in a compound body can have a different finish. A child without its own finish inherits one from its rigid-body hierarchy.
 

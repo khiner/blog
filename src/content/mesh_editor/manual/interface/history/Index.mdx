@@ -10,9 +10,9 @@ Select a step in **History** to restore the document to that point. One gesture 
 
 ## History branches
 
-Editing from an earlier step creates a branch and keeps the existing continuation. **History** highlights the current branch. **Undo** goes to the parent step. **Redo** follows the highlighted continuation. Select a step on another branch to switch to it.
+Editing from an earlier step creates a branch. Later edits remain on their original branch. **History** highlights the current branch. **Undo** goes back to the parent step. **Redo** moves one step forward on the highlighted branch. Select a step on another branch to switch to it.
 
-Visiting a history step keeps your current view. To restore the saved scene and panel layout together, use [Revert to Saved](/MeshEditor/manual/projects/#revert-to-saved).
+Selecting a history step preserves the current view. To restore the saved scene and panel layout together, use [Revert to Saved](/MeshEditor/manual/projects/#revert-to-saved).
 
 ## Editing a history step
 
@@ -21,13 +21,14 @@ Expand an editable step, change a value and inspect the preview. Revising the ti
 | Parameter | How to edit it |
 | --- | --- |
 | Object or resource | Choose a named item, or **None** to clear the reference. |
+| Graph connection | Node references show the node title. For a socket or subgraph port, choose its name from the list. |
 | Optional value | Enable its checkbox to set a value or clear it to remove the value. |
 | Choice of forms | Select the form, then edit its fields. |
 | List | **Add** appends an entry. **Remove** drops the last entry. |
 
-If you revise the last saved step in place, save the project again to make the revised step its reopening point. To recover the previous save before saving again, open `Saved.project` directly. [Project files](/MeshEditor/manual/projects/#file-formats)
+If you revise the last saved step in place, save the project again to reopen it at the revised step. To recover the previous save before saving again, open `Saved.project` directly. [Project files](/MeshEditor/manual/projects/#file-formats)
 
-To change a bevel or extrusion while viewing a later stage, edit the [geometry node](/MeshEditor/manual/modeling/geometry-nodes/) in the current procedure.
+To change a bevel or extrusion while viewing a later stage, edit its node in the [geometry graph](/MeshEditor/manual/modeling/geometry-nodes/).
 
 ## History memory
 

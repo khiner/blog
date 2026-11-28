@@ -6,12 +6,16 @@ navOrder: 9
 
 A field supplies a value for each vertex, edge, face or face corner. The kind of element it uses is its *domain*. A literal supplies the same value everywhere.
 
+## Captured fields
+
+[**Capture**](/MeshEditor/manual/modeling/nodes/data/#capture) evaluates a field on its input mesh. Later nodes can use those values even after the geometry changes. For example, capturing **Position** on the **Vertex** domain before **Set Position** gives you each vertex’s position before the move. Use the **Value** output on the branch connected to Capture’s **Geometry** output.
+
 ## Named attributes
 
 | Node | Use |
 | --- | --- |
 | **Store Named Attribute** | Writes a field on the chosen domain, replacing any attribute with the same name. Use a name of 1–63 bytes beginning with a character other than a period. **Geometric Property** (`geompropvalue`) reads it by name and type or supplies a default if it is missing. |
-| **Store Selection** | Saves the selection as a named Boolean attribute. Read it later with **Geometric Property** set to Boolean and connect it to a **Selection** input. Subdividing a selected face carries the stored face selection onto its child faces. |
+| **Store Selection** | Saves the selection as a named Boolean attribute. Read it later with **Geometric Property** set to Boolean and connect it to a **Selection** input. If you subdivide a selected face, the new faces are also selected in the stored attribute. |
 
 ## Attribute domains
 
@@ -37,7 +41,7 @@ Keep UVs on the face-corner domain when faces sharing a vertex need different co
 
 ## Element index and scene time
 
-**Element Index** gives the integer index of the current mesh element. **Frame** gives the current frame and **Time** gives elapsed scene time in seconds. Time-dependent fields update during playback and can drive geometry, instances and colliders.
+**Element Index** is the integer index of the current mesh element. **Frame** is the current frame and **Time** is elapsed scene time in seconds. Fields that use **Frame** or **Time** can change mesh geometry, instances or colliders during playback.
 
 ## Image sampling and filtering
 
@@ -45,7 +49,7 @@ Keep UVs on the face-corner domain when faces sharing a vertex need different co
 
 ## Image baking
 
-**Bake** turns a field or constant into an image using the mesh’s UV layout. The input mesh must contain the chosen UV set. Select the node in the mesh's procedure to preview the result in **Properties → Image**. Connect its output to an **Image** node to sample it elsewhere in the procedure.
+**Bake** turns a field or constant into an image using the mesh’s [UV layout](/MeshEditor/manual/modeling/uvs/#uv-sets). Select the node in the mesh's geometry graph to preview the result in **Properties → Image**. Connect its output to an **Image** node to sample it elsewhere in the graph.
 
 | Setting | Effect |
 | --- | --- |
@@ -55,4 +59,4 @@ Keep UVs on the face-corner domain when faces sharing a vertex need different co
 
 ## Position fields
 
-With **Offset** enabled, **Set Position** adds its vector input to the selected vertex positions. The **Normal** field offsets each vertex along its own normal. Multiplying that field by a scalar controls the displacement distance. The mesh's resolution determines how much detail the displacement can represent.
+With **Offset** enabled, **Set Position** adds its vector input to the selected vertex positions. Connect **Normal** to **Position** to move each selected vertex along its normal. Multiplying that field by a scalar controls the displacement distance. The mesh's resolution determines how much detail the displacement can represent.

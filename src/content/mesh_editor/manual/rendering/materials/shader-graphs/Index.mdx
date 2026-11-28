@@ -1,0 +1,65 @@
+---
+path: /MeshEditor/manual/rendering/materials/shader-graphs/
+title: "Shader graphs"
+navOrder: 5
+---
+
+A shader graph uses MaterialX nodes to vary a material across a surface. Its **Surface** node has an input for each property the graph can control. Linking an input replaces that property's factor and texture with the computed value. Disconnecting it restores the material setting. Every mesh using the material shares the graph.
+
+## Graph editing
+
+1. Select the material in the **Document** graph, or select a mesh and use **Properties → Material → Go to** beside its assigned material.
+2. In the material's **Properties**, choose **Add node graph**. The **Nodes** editor opens the graph with its **Surface** node selected.
+3. Choose an operation from **Add** and drag its output to a **Surface** input. Select the operation to edit its unconnected inputs in **Properties**.
+4. Choose **Material Preview** or **Rendered** in the viewport to see the result on the mesh.
+
+Choose **Open graph** in the material's properties or double-click its node to return to an existing graph. **Ctrl+G** groups selected operations into a subgraph. The single **Surface** node stays at the top level and must be excluded when grouping, duplicating or deleting nodes. [Node editor](/MeshEditor/manual/interface/nodes/) · [MaterialX operations](/MeshEditor/manual/modeling/materialx/)
+
+## Surface inputs
+
+A graph can compute up to eight of the following inputs at once. Leave the others on their material settings.
+
+Scalar inputs take a `float`. A color accepts `color3`, `vector3`, or a `float` repeated across RGB. The two normal inputs accept `vector3` or `color3` in tangent space. To use an RGB normal map directly, sample it as data and map each component from 0–1 to −1–1. A flat tangent-space normal is (0, 0, 1).
+
+| Input | Surface property |
+| --- | --- |
+| `base_color` | Base RGB before multiplication by vertex color. Alpha still comes from the material, its base color texture and vertex alpha. |
+| `metallic` | Metallic fraction, from 0 for a dielectric to 1 for a metal. |
+| `roughness` | Base surface roughness. Lower values produce sharper reflections. |
+| `normal` | Direction used to shade the base surface. |
+| `occlusion` | Fraction of indirect light reaching the layers beneath the clearcoat. A value of 1 leaves them fully lit. |
+| `specular` | Strength of the dielectric specular reflection. |
+| `specular_color` | RGB tint of the dielectric specular reflection. |
+| `iridescence` | Strength of the thin-film interference effect. |
+| `iridescence_thickness` | Thin-film thickness in nanometers. |
+| `sheen_color` | RGB color of the sheen layer. Black gives no sheen. |
+| `sheen_roughness` | Spread of the sheen highlight. |
+| `clearcoat` | Strength of the reflective coating over the base surface. |
+| `clearcoat_roughness` | Roughness of the coating, independent of base roughness. |
+| `clearcoat_normal` | Shading direction for the coating. |
+| `emissive` | RGB light emitted by the surface, multiplied by the material's **Emissive Strength**. |
+| `thickness` | Distance through the volume in mesh-local units, scaled with the object. |
+| `anisotropy_strength` | Amount by which a specular highlight stretches along the surface. |
+| `anisotropy_rotation` | Rotation of the stretch direction in radians, counterclockwise from the surface tangent. |
+
+Linking a clearcoat, sheen, iridescence or anisotropy input enables that layer for rendering. Its strength still determines whether the layer is visible. Alpha mode and cutoff, transmission, index of refraction and volume absorption remain controls on the material. [Base surface](/MeshEditor/manual/rendering/materials/surface/) · [Surface layers](/MeshEditor/manual/rendering/materials/layers/) · [Transparency and transmission](/MeshEditor/manual/rendering/materials/transparency/)
+
+## Preview and rendering
+
+Select the material or **Surface** to see a sphere under fixed studio lighting in **Properties → Preview**. Select an operation to see its first output on the sphere. Scalars appear in grayscale, colors in RGB and vector components as colors mapped from −1 to 1. A matrix has no sphere preview. The preview sphere has its own position, normals, tangents and first UV set. To see a named attribute from a particular mesh, inspect the material on that mesh in the viewport.
+
+In Material Preview and Rendered, MeshEditor evaluates the shader graph on triangle surfaces, including transparent areas. Ray tracing also evaluates the graph where a reflection or lighting ray hits a patterned triangle. For overlapping alpha-blended surfaces, MeshEditor evaluates the graph on the first surface the ray hits and uses the material settings for the layers behind it. Point and line primitives use their material settings.
+
+A surface graph can read mesh-local position and directions, vertex colors, UV sets, named attributes and scene time. To use a selection or another field that depends on mesh connectivity, store it as a named attribute in the geometry graph and read it with **Geometric Property**. A node that fails to evaluate shows its error in **Properties**. [Geometric Property](/MeshEditor/manual/modeling/materialx/geometry/#geompropvalue) · [Field domains](/MeshEditor/manual/modeling/fields/#attribute-domains)
+
+## MaterialX export
+
+**Export MaterialX** in the material's **Properties** writes a MaterialX 1.39 document (`.mtlx`). It contains the operations connected to **Surface**, with each subgraph expanded, and a `gltf_pbr` shader bound to a `surfacematerial`.
+
+For **Safe Divide**, the file includes a small graph of standard MaterialX nodes. **Divide** computes the quotient and **If Equal** returns zero when the divisor is zero. Another MaterialX application can evaluate **Safe Divide** from that definition.
+
+MaterialX export does not support **Truncated Modulo**, **Hyperbolic Sine**, **Hyperbolic Cosine** or **Hyperbolic Tangent**. Export stops before writing the file if a **Surface** input depends on one of these operations, directly or indirectly. The terminal message identifies the operation by its MaterialX name (`truncatedmodulo`, `sinh`, `cosh` or `tanh`).
+
+Unconnected inputs use the material’s supported numeric and color properties. To export a texture from a material slot, assign the texture to an **Image** node and connect its output to the corresponding **Surface** input. The document references external images by path and other images by their texture name.
+
+MeshEditor opens editable shader graphs from [native projects](/MeshEditor/manual/projects/). MaterialX is an export format. For a glTF or GLB scene, **File → Save glTF** bakes the connected inputs into textures. [Shader graph baking](/MeshEditor/manual/files/gltf/#shader-graph-baking)

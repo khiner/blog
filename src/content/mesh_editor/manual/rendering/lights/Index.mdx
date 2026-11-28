@@ -59,4 +59,4 @@ The keyframe control beside **Size** keys the outer cone angle. The one beside *
 | **Infinite range** | Removes the distance cutoff. The light still weakens with distance. Turning this off sets **Range** to 100 m. |
 | **Range** | Distance in meters at which illumination fades to zero. Shown when **Infinite range** is off. Setting it to zero turns **Infinite range** back on. |
 
-Native projects can store both area light types. glTF export reports an error if the scene contains an area light. [glTF import and export](/MeshEditor/manual/files/gltf/)
+Native projects can store both area light types. glTF export writes an area light as a node without a light. [glTF import and export](/MeshEditor/manual/files/gltf/)

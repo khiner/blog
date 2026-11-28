@@ -5,7 +5,7 @@ navTitle: Deformation
 navOrder: 3
 ---
 
-Deformation nodes move vertices in the input mesh. **Selection** accepts a `Boolean` field or a stored selection. Where available, **Frame Position**, **Frame Rotation** and **Frame Scale** place the mesh in the coordinate system for the edit.
+Deformation nodes move vertices of the mesh connected to [**Geometry**](/MeshEditor/manual/modeling/nodes/#geometry-input). **Selection** accepts a `Boolean` field or a stored selection. Where available, **Frame Position**, **Frame Rotation** and **Frame Scale** place the mesh in the coordinate system for the edit.
 
 **Output** · Every node on this page produces the deformed **Geometry**.
 
@@ -15,7 +15,6 @@ Smooths the selection by moving each vertex toward the average position of its n
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Vertices to smooth. |
 | **Factor** | `Float` field | Fraction of the distance toward the neighbor average to move on each pass. |
 | **Repeat** | `Integer` | Number of smoothing passes. |
@@ -29,7 +28,6 @@ Moves vertices along their normals.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Vertices to displace along their normals. |
 | **Distance** | `Float` field | Signed displacement along the normal. Positive values expand an outward-facing surface and negative values shrink it. |
 | **Even** | `Boolean` | Compensates for the angle between adjacent faces to maintain thickness at corners. |
@@ -40,7 +38,6 @@ Displaces selected vertices in a repeatable random pattern.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Vertices to displace. |
 | **Amount** | `Float` field | Maximum displacement in mesh-local units. |
 | **Uniform** | `Float` | Controls variation in distance. At 0 the distance varies between vertices. At 1 every vertex moves the full amount. |
@@ -53,7 +50,6 @@ Redistributes vertices at equal intervals along a path.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Path of vertices to redistribute. |
 | **Factor** | `Float` | Fraction of the correction from the original positions to evenly spaced positions. |
 | **X** | `Boolean` | Allows the operation to change the X coordinate. Disable it to preserve that coordinate. |
@@ -70,7 +66,6 @@ Smooths the shape of an edge loop.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Edge loops to smooth. |
 | **Iterations** | `Integer` | Number of smoothing passes. |
 | **Even Spacing** | `Boolean` | Redistributes vertices at equal intervals along the smoothed curve. |
@@ -85,7 +80,6 @@ Fits the vertices of a path to a curve through the selected anchor vertices.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Anchor vertices through which the curve passes. |
 | **Factor** | `Float` | Fraction of the displacement from the original positions to the fitted curve. |
 | **Extend** | `Boolean` | Continues the fit beyond the outer selected anchors. |
@@ -105,7 +99,6 @@ Fits an edge loop to a circle. The viewport command is **To Circle**.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Loop to fit to a circle. |
 | **Factor** | `Float` | Fraction of the displacement toward the circle. |
 | **Radius** | `Float` | Radius of the circle. Zero uses the fitted radius. |
@@ -125,7 +118,6 @@ Moves the vertices of each selected face toward a common plane.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Faces to flatten individually. |
 | **Factor** | `Float` | Fraction of the correction toward the plane on each pass. |
 | **Repeat** | `Integer` | Number of flattening passes. |
@@ -136,7 +128,6 @@ Projects each selected region onto a plane.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Regions to project onto a plane. |
 | **Factor** | `Float` | Fraction of the distance each vertex moves toward the plane. |
 | **View Normal** | `Vector` | Direction perpendicular to the plane in **View** mode, expressed in frame coordinates. |
@@ -157,7 +148,6 @@ Moves vertices onto a sphere.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Vertices to move toward the target radius. |
 | **Factor** | `Float` | Fraction of the change from each vertex’s starting distance to the target radius. |
 | **Center** | `Vector` | Center of the sphere in frame coordinates. |
@@ -172,7 +162,6 @@ Moves vertices toward or away from a point.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Vertices to move toward or away from the center. |
 | **Distance** | `Float` | Positive values move each vertex toward the center. Negative values move it away. |
 | **Center** | `Vector` | Point toward which the vertices move, in frame coordinates. |
@@ -186,7 +175,6 @@ Displaces vertices sideways within the shear plane.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Vertices affected by the shear. |
 | **Angle** | `Float` | Angle of the shear. The displacement increases with distance from the line through **Center** parallel to **Direction**. |
 | **Center** | `Vector` | Point on the line that stays fixed, in frame coordinates. |
@@ -202,7 +190,6 @@ Curves the selection around a center.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Vertices to curve. Their extent sets the range when **Auto Range** is enabled. |
 | **Angle** | `Float` | Total angle of the warp across its range. |
 | **Offset Angle** | `Float` | Rotates the direction along which the range is measured within the warp plane. |
@@ -221,7 +208,6 @@ Bends the selection along an axis.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Vertices to bend. |
 | **Angle** | `Float` | Total change in direction over the bend distance. |
 | **Radius** | `Float` | Distance along the bend axis over which the full angle is reached. |
@@ -239,7 +225,6 @@ Slides each selected vertex along one of its edges.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Vertices to slide along incident edges. |
 | **Factor** | `Float` | Travel along the edge as a fraction of its length. |
 | **Direction** | `Vector` | Direction in frame coordinates used to choose an incident edge. |
@@ -257,7 +242,6 @@ Slides an edge loop along adjacent edges.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Edge loop to slide. |
 | **Factor** | `Float` | Fraction of the travel along the neighboring edges. The sign chooses the side. |
 | **Direction** | `Vector` | Direction in frame coordinates that identifies the positive side at the reference vertex. |
@@ -275,7 +259,6 @@ Aligns pairs of vertices across a symmetry plane.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Vertices to align across the symmetry plane. |
 | **Threshold** | `Float` | Maximum distance from a reflected position at which two vertices can form a pair. |
 | **Factor** | `Float` | At 0 the reference side stays in place. At 1 the opposite side stays in place. At 0.5 both move equally. |
@@ -292,7 +275,6 @@ Translates, rotates and scales the selected vertices in frame coordinates.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Selection** | `Boolean` field | Vertices to translate, rotate, scale or reflect. |
 | **Delta Position** | `Vector` | Translation applied to the selected vertices. |
 | **Delta Rotation** | `4D Vector` | Rotation applied about the pivot. |
@@ -309,7 +291,6 @@ Sets or offsets the coordinates of selected vertices.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Position** | `Vector` field | Position or displacement vector evaluated for each selected vertex, in mesh-local coordinates. |
 | **Selection** | `Boolean` field | Vertices whose positions can change. Unselected vertices keep their coordinates. |
 | **Offset** | `Boolean` | Adds **Position** to each vertex’s coordinates. When disabled, **Position** replaces the coordinates. |

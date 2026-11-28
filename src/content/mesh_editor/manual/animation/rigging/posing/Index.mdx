@@ -4,15 +4,15 @@ title: "Bone poses"
 navOrder: 2
 ---
 
-In Pose mode, moving a bone carries its descendants. A skinned mesh follows according to its joint weights.
+In Pose mode, moving a bone also moves its descendants. Each skinned vertex moves according to its joint weights.
 
 ## Pose transforms
 
 **Ctrl+Tab** toggles Pose mode on the active armature. Click a bone to select it or **Shift**-click to extend the selection. The **Bones** overlay in **Wireframe** shows bones through the mesh.
 
-**R** rotates a pose bone about its head. With **Local** orientation, X and Z bend the bone and Y twists it. The rest roll determines the local X and Z axes.
+**R** rotates a pose bone about its head. With **Local** orientation, rotation about X or Z tilts the bone. Rotation about Y twists it about its length. The rest roll determines the local X and Z axes.
 
-When a parent and child are both selected, a viewport transform acts on the parent and the child follows. To pose the child relative to its parent, select the child alone.
+When a parent and child are both selected, the viewport transform applies to the parent. The child inherits that transform. To pose the child relative to its parent, select the child alone.
 
 The selected pose bone’s **Transform** panel shows its offsets from the rest pose.
 
@@ -26,7 +26,7 @@ The selected pose bone’s **Transform** panel shows its offsets from the rest p
 
 Selecting a bone shows its keyframes on the [Timeline ruler](/MeshEditor/manual/editors/timeline/#frame-navigation). With several bones selected, each keyed frame appears once. Press **Up** in the Timeline to jump to the previous marked frame or **Down** to jump to the next.
 
-In the viewport, **I** keys position, rotation and scale for the selected bones at the current frame of the active clip. Descendants follow an animated parent even when they have no keys of their own.
+In the viewport, **I** keys position, rotation and scale for the selected bones at the current frame of the active clip. Descendants inherit the parent’s animated transform even when they have no keys of their own.
 
 **Alt+I** removes all keys on the selected bones at the current frame in the active clip. To key a single property, use the control beside the field. **Targets** in the Timeline's playback options identifies which joints have keys. [Keyframes and animation clips](/MeshEditor/manual/animation/keyframes/)
 

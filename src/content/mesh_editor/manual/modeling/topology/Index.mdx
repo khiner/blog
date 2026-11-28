@@ -14,7 +14,7 @@ Topology tools add, remove or reconnect mesh elements. In **Edit** mode, right-c
 | **Extrude Individual Faces** | Extrudes each face with its own sides. |
 | **Extrude Edges** | Builds a strip of faces along the selected edges. |
 | **Extrude Vertices** | Joins each selected vertex to its extruded copy with an edge. |
-| **Revolve** | Sweeps the selection around an axis. **Angle** and **Steps** control the sweep. An axial offset produces a screw shape. After a full turn, the first and last sections may overlap. |
+| **Revolve** | Sweeps the selection around an axis. On the resulting **Extrude** node, **Center** and **Axis** place the axis, and **Angle** and **Steps** control the sweep. Increase **Offset Scale** to advance along the axis and form a screw. After a full turn the first and last sections may overlap. |
 
 Drag after extruding to place the new vertices. [Extrude node settings](/MeshEditor/manual/modeling/nodes/topology/#extrude)
 
@@ -43,7 +43,7 @@ Drag after extruding to place the new vertices. [Extrude node settings](/MeshEdi
 | Command | Result |
 | --- | --- |
 | **Knife** | Orient the view, point to the start of the cut and press **K**. Move to the other end of the segment and click to cut the mesh along its projection. **Esc** cancels. |
-| **Bisect** | Cuts at a plane. **Clear Inner** and **Clear Outer** discard the corresponding sides. The **Bisect Fill** subnet can cap the cut. |
+| **Bisect** | Cuts at a plane. **Clear Inner** and **Clear Outer** discard the corresponding sides. The **Bisect Fill** subgraph can cap the cut. |
 | **Connect Vertex Path** | Cuts an edge path through faces between selected vertices. The geometry node is **Connect Vertices**. |
 | **Poke Faces** | Connects each face’s corners to a new center vertex. **Offset** moves the center along the normal. |
 | **Subdivide** | Splits selected edges and faces using a cut count or maximum edge length. |

@@ -12,7 +12,7 @@ Set build options before the command, as in `PROFILE=1 ./script/Build --release`
 
 | Build option | Effect |
 | --- | --- |
-| `VALIDATE_ACTIONS=1` | Automatically validate the latest committed state once the frame settles. Requires a debug build. |
+| `VALIDATE_ACTIONS=1` | Automatically run [replay validation](#replay-validation) on the latest committed state. Requires a debug build. |
 | `PROFILE=1` | Enable CPU and GPU timing reports for [viewport benchmarks](/MeshEditor/manual/advanced/benchmarks/#viewport-and-editing-benchmarks). |
 | `SURFACE_AUDIO=1` | Enable sustained-contact sound for [sliding and rolling](/MeshEditor/manual/physical-audio/contact/#sustained-contact). |
 
@@ -20,7 +20,7 @@ Set build options before the command, as in `PROFILE=1 ./script/Build --release`
 
 Run `./script/Build --test`, then `./build/tests/MeshEditorTests`. The glTF round-trip cases use the sample submodules. To run a single case, pass its test name or a quoted name pattern.
 
-To test whether Metal reuses compiled pipelines on a second launch, build the test with `cmake --build build --target MeshEditorPipelineCacheTest`, then run `./script/ValidatePipelineCache`.
+To check that Metal can write, read and replace a pipeline archive, build `cmake --build build --target MeshEditorPipelineCacheTest`, then run `./script/ValidatePipelineCache`.
 
 ## Metal shader validation
 
@@ -32,7 +32,7 @@ Run `script/ImportEeveeLut BLENDER_SOURCE --verify` to check MeshEditor’s ligh
 
 ## Replay validation
 
-In a debug build, choose **History → Validate history** to check the current history step. Build with `VALIDATE_ACTIONS=1 ./script/Build` to run the check automatically when the editor settles after a commit. Edits that finish before the same frame settles are checked together at their latest state.
+In a debug build, choose **History → Validate history** to check the current history step. Build with `VALIDATE_ACTIONS=1 ./script/Build` to run the check automatically after edits are committed. MeshEditor waits for the edit gesture and any pending modal solves to finish, and for the viewport and interface to update. If several edits finish before the check runs, MeshEditor validates their combined result.
 
 MeshEditor reconstructs the current step twice. It replays the edits leading to that step (`replay`), then opens the stored state directly (`stored`). Each result must match the live document byte for byte. MeshEditor applies the current workspace to both and checks that the two restored workspaces match.
 
@@ -51,7 +51,7 @@ A failed check stops MeshEditor. Read the `[validation]` messages in the termina
 | --- | --- |
 | Open or replay error | The reason the document could not be restored. During replay, `Action replay differs in` gives the action error or names the first part of the document that differs. |
 | Document or workspace mismatch | `replay state`, `stored state` or `replay/stored workspace`, followed by the first differing byte and the expected and actual sizes in bytes. |
-| Pixel mismatch | The image name, first differing pixel `(x, y)` and channel (0–3 for blue, green, red and alpha). Two PNGs show the live and restored images. For example, `stored-app` writes `MeshEditor-validation-live-app.png` and `MeshEditor-validation-stored-app.png`. A replay mismatch uses `replay` in the second filename. A viewport mismatch uses `viewport` in both filenames. |
+| Pixel mismatch | The image name, first differing pixel `(x, y)` and channel (0–3 for blue, green, red and alpha). Two PNGs show the live and restored images. For a `stored-app` mismatch, MeshEditor saves `MeshEditor-validation-live-app.png` and `MeshEditor-validation-stored-app.png`. A replay mismatch uses `replay` in the second filename. A viewport mismatch uses `viewport` in both filenames. |
 | Image size mismatch | The image name and the expected and actual dimensions. This check stops before PNGs are written. |
 
 For a restore or replay failure, a document or workspace mismatch, or a pixel mismatch, MeshEditor also saves `MeshEditor-validation.actions`. Open that archive with the same build to replay the edits.

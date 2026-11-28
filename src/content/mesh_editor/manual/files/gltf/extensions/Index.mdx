@@ -29,7 +29,7 @@ Select a material in its slot to inspect the factors, colors and textures used o
 | `KHR_materials_sheen` | Grazing reflection with its own color and roughness. |
 | `KHR_materials_ior` | Material index of refraction. |
 | `KHR_materials_dispersion` | Wavelength-dependent refraction. |
-| `KHR_materials_transmission` | Light transmitted through a specular surface. Review glass under the intended raster or ray-traced transmission settings. |
+| `KHR_materials_transmission` | Light transmitted through a specular surface. |
 | `KHR_materials_diffuse_transmission` | Amount and color of diffusely transmitted light. |
 | `KHR_materials_volume` | Thickness, attenuation color and attenuation distance. |
 | `KHR_materials_clearcoat` | Coating strength, roughness and normal. |
@@ -41,7 +41,7 @@ Select a material in its slot to inspect the factors, colors and textures used o
 
 | Extension | Behavior |
 | --- | --- |
-| `KHR_lights_punctual` | Imports and exports directional, point and spot lights. Rectangle and ellipse area lights require native project storage. |
+| `KHR_lights_punctual` | Imports and exports directional, point and spot lights. A rectangle or ellipse area light exports as a node without a light. Use a native project to keep area lights. |
 | `EXT_lights_image_based` | Each scene retains its light rotation and intensity. For a file with several scene environments, MeshEditor uses the default source scene’s light images for all of them. |
 | `KHR_node_visibility` | Stores node visibility and supports animated visibility. A hidden parent with visible descendants cannot retain that independent visibility on export. |
 | `KHR_animation_pointer` | Animates properties such as a camera’s field of view, a light’s intensity or a texture’s rotation. Channels targeting unsupported property paths are skipped. Open **Targets** in the Timeline playback options to see the channels MeshEditor imported. [Animatable properties](/MeshEditor/manual/animation/keyframes/#animated-properties) |
@@ -50,7 +50,7 @@ Select a material in its slot to inspect the factors, colors and textures used o
 
 | Extension | Behavior |
 | --- | --- |
-| `KHR_physics_rigid_bodies` | Maps motion, mass, inertia, collision materials, filters, colliders, triggers and joint definitions into the physics network. [Rigid bodies](/MeshEditor/manual/physics/rigid-bodies/) · [Collisions](/MeshEditor/manual/physics/collisions/) · [Joints](/MeshEditor/manual/physics/joints/) |
+| `KHR_physics_rigid_bodies` | Imports and exports rigid bodies, mass and inertia, collision materials and filters, colliders, triggers and joint descriptions. [Rigid bodies](/MeshEditor/manual/physics/rigid-bodies/) · [Collisions](/MeshEditor/manual/physics/collisions/) · [Joints](/MeshEditor/manual/physics/joints/) |
 | `KHR_implicit_shapes` | Exchanges box dimensions, sphere radius, capsule and cylinder height and end radii, and plane extents and sidedness. [Collider shapes](/MeshEditor/manual/physics/collisions/) |
 | `KHR_audio_rigid_bodies` | Stores acoustic materials, modes, excitation surfaces, mass properties and scales. Surface finishes can reference relief textures or sampled height profiles with spacing. |
 

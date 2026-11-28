@@ -7,11 +7,11 @@ navOrder: 1
 
 Generators use object-local dimensions. Enable **Display** to inspect the mesh a node produces.
 
-**Output** · Every node on this page produces **Geometry**.
+**Output** · Every node on this page produces **Geometry**. **Cylinder** and **Boolean** also have [selection outputs](/MeshEditor/manual/modeling/geometry-nodes/#selection-outputs).
 
 <h3 id="source">Source</h3>
 
-Supplies the mesh's original vertices, edges and faces before any procedure edits.
+Supplies the mesh's original vertices, edges and faces before any graph edits.
 
 <h3 id="plane">Plane</h3>
 
@@ -101,13 +101,19 @@ Creates a cylinder, tapered cylinder or cone.
 | **Top Radius** | Optional radius of the upper end. A value of zero produces a cone. |
 | **Cap** | **None** leaves the ends open. **Face** creates polygon caps. **Fan** caps each end with triangles meeting at its center. |
 
+| Selection output | Selected elements |
+| --- | --- |
+| **Top** | Top cap faces, or the top ring of vertices for an open end. On a cone, the tip vertex. |
+| **Bottom** | Bottom cap faces, or the bottom ring of vertices for an open end. |
+| **Side** | Faces between the two ends, including the triangular sides of a cone. |
+
 <h3 id="objectinfo">Object Info</h3>
 
 Outputs the referenced object's mesh in its local coordinates.
 
 | Property | Description |
 | --- | --- |
-| **Object** | Mesh object to read. A missing mesh or one shared with the current procedure gives empty geometry. |
+| **Object** | Mesh object to read. A missing mesh or one shared with the current graph gives empty geometry. |
 
 <h3 id="join">Join</h3>
 
@@ -130,6 +136,13 @@ Combines closed solids or regions lying in one plane.
 | --- | --- |
 | **Operation** | **Union** keeps the combined volume, **Difference** subtracts each cutter and **Intersection** keeps the shared volume. |
 | **Space** | Object whose placement applies to **Mesh 1**. Leave empty to keep **Mesh 1** in place. |
+
+| Selection output | Selected elements |
+| --- | --- |
+| **Intersection** | Edges where a face from the first solid meets a face from the second solid in the result. |
+| **Mesh 2** | Result faces from a solid connected to the **Mesh 2** input. |
+
+These selection outputs apply to closed solids. A planar Boolean produces the combined region without these fields.
 
 <h3 id="minkowski">Minkowski</h3>
 
@@ -158,10 +171,9 @@ Creates a surface where a scalar field crosses a threshold. The surface closes a
 
 <h3 id="project">Project</h3>
 
-Projects the mesh silhouette onto a plane, producing a face for each outline.
+Projects the silhouette of the mesh connected to [**Geometry**](/MeshEditor/manual/modeling/nodes/#geometry-input) onto a plane, producing a face for each outline.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` | Mesh supplied to this operation. |
 | **Point** | `Vector` | Point on the projection plane in mesh-local coordinates. |
 | **Normal** | `Vector` | Direction of projection and normal to the projection plane. |

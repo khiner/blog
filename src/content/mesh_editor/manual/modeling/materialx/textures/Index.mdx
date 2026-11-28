@@ -184,7 +184,7 @@ Project a still image along each axis and blend the three according to surface o
 
 ### Blur
 
-Soften detail in an image or a field that uses one UV coordinate set. For a field that reads mesh geometry or combines several UV sets, [bake the field to an image](/MeshEditor/manual/modeling/fields/#image-baking) first. A nonzero blur of an image or varying field has a preview in **Properties → Image**.
+Soften detail in an image or a field that uses one UV coordinate set. For a field that reads mesh geometry or combines several UV sets, [bake the field to an image](/MeshEditor/manual/modeling/fields/#image-baking) first. In a geometry graph a nonzero blur of an image or varying field has a preview in **Properties → Image**. In a shader graph the output passes through unchanged for any **Size**.
 
 <OperationPorts
   identifier="blur"
@@ -228,7 +228,7 @@ Turn a height field into a normal map. The height must be available at neighbori
 
 ### Facing Ratio
 
-Measure how directly a surface faces the viewer. Supply the view direction and normal in the same coordinate space.
+Measure how directly a surface faces the viewer. Connect **Viewdirection** and **Normal** in the same coordinate space. Their world-space defaults are unavailable in MeshEditor graphs.
 
 <OperationPorts
   identifier="facingratio"

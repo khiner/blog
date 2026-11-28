@@ -4,7 +4,7 @@ title: "MaterialX operations"
 navOrder: 12
 ---
 
-In a geometry network, choose a MaterialX operation from **Add**. Its output can drive a node input, such as **Position** or **Selection**, or supply an image to a sampler.
+Geometry and shader graphs share the MaterialX operations in the **Add** menu. In a geometry graph, connect an operation’s output to a field input such as **Position** or **Selection**. In a shader graph, connect it to a **Surface** input such as `roughness` or `base_color`. [Shader graphs](/MeshEditor/manual/rendering/materials/shader-graphs/)
 
 ## Sockets and supported types
 
@@ -20,7 +20,7 @@ Use **Node** to switch operations. Sockets that share a name keep compatible con
 | --- | --- |
 | Unlinked input | Enter a number, vector or color. If the input accepts several types, choose one beside the field to convert its current value. |
 | Geometric input | Some unlinked sockets read a mesh property, such as the first UV set. The inspector names the property. Connect an explicit value to replace it. |
-| Linked input | The wire supplies the value. Disconnect it to use the local value again. |
+| Linked input | The input uses the connected output’s value. Disconnect it to use the local value again. |
 | Image input | Choose a document texture or **None** for the node’s default. Inputs that accept images or values offer **Image** when the document contains a texture. |
 | Text and choice properties | Enter text or choose an option in the inspector. |
 | **Output type** | Choose the result type when the same inputs allow several. |
@@ -32,15 +32,15 @@ Compatible types can connect directly. Use **Convert** when you want a particula
 | What the operation needs | What to check |
 | --- | --- |
 | One value for the entire operation | Supply a constant to a single-value input. A varying field supplies a different value at each point. |
-| A mesh attribute or selection | Check the name, type and domain on the mesh that reaches the node. On **Convert Domain**, specify the source domain when it is ambiguous. |
-| Texture coordinates or neighboring samples | For a mesh texture, check the UV set. To smooth a pattern that depends on the mesh, bake it to an image before connecting **Blur**. |
-| A coordinate space or view direction | **Position**, **Normal** and **Surface Tangent** read mesh-local values in either **model** or **object** space. Choosing **world** for these reads is unsupported. Use **Transform Matrix** with an explicit matrix to apply a known transformation. **Facing Ratio** needs both a surface normal and a direction from the viewer to the surface. |
+| A mesh attribute or selection | In geometry graphs, check the name, type and domain of the field. On **Convert Domain**, specify the source domain when it is ambiguous. For shading, store the field in a named mesh attribute and read it with **Geometric Property**. |
+| Texture coordinates or neighboring samples | For a texture, check the UV set. To smooth a field that depends on mesh geometry, bake it to an image before applying **Blur** in the geometry graph. In shader graphs **Blur** passes its input through. |
+| A coordinate space or view direction | **Position**, **Normal** and **Surface Tangent** read mesh-local values in either **model** or **object** space. For world-space coordinates or directions, use **Transform Matrix** with the appropriate transformation. **Facing Ratio** needs an explicit surface normal and view direction in the same space. |
 
 ## Library coverage
 
-The geometry **Add** menu offers **184 operations in 16 families**, including MeshEditor operations for mesh selections and fields. **Blur** also accepts images.
+The geometry and shader **Add** menus list the same 184 MaterialX operations in 16 families. **Adjacent**, **Boundary**, **Convert Domain**, **Curvature**, **Edge Loop**, **Edge Ring**, **Element Index**, **Linked** and **Selection Attribute** require mesh elements and can only supply values in a geometry graph.
 
-MaterialX operations unavailable in geometry networks include `bitangent`, `viewdirection`, `geompropvalueuniform`, `gooch_shade`, `surface_unlit`, `surfacematerial` and `volumematerial`. For surface shading and lights, see [Materials](/MeshEditor/manual/rendering/materials/) and [Scene lighting](/MeshEditor/manual/rendering/lighting/).
+The bundled libraries also define `bitangent`, `viewdirection`, `geompropvalueuniform`, `gooch_shade`, `surface_unlit`, `surfacematerial` and `volumematerial`. These are absent from both menus. Every MeshEditor shader graph has a [Surface output node](/MeshEditor/manual/rendering/materials/shader-graphs/#surface-inputs).
 
 ## In this section
 

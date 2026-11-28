@@ -12,17 +12,19 @@ An attachment's position sets its pivot. Its orientation sets the local X, Y and
 
 Select a joint node in an imported physics scene and open **Properties → Physics → Joint**.
 
-- **Connected node** supplies the attachment opposite the joint node. Place each node's origin at its intended pivot. Choose a node on a different body, or a node outside a rigid-body hierarchy for a fixed world anchor. Choosing **None** disconnects the joint.
-- **Definition** selects the shared limits and drives. Use **Go to** beside the field to edit them.
+- **Connected node** selects the node for the joint’s second attachment. Place each node's origin at its intended pivot. Choose a node on a different body, or a node outside a rigid-body hierarchy for a fixed world anchor. Choosing **None** disconnects the joint.
+- **Description** selects the shared limits and drives. Use **Go to** beside the field to edit them.
 - **Enable Collision** allows contact between the connected bodies when their collision filters also permit it.
 
-## Joint definitions
+<span id="joint-definitions" />
 
-Choose **Add → Joint definition** in the document network. Assign it under **Definition** on each joint that shares its limits and drives. Editing the definition updates all those joints. Each keeps its own attachments and connected node.
+## Joint descriptions
+
+Choose **Add → Joint description** in the document graph. Assign it under **Description** on each joint that shares its limits and drives. Editing the description updates all those joints. Each keeps its own attachments and connected node.
 
 ## Limits
 
-Choose **Add limit** on the definition, then select the axes to constrain together. Remove the row to release that limit.
+Choose **Add limit** on the description, then select the axes to constrain together. Remove the row to release that limit.
 
 | Property | Effect |
 | --- | --- |
@@ -32,7 +34,7 @@ Choose **Add limit** on the definition, then select the axes to constrain togeth
 | **Max** | Upper bound in the same units. Leave it disabled for no upper bound. Setting both bounds to zero locks the selected axes at the attachment frame. |
 | **Soft limit** | Allows motion beyond the bound against a spring. Enables **Stiffness** and **Damping**. |
 | **Stiffness** | Resistance to motion beyond the bound. A stiffer limit yields less under the same load. |
-| **Damping** | Reduces oscillation as the soft limit returns toward the bound. |
+| **Damping** | Reduces oscillation as the bodies move back toward the allowed range of motion. |
 
 For independent travel bounds on several axes, add a limit entry for each axis. Selecting several axes in one entry with nonzero travel limits their combined motion. To hold one axis at a fixed displacement or angle, set **Min** and **Max** to that same value.
 
@@ -40,7 +42,7 @@ For independent travel bounds on several axes, add a limit entry for each axis. 
 
 A drive acts along or around one local axis. Its targets are measured relative to the other attachment frame.
 
-Choose **Add drive** on the definition. Remove its row to stop driving that axis.
+Choose **Add drive** on the description. Remove its row to stop driving that axis.
 
 | Property | Effect |
 | --- | --- |
@@ -63,4 +65,4 @@ Lock all three linear axes at zero in one limit. In a second limit, lock angular
 
 Lock all three angular axes at zero. Lock linear X and Z in another limit. On linear Y, set **Min** to −0.5 and **Max** to 0.5. The joint can slide half a meter in either direction from its reference position.
 
-If the physics samples are installed, open the **JointTypes** scene from **File → glTF_Physics Samples** for examples of both. Select a joint node and follow **Definition** to inspect the axes.
+If the physics samples are installed, open the **JointTypes** scene from **File → glTF_Physics Samples** for examples of both. Select a joint node and click **Go to** beside **Description** to see which axes the joint constrains.

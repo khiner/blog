@@ -4,10 +4,14 @@ title: "Geometry node reference"
 navOrder: 11
 ---
 
-Select a node in **Nodes** to edit its settings in **Properties**. An unlinked **Selection** input can use the selection stored on the node. [Node selections](/MeshEditor/manual/modeling/geometry-nodes/#node-selections)
+Select a node in **Nodes** to edit its settings in **Properties**.
 
 - The **Input** column names sockets you can connect. **Property** tables list settings on the node. A *field* can vary by mesh element or image sample. An *ordered* input takes several links in sequence.
 - **Output** names the result you can pass to another node. Generators, topology nodes and deformation nodes all produce **Geometry**. Other nodes can produce points, instances, images or values.
+
+## Geometry input
+
+**Geometry** is the input mesh an operation reads or edits. Connect the mesh output of a generator or another operation to this socket. On nodes with a **Selection** input, the selection identifies elements of this mesh. An unlinked **Selection** can use the selection stored on the node. [Node selections](/MeshEditor/manual/modeling/geometry-nodes/#node-selections)
 
 ## In this section
 

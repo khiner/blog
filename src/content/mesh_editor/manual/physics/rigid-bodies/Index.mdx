@@ -28,8 +28,8 @@ The following properties apply to **Dynamic** bodies under **Properties → Phys
 | Property | Effect |
 | --- | --- |
 | **Mass** | Determines how much an impulse changes the body's velocity. The default is 1 kg. |
-| **Center Of Mass** | The local position about which the body rotates. By default it follows the collider shape. |
-| **Inertia Diagonal** | Resistance to rotation about each principal axis. By default it follows the collider shape and body mass. |
+| **Center Of Mass** | The local position about which the body rotates. By default, MeshEditor calculates this position from the collider shape. |
+| **Inertia Diagonal** | Resistance to rotation about each principal axis. By default, MeshEditor calculates these moments of inertia from the collider shape and body mass. |
 | **Inertia Orientation** | Orientation of those axes relative to the body when **Inertia Diagonal** is set. |
 
 An imported dynamic body can have zero mass, fixing its translation while leaving it free to rotate. A zero principal moment of inertia fixes rotation about that axis.

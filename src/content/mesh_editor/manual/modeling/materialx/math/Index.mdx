@@ -311,7 +311,7 @@ The inputs 2.25 and −0.75 both give 0.25. The latter lies a quarter of the way
 
 ### Hex Tiled Normal Map
 
-Break up visible tiling in a normal map.
+Break up visible tiling in a normal map. Connect **Normal**, **Tangent** and **Bitangent** in the coordinate space of the result. Their world-space defaults are unavailable in MeshEditor graphs.
 
 <OperationPorts
   identifier="hextilednormalmap"
@@ -542,7 +542,7 @@ Give a nonzero vector unit length.
 
 ### Normal Map
 
-Convert a normal-map sample to a surface normal.
+Convert a normal-map sample to a surface normal. Supply **Normal**, **Tangent** and **Bitangent** explicitly. For a tangent-space result use (0, 0, 1), (1, 0, 0) and (0, 1, 0), respectively.
 
 <OperationPorts
   identifier="normalmap"
@@ -650,7 +650,7 @@ Raise a signed base to a real exponent.
 
 ### Reflect
 
-Reflect an incident direction about the supplied normal.
+Reflect an incident direction about a surface normal. Connect **Normal** in the same coordinate space as **In**. Its world-space default is unavailable in MeshEditor graphs.
 
 <OperationPorts
   identifier="reflect"
@@ -658,7 +658,7 @@ Reflect an incident direction about the supplied normal.
     "In": "The incoming direction toward the surface.",
     "Normal": "The unit normal to the reflecting surface.",
   }}
-  result="The direction the incoming vector takes after reflection."
+  result="The reflected direction."
   fixedTypes={{
     "In, Normal": "vector3",
     "Output": "vector3",
@@ -667,7 +667,7 @@ Reflect an incident direction about the supplied normal.
 
 ### Refract
 
-Find the direction of a ray as it crosses a surface between two media.
+Find the direction of a ray as it crosses a surface between two media. Connect **Normal** in the same coordinate space as **In**. Its world-space default is unavailable in MeshEditor graphs.
 
 <OperationPorts
   identifier="refract"
@@ -895,7 +895,7 @@ Round the junction where the larger input changes.
     "In2": "The second candidate value.",
     "Distance": "Difference below which the two values blend.",
   }}
-  result="The larger value away from the transition, with a rounded blend near the crossover."
+  result="The larger input when the values differ by at least Distance, with a smooth blend for smaller differences."
   fixedTypes={{
     "In1, In2, Distance": "float",
     "Output": "float",
@@ -913,7 +913,7 @@ Round the junction where the smaller input changes.
     "In2": "The second candidate value.",
     "Distance": "Difference below which the two values blend.",
   }}
-  result="The smaller value away from the transition, with a rounded blend near the crossover."
+  result="The smaller input when the values differ by at least Distance, with a smooth blend for smaller differences."
   fixedTypes={{
     "In1, In2, Distance": "float",
     "Output": "float",
@@ -1031,7 +1031,7 @@ Normalize a surface normal within one coordinate space. Mesh fields cannot conve
 
 ### Transform Point
 
-Pass a position through within one coordinate space. To translate a position or convert it between object and world coordinates, supply the appropriate matrix to **Transform Matrix**.
+**Transform Point** preserves the input position when both coordinate spaces match. To translate a position or convert between object and world coordinates, use **Transform Matrix** with the appropriate matrix.
 
 <OperationPorts
   identifier="transformpoint"
@@ -1048,7 +1048,7 @@ Pass a position through within one coordinate space. To translate a position or 
 
 ### Transform Vector
 
-Pass a direction through within one coordinate space. To rotate or scale it, use **Transform Matrix** with the desired linear transformation.
+**Transform Vector** preserves the input direction when both coordinate spaces match. To rotate or scale a direction, use **Transform Matrix** with the appropriate matrix.
 
 <OperationPorts
   identifier="transformvector"

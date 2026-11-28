@@ -19,7 +19,7 @@ To build the two benchmark executables, run `cmake --build build --target MeshEd
 
 ## Viewport profiling
 
-Choose the benchmark action that matches the interaction. `steady` measures a stationary view, `orbit` changes visibility, and `drag` moves objects continuously. Use the box-selection or pick actions to measure selection.
+Choose the benchmark action that matches the interaction. `steady` measures a stationary view, `orbit` moves the camera around the scene, and `drag` moves objects continuously. Use the box-selection or pick actions to measure selection.
 
 For a profile of an orbit, warm up the viewport, measure 60 frames and capture ten stationary frames to include refinement after motion.
 
@@ -66,4 +66,4 @@ cmake --build build --target MeshEditorMslCompileTest MeshEditorProjectTest
 ./script/BenchmarkRayTracing /tmp/mesheditor-rays --stage native --cases glass
 ```
 
-For a matched EEVEE comparison, pass `--blender PATH` with a Blender build that supports offscreen viewport capture. `--recovery` runs a fixed orbit and measures how the image settles after motion stops. The mixed-glass results include matched images and `mixed-recovery/recovery.json`.
+For a matched EEVEE comparison, pass `--blender PATH` with a Blender build that supports offscreen viewport capture. `--recovery` runs a fixed orbit and measures how the rendered image changes over successive frames after the camera stops. The mixed-glass results include matched images and `mixed-recovery/recovery.json`.

@@ -19,11 +19,13 @@ A manual strike uses the document's striker. During simulation, a collision can 
 
 ### Impact angle
 
-The **Impact angle** pad is in the selected object's **Audio** properties when **Modal** is active. The center strikes perpendicular to the surface. The edge strikes along the surface. Right-click resets the direction to perpendicular. This setting applies to the striker across all objects.
+The **Impact angle** pad is in the selected object's **Audio** properties when **Modal** is active. Click the center of the pad for a strike perpendicular to the surface or the edge for a strike parallel to it. Right-click resets the direction to perpendicular. This setting applies to the striker across all objects.
 
 ## Collision sound
 
-A collider on an object with an active modal model can produce sound when struck. Both bodies must belong to the same displayed scene. With no viewport open, MeshEditor uses the active scene. Both objects can ring if each uses a modal model. A child collider on a compound body uses its own model when present, or its parent's model.
+A collider on an object with an active modal model can produce sound when struck. Both bodies must belong to the same displayed scene. With no viewport open, MeshEditor uses the active scene.
+
+Both objects can ring if each uses a modal model. A child collider on a compound body uses its own model when present, or its parent's model. Copies of a sounding object in [subgraph instances](/MeshEditor/manual/scenes/hierarchies/#subgraph-instances) share the source model and can ring independently.
 
 | Document property under **Modal synthesis** | Effect |
 | --- | --- |
@@ -34,7 +36,7 @@ A dynamic body's mass, center of mass and inertia affect its response to a strik
 
 ## Sustained contact
 
-With surface audio enabled, sliding and rolling can produce sound for as long as the bodies remain in contact. **Document → Properties → Modal synthesis → Sustained contact** controls all such contacts. Each body's [Surface finish](/MeshEditor/manual/physical-audio/surface-finish/) describes the relief traveled by the contact.
+With surface audio enabled, sliding and rolling can produce sound for as long as the bodies remain in contact. **Document → Properties → Modal synthesis → Sustained contact** controls all such contacts. Each body's [Surface finish](/MeshEditor/manual/physical-audio/surface-finish/) defines the small ridges and depressions along the contact path.
 
 | Control | Effect |
 | --- | --- |
@@ -43,7 +45,7 @@ With surface audio enabled, sliding and rolling can produce sound for as long as
 | **Sustain level** | Level of the sound driven by persistent contact. |
 | **Max Voices** | Maximum number of sustained contacts that can sound at once. |
 | **Acceleration noise** | Level of the noise from rigid-body recoil during contact. Set it to zero to silence that contribution. |
-| **Coupling** | How strongly vibration feeds back into the separation between surfaces. Increasing it can produce chatter. |
+| **Coupling** | How much the vibration of the objects changes the gap between their surfaces. Increasing it can produce chatter. |
 | **Contact Damping** | Scales the energy lost during contact for the pair's restitution. |
 | **Mute Geometric Drive** | Silences vibration driven by surface relief. |
 | **Mute Friction Drive** | Silences vibration driven by friction. |

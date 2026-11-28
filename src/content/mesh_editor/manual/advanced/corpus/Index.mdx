@@ -4,7 +4,7 @@ title: "Render and audio comparisons"
 navOrder: 2
 ---
 
-The render corpus captures built-in scenes, examples, physical-audio scenes and glTF samples. Regular scene captures include a still or movie, a replayable action archive, a console log and a launcher. Overlay benchmarks produce a still, log and launcher. Each material variant can have its own still and each clip its own movie. Run the launcher from the checkout root to reopen the source scene with its recorded view options. [Render gallery](/MeshEditor/render)
+The render corpus contains images and movies of built-in scenes, examples, physical-audio scenes and glTF samples. Regular scene captures include a still or movie, a replayable action archive, a console log and a launcher. Overlay benchmarks produce a still, log and launcher. Each material variant can have its own still and each clip its own movie. Run the launcher from the checkout root to reopen the source scene with its recorded view options. [Render gallery](/MeshEditor/render)
 
 ## Render comparison
 
@@ -22,7 +22,7 @@ From the MeshEditor checkout, render a candidate into a separate directory, then
 | Reference | `script/CompareRenders` uses the committed corpus by default. Pass a second directory or use `--ref REVISION` to compare against another tree or Git revision. |
 | Video frames | The comparison samples 16 frames per movie by default. `--video-frames 0` compares every frame. |
 | Tolerance | Exact cases require identical pixels. Other cases have per-scene tolerances. Use `--budgets PATH` for custom tolerances. The JSON report includes missing and extra outputs. `--limit` limits the rows printed in the terminal. |
-| Named candidate | `script/RenderFidelity --name NAME` renders a candidate and checks its per-scene budgets. Use `--compare-only` with an existing candidate. |
+| Named candidate | `script/RenderFidelity --name NAME` renders the scenes and compares each scene’s pixel differences with its configured limits. Use `--compare-only` with an existing candidate. |
 
 ### Movie comparison
 

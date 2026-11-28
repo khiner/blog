@@ -4,13 +4,13 @@ title: "Parenting, duplicates and instances"
 navOrder: 3
 ---
 
-Parenting makes objects move together. Linked copies share geometry. Hierarchy instances repeat an assembly, including its descendants.
+A child’s transform is relative to its parent. Linked duplicates share mesh geometry. A subgraph instance contains copies that update when their source objects change.
 
 ## Object parenting
 
 **Ctrl+P** parents selected objects to the active object. The **Object tree** shows the resulting hierarchy.
 
-You can also choose **Parent** in the child's **Properties**. The picker excludes the child and its descendants. Parenting preserves the child's world placement. Its editable transform becomes relative to the parent, so subsequent parent transforms carry it along. If you parent it to an object in another scene, the child takes the new root’s scene memberships.
+You can also choose **Parent** in the child’s **Properties**. The picker excludes the child and its descendants. Parenting preserves the child’s world placement. Moving, rotating or scaling the parent also transforms the child. If the new parent is in another scene, the child becomes a member of the same scenes as its new root.
 
 Press **Alt+P** or choose **None** under **Parent** to detach the child. Its local transform becomes its scene transform, so clearing a translated, rotated or scaled parent can move the child. The detached hierarchy keeps the scene memberships it had under the parent.
 
@@ -18,20 +18,52 @@ Press **Alt+P** or choose **None** under **Parent** to detach the child. Its loc
 
 | Command | Result |
 | --- | --- |
-| **Duplicate** (**Shift+D**) | Creates a mesh object whose geometry you can edit independently. |
-| **Duplicate linked** (**Alt+D**) | Creates an object with its own transform and the same mesh. Editing that mesh changes every linked copy. |
-| **Instance hierarchy** | Repeats a source object and its descendants, including attached lights or cameras. |
+| **Duplicate** (**Shift+D**) | Creates separate objects. A mesh duplicate gets its own geometry graph, and a duplicated armature gets its own rest skeleton. |
+| **Duplicate linked** (**Alt+D**) | Creates separate objects that share their source geometry or rest skeleton. Moving a linked mesh object or posing a linked armature changes that object alone. |
 
-Duplicating a parent includes its descendants, even if only the parent is selected. Selecting a parent and child together makes a single copy of their hierarchy. With **Duplicate linked**, a hierarchy copy follows its source. A linked armature without child objects shares the rest skeleton and has its own pose.
+Both commands copy the selected objects. To duplicate a parent with its children, select the parent and the children you want. Their copies keep the same parent-child relationships. A child duplicated alone stays under its original parent. An object duplicated inside a scene subgraph stays in that subgraph. **Geometry** in a mesh object's **Properties** identifies the geometry it uses.
 
-**Instance of** in **Properties** and the geometry references in **Nodes** identify objects that share a mesh.
+Copies take the source’s base name, with a numeric suffix when that name is already in use. Duplicates of `Cube` are named `Cube_1`, `Cube_2` and so on. Separating parts of a mesh uses the same naming scheme.
 
-## Hierarchy instances
+Duplicating a subgraph instance with either command creates another instance of the same subgraph and copies its current port values. The two instances can then be placed and adjusted separately.
 
-**Instance hierarchy** in the scene network creates an instance of the selected object and its descendants. Each instance root has its own placement, name and visibility. Members share their source camera, light, rig and animation settings.
+<span id="hierarchy-instances" />
 
-**Reveal source** on a member opens the object that supplies its settings. **Make independent** detaches the occurrence from its source for separate editing.
+## Subgraph instances
 
-Deleting an instance root removes that occurrence and its members. Deleting a source root that other instances still use removes it from the scene but preserves their source definition.
+A scene subgraph can hold objects with different parents. An instance creates an empty root object in the active scene and copies the subgraph’s members under it. The copies keep their local transforms and any parent-child relationships within the subgraph. Copies with no parent in the subgraph become children of the instance root.
 
-To group nodes on the canvas while preserving their object relationships, use a subnet. [Scene and document networks](/MeshEditor/manual/scenes/networks/)
+1. In the scene graph, select the objects to repeat, including any children you need. Right-click and choose **Collapse into subgraph** to group the originals in place. Name the subgraph in **Properties**.
+2. Choose **Instance** in the subgraph’s **Properties** or its right-click menu. You can also choose an existing subgraph by name under **Add → Subgraphs** in the scene graph.
+3. Move, rotate or scale the new instance object to place the assembly. Clicking one of its members in the viewport selects that instance. Double-click its node in **Nodes** to inspect the individual copies.
+
+Adding or removing members, editing their shared geometry or changing a source property updates the instances. This includes nested subgraphs and assemblies with lights, rigs, animation, physics or sound. The instance root has its own name, placement and visibility.
+
+### Instance properties
+
+Select the instance and open **Properties**. **Instance of** identifies its subgraph. **Reveal subgraph** shows the source in **Nodes**.
+
+An instance uses the source value for each [exposed property](/MeshEditor/manual/scenes/networks/#exposed-properties) until you override it. Choose **Reset** beside an override to use the source value again, including subsequent changes.
+
+Inside the instance, select a copy to see **Copy of** and **Reveal source**. Editing a field that the subgraph exposes sets that instance’s value, just like editing the port on the root. Editing another field on the copy changes the original item and is visible in all its instances.
+
+### Changing the source or making a copy independent
+
+| Command | Result |
+| --- | --- |
+| **Subgraph → Assign** | Replaces the contents of the instance with another scene subgraph. Its root keeps its placement. The replacement starts with the new source’s port values. |
+| **Make unique** | Turns this instance’s copies into a new subgraph with its own objects and exposed properties. Their current values and placement are preserved. Their geometry graphs and rest skeletons can now be edited independently. Instances inside the assembly still use their own sources. Clearing the **Subgraph** socket has the same effect. |
+| **Expand** | Places the copies on the enclosing graph page as editable objects, still parented under the former instance root. Nested instances stay linked. |
+| **Expand all levels** | Also expands nested instances recursively. |
+
+These commands for making independent copies apply to placed instances. A subgraph cannot contain an instance of itself, directly or through nested subgraphs or point-generated instances. An object also cannot be parented under an instance that already contains a copy of it.
+
+Deleting a placed instance removes its copies. Deleting a source subgraph from the scene removes the originals from that scene. If an instance or an **Instance On Points** prototype still uses the subgraph, it stays in the document until its last use is removed. Select an instance and choose **Reveal subgraph** to select its source in **Nodes**.
+
+To expand the original subgraph, first make its placed instances unique or expand them, and clear any prototype references.
+
+### Instances on points and file formats
+
+A geometry graph can use a scene subgraph as the **Prototype** of **Instance On Points**. The node creates one instance of the subgraph at each point. Select the generating object in **Nodes** and choose **Inspect generated instances** to see those instances. [Geometry instances](/MeshEditor/manual/modeling/instances/)
+
+Native projects retain the subgraphs, links and per-instance values. glTF exports the resulting objects, hierarchies and supported scene data. [glTF export](/MeshEditor/manual/files/gltf/#export)

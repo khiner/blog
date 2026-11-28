@@ -4,7 +4,7 @@ title: "glTF import and export"
 navOrder: 1
 ---
 
-Choose **File → Import → glTF 2.0 (.glb/.gltf)** to import a JSON `.gltf` file with its buffers and images, or a binary `.glb` file. The file must contain at least one scene. The default source scene joins the active scene. When the file has no default, MeshEditor uses its first scene. Other source scenes become separate scenes and keep their object memberships.
+Choose **File → Import → glTF 2.0 (.glb/.gltf)** to import a JSON `.gltf` file with its buffers and images, or a binary `.glb` file. The file must contain at least one scene. MeshEditor adds the objects from the file’s default scene to the active scene. When the file has no default, MeshEditor uses its first scene. Other source scenes become separate scenes and keep their object memberships.
 
 An import error is reported in the terminal where MeshEditor was launched.
 
@@ -15,7 +15,7 @@ The viewport looks through the first camera in the imported default scene, if it
 | Nodes and hierarchy | Parenting and placement appear in the object tree. Nodes referencing one mesh share its geometry. Nodes referencing one camera or light definition have separate camera or light properties. |
 | Objects with multiple attachments | MeshEditor imports one object type per glTF node. On a node with a mesh and a camera or light, it imports the mesh. On a node with both a camera and a light, it imports the camera. Separate child nodes preserve both attachments. |
 | Mesh primitives | Triangle lists, strips and fans become faces. Lines, line strips, line loops and points can also be imported. If a mesh mixes surfaces, lines and points, additional parts appear as child objects. |
-| Surface attributes | Triangle meshes carry normals, tangents, one color set (`COLOR_0`) and up to four UV sets (`TEXCOORD_0` through `TEXCOORD_3`). Texture slots referencing a higher set use `TEXCOORD_3` and issue a warning. |
+| Surface attributes | Triangle meshes support normals, tangents, one color set (`COLOR_0`) and up to four UV sets (`TEXCOORD_0` through `TEXCOORD_3`). If a texture slot references a higher set, MeshEditor uses `TEXCOORD_3` and reports a warning. |
 | Skins, morph targets and animation clips | Skins bind vertices to joints. Imported clips can animate joint transforms and morph weights. [Skinning limits](/MeshEditor/manual/animation/rigging/skinning/) · [Morph targets](/MeshEditor/manual/animation/morph-targets/) |
 | Materials and images | Inspect assignments in the mesh’s material slots. The latest glTF import sets the document's list of [material variants](/MeshEditor/manual/rendering/material-assignments/). |
 
@@ -51,7 +51,26 @@ MeshEditor exports these attributes as floating-point scalars or vectors. On imp
 
 ## Export
 
-**File → Save glTF** exports the document's scenes, evaluated geometry and resources. The active scene becomes the file's default scene. A `.gltf` file stores geometry in a companion `.bin` file. A `.glb` includes the buffer in the scene file. A [native project](/MeshEditor/manual/projects/) retains editable procedures and history branches.
+**File → Save glTF** exports the document's scenes, evaluated geometry and resources. The active scene becomes the file's default scene. A `.gltf` file stores geometry in a companion `.bin` file. A `.glb` includes the buffer in the scene file. Save a [native project](/MeshEditor/manual/projects/) to retain editable graphs, subgraph definitions and history branches.
+
+### Shader graph baking
+
+When a triangle mesh uses a [shader graph](/MeshEditor/manual/rendering/materials/shader-graphs/), **Save glTF** samples the connected **Surface** inputs at the current frame and writes their values into 1024 × 1024 PNG textures. For a pattern that uses **Frame** or **Time**, the exported texture shows the pattern at the current frame. Unconnected inputs keep their material settings.
+
+The baked textures use the mesh’s first UV map (`TEXCOORD_0`). A pattern using only that map and no mesh attributes can share a texture across meshes. A pattern that reads positions, vertex colors, named attributes or another UV map is baked separately for each mesh. Where UV islands overlap in the first map, different parts of the mesh use the same pixels in the baked texture.
+
+MeshEditor packs roughness into the green channel and metallic into the blue channel of the metallic-roughness texture. In an anisotropy texture, red and green encode direction and blue encodes strength. [Material variant](/MeshEditor/manual/rendering/material-assignments/#gltf-material-variants) mappings refer to the original material settings.
+
+In the following cases, **Save glTF** writes the file and reports which material settings it used in place of a bake. The message appears in the terminal where MeshEditor was launched.
+
+| Condition | What the file contains |
+| --- | --- |
+| The mesh has no first UV map. | The values and textures set in the material’s properties for that mesh. |
+| A Surface input uses an operation that cannot be evaluated at a texture pixel. | The value or texture set in the material’s properties for that input. MeshEditor can still bake the other inputs. |
+| Only one half of a textured metallic-roughness or anisotropy pair comes from the graph. | The original material, preserving its packed texture. |
+| The graph supplies base color, and a material in **Mask** or **Blend** mode uses a base color texture for alpha. | The original material, preserving the texture’s alpha channel. |
+
+To exchange the connected nodes themselves, select the material and choose **Properties → Export MaterialX**.
 
 ### Round-trip limits
 
@@ -60,8 +79,8 @@ MeshEditor exports these attributes as floating-point scalars or vectors. On imp
 | Mesh compression | Geometry exports uncompressed, including meshes imported with Meshopt compression. |
 | External images | An unmodified external image stays linked to its original file, even in a `.glb`. Keep the image available when exporting or moving the scene. |
 | Embedded and edited images | Unchanged images keep their original form. Edits to PNG, JPEG and WebP images are saved in the exported scene, including edits to external images. For KTX2 or DDS, the export keeps the original image. |
-| Visibility | A hidden parent and its independently visible descendants lose that visibility arrangement in glTF. |
-| Area lights | An area light prevents glTF export. Use a native project to keep rectangle or ellipse lights. |
+| Visibility | glTF export cannot preserve independent visibility for descendants of a hidden parent. |
+| Area lights | A rectangle or ellipse light exports as a node without a light, and a warning is reported in the terminal where MeshEditor was launched. Use a native project to keep area lights. |
 
 ## In this section
 
