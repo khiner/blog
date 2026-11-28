@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import entries, { type EntryMetadata } from 'entries'
 import { ListIcon } from 'icons'
-import { manualHome } from 'config'
+import { manualHome, manualMeshEditorRevision } from 'config'
 import { InternalLink, normalizePath, withinPath } from 'navigation'
 import ManualSearch from './ManualSearch'
 import 'style/ManualSidebar.css'
@@ -145,6 +145,9 @@ export default function ManualSidebar({ pathname }: { pathname: string }) {
         <ManualSearch key={pathname} onNavigate={closeMenu}>
           <ul>{sections[root]?.map(renderSection)}</ul>
         </ManualSearch>
+        <a className="manual-revision" href={`https://github.com/khiner/MeshEditor/commit/${manualMeshEditorRevision}`}>
+          MeshEditor revision <code>{manualMeshEditorRevision.slice(0, 9)}</code>
+        </a>
       </nav>
     </aside>
   )
