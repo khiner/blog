@@ -21,12 +21,8 @@ From the MeshEditor checkout, render a candidate into a separate directory, then
 | --- | --- |
 | Reference | `script/CompareRenders` uses the committed corpus by default. Pass a second directory or use `--ref REVISION` to compare against another tree or Git revision. |
 | Video frames | The comparison samples 16 frames per movie by default. `--video-frames 0` compares every frame. |
-| Tolerance | Exact cases require identical pixels. Other cases have per-scene tolerances. Use `--budgets PATH` for custom tolerances. The JSON report includes missing and extra outputs. `--limit` limits the rows printed in the terminal. |
-| Named candidate | `script/RenderFidelity --name NAME` renders the scenes and compares each scene’s pixel differences with its configured limits. Use `--compare-only` with an existing candidate. |
-
-### Movie comparison
-
-For a single pair of movies, run `script/VideosEquivalent before.mp4 after.mp4`. It checks decoded audio, dimensions and frame counts, then checks pixel differences. It accepts up to two differing frames within its pixel tolerance. Exit status 0 means the files pass.
+| Result | The comparison requires identical pixels and exits with a nonzero status when a scene differs. The JSON report includes missing and extra outputs. `--limit` limits the rows printed in the terminal. |
+| Named candidate | `script/RenderFidelity --name NAME` renders the scenes and reports each scene’s pixel differences from the committed corpus. Use `--compare-only` with an existing candidate. |
 
 ### Overlay and selection captures
 
