@@ -1,3 +1,6 @@
+// Set by vite.config.ts.
+declare const __MESH_EDITOR_REVISION__: string
+
 declare module '*.gif' {
   const value: string
   export default value

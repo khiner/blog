@@ -2,6 +2,7 @@ import { defineConfig, type PreviewServer, type ViteDevServer } from 'vite'
 import prefresh from '@prefresh/vite'
 import mdx from '@mdx-js/rollup'
 
+import { execFileSync } from 'node:child_process'
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,6 +14,11 @@ import content, { contentAssets } from './scripts/content.mjs'
 import { manualDirectory, manualRemarkPlugins } from './scripts/manual-search.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
+
+// The pushed commit of the sibling MeshEditor repo.
+const meshEditorRevision = execFileSync('git', ['-C', path.resolve(root, '../MeshEditor'), 'rev-parse', 'origin/main'], {
+  encoding: 'utf8',
+}).trim()
 
 // In production, /MeshEditor/render-data/ is real files on the server, published by
 // scripts/deploy_render_data.sh. In development and preview, serve the
@@ -101,6 +107,9 @@ export default defineConfig({
   },
   build: {
     outDir: 'build',
+  },
+  define: {
+    __MESH_EDITOR_REVISION__: JSON.stringify(meshEditorRevision),
   },
   resolve: {
     tsconfigPaths: true,

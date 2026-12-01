@@ -1,6 +1,6 @@
 export const meshEditorHome = '/MeshEditor/'
 export const manualHome = meshEditorHome + 'manual/'
-export const manualMeshEditorRevision = '434656099479685c2fca5a157a7ef31e5d58339b'
+export const manualMeshEditorRevision = __MESH_EDITOR_REVISION__
 
 export default {
   hostname: 'karlhiner.com',
