@@ -23,7 +23,7 @@ In a project with multiple viewports, command-line screenshots and movies use th
 
 ## Movie recording
 
-MeshEditor records viewport playback as H.264 video in an **MP4** file. Recording requires FFmpeg on `PATH`.
+MeshEditor records viewport playback as 10-bit HEVC video in an **MP4** file, with the master mix as AAC audio when `--record-audio` is set.
 
 ```sh
 ./build/MeshEditor res/examples/FallingCube/FallingCube.gltf --headless --record /tmp/falling-cube.mp4 --play 1
