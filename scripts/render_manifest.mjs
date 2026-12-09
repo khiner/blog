@@ -25,7 +25,10 @@ export const generateManifest = (rootDir, dims = {}) => {
 
     const leafDir = segments[segments.length - 1]
     const isFormatVariant = segments.length >= 2 && leafDir !== scene && segments[segments.length - 2] === scene
-    const rowDir = segments.slice(0, isFormatVariant ? -2 : -1).join('/')
+    // A scene's own folder is not a row, as in USD stages rendered to `<Stage>/<Stage>/<Stage>.mp4`.
+    const rowSegments = segments.slice(0, isFormatVariant ? -2 : -1)
+    while (rowSegments.at(-1) === scene) rowSegments.pop()
+    const rowDir = rowSegments.join('/')
     const nameParts = isFormatVariant ? [scene, leafDir] : [scene]
     if (material) nameParts.push(material)
 

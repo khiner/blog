@@ -41,8 +41,8 @@ sync_with_retries \
   --include='*/' --exclude='*.thumb.jpg' --include='*.webp' --include='*.mp4' --exclude='*' \
   "$SOURCE_DIR/" "$REMOTE:$REMOTE_DIR/"
 
-# Thumbnails from staging.
-sync_with_retries \
+# Thumbnails from staging. -m leaves out the folders of removed renders, which staging keeps empty.
+sync_with_retries -m \
   --include='*/' --include='*.thumb.jpg' --exclude='*' \
   "$STAGING_DIR/" "$REMOTE:$REMOTE_DIR/"
 

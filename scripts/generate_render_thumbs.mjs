@@ -7,7 +7,7 @@
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -49,6 +49,7 @@ const mediaDimensions = (sourcePath) => {
 export const generateThumbs = (rootDir, stagingDir) => {
   const dimsPath = path.join(stagingDir, 'dims.json')
   const dims = existsSync(dimsPath) ? JSON.parse(readFileSync(dimsPath, 'utf8')) : {}
+  const sources = new Set()
   let generated = 0
   const walk = (dir, relDir) => {
     for (const dirent of readdirSync(dir, { withFileTypes: true })) {
@@ -56,6 +57,7 @@ export const generateThumbs = (rootDir, stagingDir) => {
       const relPath = relDir ? `${relDir}/${dirent.name}` : dirent.name
       if (dirent.isDirectory()) walk(fullPath, relPath)
       else if (MEDIA_EXTENSIONS.has(path.extname(dirent.name))) {
+        sources.add(relPath)
         const hash = contentHash(fullPath)
         const unchanged = dims[relPath]?.hash === hash
         if (ensureThumb(fullPath, path.join(stagingDir, relPath + THUMB_SUFFIX), () => unchanged) || !unchanged) {
@@ -67,6 +69,11 @@ export const generateThumbs = (rootDir, stagingDir) => {
   }
   walk(rootDir, '')
   mkdirSync(stagingDir, { recursive: true })
+  // Remove the thumbs and dims of media that left the render tree, so the publish deletes them too.
+  for (const file of readdirSync(stagingDir, { recursive: true })) {
+    if (file.endsWith(THUMB_SUFFIX) && !sources.has(file.slice(0, -THUMB_SUFFIX.length))) rmSync(path.join(stagingDir, file))
+  }
+  for (const relPath of Object.keys(dims)) if (!sources.has(relPath)) delete dims[relPath]
   writeFileSync(dimsPath, JSON.stringify(dims, null, 2))
   return generated
 }
