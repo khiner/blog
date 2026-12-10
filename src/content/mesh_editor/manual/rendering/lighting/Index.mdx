@@ -11,13 +11,12 @@ In **Material Preview** or **Rendered**, the viewport shading options control th
 | Control | Effect |
 | --- | --- |
 | **Real transmission** | In raster shading, sample the visible scene behind a transmissive surface. With this off, the renderer samples the environment instead. |
-| **Ray tracing** | Uses hardware rays for shadows, reflections and transmission, including geometry outside the viewport. |
+| **Ray tracing** | Uses hardware rays for reflections and transmission, including geometry outside the viewport. |
 | **Reflections** | Enables traced reflections on opaque surfaces. When this is off, MeshEditor still traces reflected and transmitted rays for glass. |
 | **Reflection roughness** | Roughness above which opaque reflections fade toward environment lighting. At 1, reflections are traced across the full roughness range. |
 | **Indirect lighting** | **Environment** uses environment lighting. **Fast GI** samples nearby surfaces visible on screen. **Ray Traced** includes diffuse light reflected from surfaces outside the viewport. |
-| **Transmitted shadows** | Glass casts a tinted shadow when enabled and an opaque shadow when disabled. Focused caustics are unsupported. |
 
-MeshEditor’s hardware ray tracing requires an M5 or newer GPU. On an unsupported device the shading options report that raster rendering is active. A material debug channel also displays without ray tracing. Choose **Debug → Channel → None** to view the lit result.
+A material debug channel displays without ray tracing or shadows. Choose **Debug → Channel → None** to view the lit result.
 
 ### Fast GI
 
@@ -32,10 +31,20 @@ These controls appear when **Indirect lighting** is set to **Fast GI**.
 | Setting | Effect |
 | --- | --- |
 | **Samples** | Indirect and glass samples per pixel. More samples reduce noise and increase render time. |
-| **Shadow samples** | Rays per area light. More rays smooth noisy shadows. |
 | **Resolution** | Detail of indirect lighting and refraction. The choices are **Full**, **Half** and **Quarter**. Higher settings show finer detail through glass. Direct lighting, polished opaque reflections and geometry edges keep full resolution. |
 | **Denoise** | Reduces grain in the image. Turn it off to inspect the unfiltered result. |
 | **Refinement frames** | Number of frames used to refine a stationary view when denoising is enabled. Moving the camera or editing the scene can restart refinement. |
+
+## Shadows
+
+Scene lights cast shadows in **Material Preview** and **Rendered**, with or without **Ray tracing**. Hardware rays find the occluders, including geometry outside the viewport. Blended and transmissive surfaces cast partial shadows. The dome light is unshadowed without **Ray tracing**.
+
+| Setting | Effect |
+| --- | --- |
+| **Shadows** | Casts the shadows of scene lights. |
+| **Shadow samples** | Rays per sized light for each surface sample. More rays reduce soft-shadow noise in each frame. |
+| **Shadow refinement frames** | Without **Ray tracing**, the number of frames a stationary view averages soft shadows over before rendering stops. Moving the camera or editing the scene restarts refinement. At 1, each frame shows its own unfiltered shadow rays. |
+| **Transmitted shadows** | Glass casts a tinted shadow when enabled and an opaque shadow when disabled. Focused caustics are unsupported. |
 
 ## Level of detail
 

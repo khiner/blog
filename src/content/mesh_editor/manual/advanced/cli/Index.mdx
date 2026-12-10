@@ -45,7 +45,6 @@ Include `--ray-tracing N` for the other `--ray-*` options to take effect.
 | Option | Effect |
 | --- | --- |
 | `--ray-tracing N` | Enable hardware ray tracing with 1–64 indirect samples. |
-| `--ray-shadow-samples N` | Cast 1–64 shadow rays per area light. The default is 1. |
 | `--ray-resolution MODE` | Set the indirect ray grid to `full`, `half` (default) or `quarter` resolution. |
 | `--ray-gi-resolution MODE` | Set the separate Fast GI grid to `full`, `half` (default) or `quarter` resolution. |
 | `--ray-refinement-frames N` | Allow 1–4096 frames of stationary refinement with noise filtering enabled. The default is 64. |
@@ -54,8 +53,18 @@ Include `--ray-tracing N` for the other `--ray-*` options to take effect.
 | `--ray-gi-distance N` | Set the Fast GI search radius in scene units, from 0.01 to 1000. The default is 10. |
 | `--ray-gi-thickness N` | Set the minimum thickness for the Fast GI search, from 0 to 10 scene units. The default is 0.1. |
 | `--ray-diffuse` | Trace one diffuse bounce. When both diffuse modes are requested, this takes precedence over `--ray-fast-gi`. |
-| `--ray-opaque-shadows` | Give glass an opaque shadow. By default glass casts a tinted shadow. |
 | `--ray-raw` | Disable noise filtering to see the grain in the image. |
+
+## Shadows
+
+Scene lights cast shadows with or without `--ray-tracing`.
+
+| Option | Effect |
+| --- | --- |
+| `--no-shadows` | Turn off the shadows of scene lights. |
+| `--shadow-samples N` | Cast 1–64 shadow rays per sized light for each surface sample. The default is 1. |
+| `--shadow-refinement-frames N` | Without `--ray-tracing`, average soft shadows over 1–4096 frames of a stationary view. The default is 16. |
+| `--opaque-shadows` | Give glass an opaque shadow. By default glass casts a tinted shadow. |
 
 ## Motion blur
 
