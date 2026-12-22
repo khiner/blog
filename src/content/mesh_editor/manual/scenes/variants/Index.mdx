@@ -1,0 +1,60 @@
+---
+path: /MeshEditor/manual/scenes/variants/
+title: "Variants"
+navOrder: 5
+---
+
+A variant set groups alternatives for one part of an object.
+Two chair instances can share legs but use different backs and fabrics. Choose the back in one set and the fabric in another.
+
+## Switch a variant
+
+Select the object or instance and open **Properties → Variants**. Choose a value beside the set name.
+A name in parentheses identifies a child or descendant prim in the USD hierarchy.
+For shared prototypes, select the placement you want to change. Each choice retains its edits when you switch away.
+
+**None** clears the selection where available. Scene sets always have an active branch.
+
+For named document-wide material variants, select **Document** in **Nodes**.
+Under **Properties → Material variants**, set **Active variant** to a name or **Default**.
+
+## Add a scene set
+
+Start with an [instance](/MeshEditor/manual/scenes/hierarchies/#subgraph-instances) of a scene subgraph.
+For the chair example, use a low back as the first subgraph and prepare a taller back in the same local coordinates.
+
+1. On the instance, open **Variants → Add scene set**. Enter a **Set name** such as `Back` and a **Current branch** such as `Low`.
+   Click **Name current branch** to keep the existing subgraph as the first choice.
+2. Open **Edit variants** beside the set. Enter `High` in **New variant** and choose the taller back under **Add from subgraph**.
+3. Switch between **Low** and **High**. The instance stays in place while the back changes.
+4. To switch another part separately, reopen **Add scene set**. Enter a different **Set name** and **First branch**.
+   Use **Place from subgraph** to add the part alongside the first set.
+
+In **Nodes**, double-click the instance to open its primary source.
+For an additional set, use **Reveal** beside the set and branch in the instance properties, or right-click the instance and choose **Enter** followed by the set name.
+Editing the source subgraph changes every placement that uses it.
+
+## Add a material set
+
+On a mesh or empty, expand **Variants → Material variants**.
+Use **Base bindings** for assignments that should apply before a variant changes them.
+
+1. Under **Add material set**, enter **Set name** and **First variant**, then click **Create material set**.
+2. Expand **Bindings** under the selected choice. Open the target mesh and assign a material to the desired slot under **Full**.
+3. Open **Edit variants**, enter a **New variant** and click **Add material variant**.
+   Set a different **Full** material for the same slot. Switch choices to compare the two surfaces.
+
+| Binding | Effect |
+| --- | --- |
+| **All purposes** | Supplies the fallback material. **Unbound** here uses the default surface. |
+| **Full** | Sets the material used in the viewport. **Unbound** falls back to **All purposes**. |
+| **Preview** | Sets the material for USD previews. **Unbound** falls back to **All purposes**. |
+| **Inherit** | Clears this assignment to use the underlying binding. |
+
+## Rename or remove a choice
+
+In **Edit variants**, change **Name** and click **Rename**.
+Open **Remove variant** and select a choice. If it is active, choose a replacement under **After removal** or use **Clear selection** where available.
+Use **Remove branch set** to delete a scene set with one remaining branch.
+
+[USD export](/MeshEditor/manual/files/usd/) keeps the variant sets, including choices you haven't visited.

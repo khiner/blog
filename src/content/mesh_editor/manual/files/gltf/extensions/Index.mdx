@@ -4,18 +4,18 @@ title: "glTF extension reference"
 navOrder: 1
 ---
 
-MeshEditor reports unsupported required extensions when importing a scene. For an asset that requires Draco compression, choose an uncompressed or Meshopt-compressed version.
+Import stops if the file requires an unsupported extension. MeshEditor lists the missing extensions in the report. For an asset that requires Draco compression, choose an uncompressed or Meshopt-compressed version.
 
 ## Geometry and images
 
 | Extension | Behavior |
 | --- | --- |
 | `KHR_mesh_quantization` | Reads quantized vertex attributes. An edited mesh can export with a different encoding. |
-| `EXT_mesh_gpu_instancing` | Imports instance translation, rotation and scale on shared mesh data. Custom per-instance attributes are omitted. Eligible instances export with transforms relative to the source node. |
-| `EXT_meshopt_compression`, `KHR_meshopt_compression` | Import Meshopt-compressed geometry and animation. Meshes export uncompressed. |
+| `EXT_mesh_gpu_instancing` | Instances share geometry and keep their translation, rotation and scale. MeshEditor skips custom per-instance attributes. Eligible instances export with transforms relative to the source node. |
+| `EXT_meshopt_compression`, `KHR_meshopt_compression` | Reads Meshopt-compressed geometry and animation. Meshes export uncompressed. |
 | `KHR_texture_transform` | Sets offset, rotation, scale and the UV set per texture slot. Two slots can map the same image differently. |
 | `KHR_texture_basisu` | Reads KTX2/Basis textures. Keep the source image to preserve its original compression. |
-| `EXT_texture_webp` | Reads alternative WebP image sources. Edited WebP textures can be re-encoded as lossless WebP. |
+| `EXT_texture_webp` | Reads and exports WebP texture sources. Newly baked and repacked textures use PNG. |
 
 ## Materials
 
@@ -23,7 +23,7 @@ Select a material in its slot to inspect the factors, colors and textures used o
 
 | Extension | Material feature |
 | --- | --- |
-| `KHR_materials_unlit` | Base appearance independent of scene lighting. |
+| `KHR_materials_unlit` | Base color unaffected by scene lighting. |
 | `KHR_materials_emissive_strength` | Emission intensity beyond the emissive color factor. |
 | `KHR_materials_specular` | Strength and color of dielectric reflection. |
 | `KHR_materials_sheen` | Grazing reflection with its own color and roughness. |
@@ -41,16 +41,16 @@ Select a material in its slot to inspect the factors, colors and textures used o
 
 | Extension | Behavior |
 | --- | --- |
-| `KHR_lights_punctual` | Imports and exports directional, point and spot lights. A rectangle or ellipse area light exports as a node without a light. Use a native project to keep area lights. |
-| `EXT_lights_image_based` | Each scene retains its light rotation and intensity. For a file with several scene environments, MeshEditor uses the default source scene’s light images for all of them. |
-| `KHR_node_visibility` | Stores node visibility and supports animated visibility. A hidden parent with visible descendants cannot retain that independent visibility on export. |
-| `KHR_animation_pointer` | Animates properties such as a camera’s field of view, a light’s intensity or a texture’s rotation. Channels targeting unsupported property paths are skipped. Open **Targets** in the Timeline playback options to see the channels MeshEditor imported. [Animatable properties](/MeshEditor/manual/animation/keyframes/#animated-properties) |
+| `KHR_lights_punctual` | Imports and exports directional, point and spot lights. They export with zero size and standard cone falloff, without custom light shaping, links or shadow rules. An area light exports as a node without a light. |
+| `EXT_lights_image_based` | Each scene uses its own prefiltered cubemap images, rotation and intensity. A single equirectangular [world image](/MeshEditor/manual/rendering/world/) cannot be exported as a prefiltered cubemap. |
+| `KHR_node_visibility` | Stores node visibility and supports animated visibility. glTF can’t keep a parent hidden while its descendants remain visible. |
+| `KHR_animation_pointer` | Animates camera field of view, light intensity, texture rotation and other properties. MeshEditor skips unsupported paths. Click **Edit animation** beside the [Timeline clip selector](/MeshEditor/manual/editors/timeline/#clip-selector) to inspect the imported channels. [Animatable properties](/MeshEditor/manual/animation/keyframes/#animated-properties) |
 
 ## Physics and physical audio
 
 | Extension | Behavior |
 | --- | --- |
-| `KHR_physics_rigid_bodies` | Imports and exports rigid bodies, mass and inertia, collision materials and filters, colliders, triggers and joint descriptions. [Rigid bodies](/MeshEditor/manual/physics/rigid-bodies/) · [Collisions](/MeshEditor/manual/physics/collisions/) · [Joints](/MeshEditor/manual/physics/joints/) |
+| `KHR_physics_rigid_bodies` | Imports and exports rigid bodies, mass and inertia, collision materials and filters, colliders, triggers and joint descriptions. Use [USD](/MeshEditor/manual/files/usd/) to keep initial sleep, collision exclusions and joint break thresholds. [Rigid bodies](/MeshEditor/manual/physics/rigid-bodies/) · [Collisions](/MeshEditor/manual/physics/collisions/) · [Joints](/MeshEditor/manual/physics/joints/) |
 | `KHR_implicit_shapes` | Exchanges box dimensions, sphere radius, capsule and cylinder height and end radii, and plane extents and sidedness. [Collider shapes](/MeshEditor/manual/physics/collisions/) |
 | `KHR_audio_rigid_bodies` | Stores acoustic materials, modes, excitation surfaces, mass properties and scales. Surface finishes can reference relief textures or sampled height profiles with spacing. |
 

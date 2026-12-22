@@ -4,11 +4,26 @@ title: "Render and audio comparisons"
 navOrder: 2
 ---
 
-The render corpus contains images and movies of built-in scenes, examples, physical-audio scenes, glTF samples and USD stages. A USD stage with a long timeline captures its first few seconds. Regular scene captures include a still or movie, a replayable action archive, a console log and a launcher. Overlay benchmarks produce a still, log and launcher. Each material variant and each variant of a USD variant set can have its own still, and each clip its own movie. Run the launcher from the checkout root to reopen the source scene with its recorded view options. [Render gallery](/MeshEditor/render)
+The [render gallery](/MeshEditor/render) shows stills and movies from built-in scenes, examples, physical-audio scenes, glTF samples, MaterialX examples and selected USD stages.
+Some long USD sequences use a three-second playback limit.
+Static scenes get a still for the initial view and for each document material variant.
+For USD, a still applies the same set name and choice to all matching objects.
+MeshEditor skips choices already active on every matching object.
+For scenes with physics motion, animation clips or time-dependent nodes, `--render` writes one MP4.
+Multiple clips play in sequence in the same movie.
+
+Each scene’s output directory contains a still or movie, a `.log` file and a `run.sh` launcher.
+Overlay benchmarks produce stills.
+Run the launcher from the repository root to reopen the scene with the same options.
+Keep the source assets available. The corpus contains no `.actions` archives.
 
 ## Render comparison
 
-From the MeshEditor checkout, render a candidate into a separate directory, then compare it with the committed corpus. The full corpus requires the sample submodules and FFmpeg. To apply the same settings to every scene, pass `--app-args` to `script/Render`, for example `--app-args "--ray-tracing 4 --ray-resolution half"`. Use `--no-build` to capture with an existing executable.
+Initialize the [sample submodules and Git LFS files](https://github.com/khiner/MeshEditor#development).
+Recording uses macOS video encoding. The comparison script uses NumPy and Pillow, plus FFmpeg and ffprobe to decode movies.
+Use a separate candidate directory because rendering clears prior artifacts from each scene’s output directory.
+
+To apply the same settings to every scene, pass `--app-args` to `script/Render`, for example `--app-args "--ray-tracing 4 --ray-resolution half"`. Use `--no-build` to capture with an existing executable.
 
 ```sh
 ./script/Render --out /tmp/mesheditor-candidate
@@ -28,7 +43,13 @@ From the MeshEditor checkout, render a candidate into a separate directory, then
 
 `script/Render --overlays-only` captures overlays, box selections and repeated picks. Box selections cover vertices, edges, faces and X-ray from several angles. Repeated picks record selection order for overlapping objects.
 
-Set `JOBS` to choose the number of capture workers. Match the camera, shading, build, shutter and output dimensions across runs.
+### Batch failures
+
+`script/Render` uses eight headless workers by default. Set `JOBS` to change the count.
+It lists unsupported scenes separately and exits with a nonzero status for failed jobs, stopped workers, recording errors or missing captures.
+Check the affected scene’s log and run its launcher to investigate.
+
+Match the camera, shading, build, shutter and output dimensions across runs.
 
 ## Audio comparison
 
@@ -45,4 +66,11 @@ Use a [surface-audio build](/MeshEditor/manual/advanced/validation/), the physic
 | `spectrum`, `gradient` | Octave-band levels or the effect of changing surface spacing at a fixed slope. |
 | `damping`, `modes`, `rate` | The effect of damping, agreement between measured spectral peaks and the expected modal frequencies, or the rate of contact shocks. |
 
-`LADDER_PLAY` sets the duration in seconds and `LADDER_JOBS` the number of parallel captures. For `grid` and `rate`, set `LADDER_SPEEDS` to a comma-separated list of speeds in meters per second. `LADDER_SEED` changes the surface realization, `LADDER_WAVINESS` scales waviness, and a positive `LADDER_ZETA` sets the default modal damping ratio. The `damping` case sweeps its own ratios.
+| Variable | Effect |
+| --- | --- |
+| `LADDER_PLAY` | Duration in seconds. |
+| `LADDER_JOBS` | Number of parallel captures. |
+| `LADDER_SPEEDS` | Comma-separated speeds in meters per second for `grid` and `rate`. |
+| `LADDER_SEED` | Changes the generated surface. |
+| `LADDER_WAVINESS` | Scales surface waviness. |
+| `LADDER_ZETA` | A positive value sets the default modal damping ratio. The `damping` case tests its own range. |

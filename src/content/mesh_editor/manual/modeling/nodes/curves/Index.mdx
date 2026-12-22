@@ -1,0 +1,95 @@
+---
+path: /MeshEditor/manual/modeling/nodes/curves/
+title: "Curves and points"
+navOrder: 5
+---
+
+A strand is a sequence of controls. **Basis** determines how the curve runs between them. A *span* is one section of the curve. A point cloud consists of independent points, each with a position and radius.
+
+## Shape a cable
+
+1. In **Object** mode, choose **Add → Mesh → Curve** in the viewport header. Leave the default Bézier basis.
+2. Switch to **Edit** mode and move a handle to bend the strand. On **Transform Elements**, enable **Align Handles** to keep the opposite handle in line without changing its length.
+3. Select all controls and choose **Curve → Split Spans**. The strand keeps its shape. Move a new anchor to add a second bend.
+4. Select one end and choose **Curve → Set Radius**. Increase **Radius** to thicken that end.
+5. In **Nodes**, connect the last edit’s **Geometry** output to **Curve To Mesh**. Display the result to edit polygons, or display the previous node to adjust the strand.
+
+In **Edit** mode, the viewport shows a **Curve** or **Point** menu in place of the vertex, edge and face menus.
+
+| Command | Effect |
+| --- | --- |
+| **Select Whole Strands** | Selects every strand that contains a selected control. |
+| **Duplicate** | Copies each strand with a selected control, or individual selected cloud points. |
+| **Delete Points** | Removes selected cloud points. |
+| **Delete Controls** | Must leave a valid strand or remove it entirely. On Bézier curves, select anchors to delete their sections. Selecting only a handle leaves the anchor intact. |
+
+## Generators
+
+Both generators output **Geometry**.
+
+<h3 id="curve">Curve</h3>
+
+Creates one strand. **Length** (Float, 2) sets its initial width along X. **Radius** (Float, 0.035) sets the distance from the centerline to the surface. **Cyclic** (Boolean, off) closes the seam except on Hermite curves.
+
+| Basis | How to shape the strand |
+| --- | --- |
+| **Linear** | Move the endpoints of straight spans. |
+| **Bezier** (default) | Move anchors to position the curve and handles to steer it through each anchor. |
+| **BSpline** | Move controls to guide a smooth curve that can pass between them. |
+| **Catmull Rom** | Move controls on the path. Neighboring controls determine its direction through each interior point. |
+| **Hermite** | Move the controls and set the tangent at each one independently. |
+
+<h3 id="points">Points</h3>
+
+Creates a row along X. To use mesh vertices, see [Mesh To Points](/MeshEditor/manual/modeling/nodes/data/#meshtopoints).
+
+| Input | Type | Default | Effect |
+| --- | --- | --- | --- |
+| **Count** | Integer | 8 | Number of points (1–1,000,000). |
+| **Spacing** | Float | 0.25 | Distance between centers. |
+| **Radius** | Float | 0.075 | Size of each point. |
+
+## Editing nodes
+
+Each node takes **Geometry** and a Boolean **Selection** field and outputs **Geometry**.
+
+<h3 id="setradius">Set Radius</h3>
+
+Replaces the radius at selected controls or cloud points. **Radius** (Float, 0.05 m) ranges from 0 to 100 m.
+
+<h3 id="reversecurves">Reverse Curves</h3>
+
+**Curve → Reverse Strands** reverses every strand with a selected control. On an open strand the old end becomes the start.
+
+<h3 id="subdividecurve">Subdivide Curve</h3>
+
+**Curve → Split Spans** splits each linear or Bézier span that starts at a selected anchor. **Factor** (Float, 0.5) sets the split parameter from 0.001 to 0.999. On a Bézier span, 0.5 can give two unequal lengths.
+
+<h3 id="setcurvetangent">Set Curve Tangent</h3>
+
+**Curve → Set Tangent** sets the derivative at selected Hermite controls. **Tangent** (Vector, 1, 0, 0) sets the bend direction. A longer vector extends the bend in that direction.
+
+## Conversion nodes
+
+Convert, split, reverse, duplicate or delete strands before adding skin weights or blend shapes. Either deformation disables these operations.
+
+<h3 id="curvetopoints">Curve To Points</h3>
+
+Samples the strands in **Geometry**. **Resolution** (Integer, 8) sets 1–256 intervals per span. Longer spans give wider spacing. Connect **Points** to [Instance On Points](/MeshEditor/manual/modeling/instances/) to place objects along the path.
+
+<h3 id="curvetomesh">Curve To Mesh</h3>
+
+Sweeps a circular profile along each strand in **Geometry** and outputs polygon **Geometry**. Open strands have open ends.
+
+- Increase **Resolution** (Integer, 8, range 1–256) for smoother bends.
+- Increase **Sides** (Integer, 8, range 3–128) for a rounder cross section. Imported strands with orientation data form flat ribbons and ignore **Sides**.
+
+<h3 id="pointstocurves">Points To Curves</h3>
+
+Connects the points in **Geometry** into linear strands and outputs **Geometry**. With both fields unlinked, points connect in input order.
+
+| Input | Type | Effect |
+| --- | --- | --- |
+| **Group ID** | Integer field | Creates one strand per group. Each group needs at least two points. If a lone point causes an error, reassign it or remove it. |
+| **Weight** | Float field | Orders points from lowest to highest within each group. Ties keep input order. |
+| **Cyclic** | Boolean | Connects the last point to the first. Off by default. |

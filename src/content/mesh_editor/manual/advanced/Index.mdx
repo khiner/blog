@@ -1,12 +1,17 @@
 ---
 path: /MeshEditor/manual/advanced/
 title: "Advanced"
-navOrder: 12
+navOrder: 13
 ---
 
 ## Command line
 
-Run `./build/MeshEditor [scene] [options]` from a built checkout. For `scene`, supply a model, project directory, `.project` archive or `.actions` recording. Omit it to open the default scene. `--headless` renders offscreen in an isolated workspace. With no playback, frame count or capture options, it renders one frame and exits.
+After building, run `./build/MeshEditor [scene] [options]` from the repository root.
+For `scene`, pass a [scene, mesh or material file](/MeshEditor/manual/files/), project folder, `.project` archive or `.actions` recording.
+Omit the path for the default scene.
+
+`--headless` renders offscreen in an isolated workspace.
+Unless you specify playback, a frame count or a capture, it renders one frame and exits.
 
 ## Headless image capture
 

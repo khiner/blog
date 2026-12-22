@@ -4,6 +4,51 @@ title: "Render output"
 navOrder: 8
 ---
 
+## Camera outputs
+
+Use **Scene controls → Render → Camera outputs** to make wide and square versions of the same shot.
+Each product inherits its camera, framing and sampling from the settings entry.
+Override just the fields that differ.
+
+Start with a perspective camera.
+In **Properties → Camera**, turn off **Viewport aspect ratio** to keep a fixed wide gate.
+Automatic width already fits the output, so changing **Conform** may have no visible effect.
+
+1. Click **Add settings** and expand the new entry.
+   Select a **Camera** and set **Resolution** to 1920 × 1080.
+2. Click **Add product**, expand the product and change its **Resolution** to 1080 × 1080.
+3. Click **Preview** on the product.
+   The viewport shows a square frame.
+   Switch **Conform** from **Expand** to **Crop** to trim the sides of the wide shot.
+4. Choose **Output size** to use the displayed pixel dimensions for stills and recording.
+   **Exit output** returns to the working view.
+
+**Preview** fits the shot in the viewport.
+Choose a camera in the viewport’s scene. **Preview** and **Output size** require a camera, positive resolution and pixel aspect, and a valid data window.
+After cropping or overscan, each dimension must be between 1 and 16,384 pixels.
+At **Output size**, video requires an even width. For an ordinary camera gate, capture rounds both dimensions down to even pixel counts.
+
+Choose **Inherit** on a product's camera or **Clear override** beside a field to resume the parent setting.
+Clearing a settings field restores its default.
+
+| Control | Effect |
+| --- | --- |
+| **Resolution** | Full width and height in pixels before cropping or overscan. The default is 2048 × 1080. |
+| **Pixel aspect** | Width of one pixel divided by its height. Use 1 for square pixels. |
+| **Conform** | **Expand** keeps the full view. **Crop** trims it. **Adjust width** or **Adjust height** changes only that dimension. **Adjust pixel aspect** changes the pixel shape. |
+| **Data window** | Left, bottom, right and top. Use (0, 0, 1, 1) for the full frame or (0.25, 0.25, 0.75, 0.75) for the center half of each dimension. Extend beyond 0 or 1 for overscan. |
+| **Shutter** | **Camera** integrates from open to close. **Current frame** freezes motion at the frame time. **At open** samples the instant the shutter opens. |
+| **Disable depth of field** | Keeps the shot sharp at every depth without editing the camera. |
+
+**Link product** shares an existing product with another settings entry.
+**Unlink product** removes it from this entry.
+**Active on export** selects the default render settings for the USD stage.
+
+For [command-line capture](/MeshEditor/manual/advanced/cli/#capture-a-usd-shot), use `--render-settings active` or pass the settings path.
+Add `--render-product PATH` to choose a linked product and `--camera NAME` to override its camera.
+At output size, capture defaults to **Rendered** without overlays.
+Use `--shading` and `--overlays` to change these choices.
+
 ## Still images
 
 From the repository root, capture the bundled FallingCube scene in Solid shading.
@@ -15,15 +60,16 @@ From the repository root, capture the bundled FallingCube scene in Solid shading
 | Setting | Result |
 | --- | --- |
 | File extension | Selects PNG, JPEG or lossless WebP. Omitting it selects WebP. |
-| Frame | Captures the full working viewport or the camera gate. For an imported scene, `--camera` takes the glTF camera definition's name. [Cameras](/MeshEditor/manual/rendering/cameras/) |
+| Frame | Captures the full working viewport or the camera gate. Use `--camera` with an object name or glTF camera name. [Cameras](/MeshEditor/manual/rendering/cameras/) |
 | `--overlays` | Includes selections, wires and guides, which are normally hidden in a capture. |
 | `--shading` | Sets the shading mode explicitly. With automatic lighting, capture uses the scene environment or scene lights when available, otherwise Material Preview. |
 
-In a project with multiple viewports, command-line screenshots and movies use the first viewport. A default headless viewport capture is 2560 × 1600 pixels. When looking through a camera, the capture includes only the area inside its frame. The image includes the viewport background. Even at zero **World opacity**, empty space is saved with the viewport background color and full alpha.
+Command-line captures use the first viewport, normally 2560 × 1600 pixels in headless mode.
+Even at zero **World opacity**, the saved background is fully opaque and uses the viewport background color.
 
 ## Movie recording
 
-MeshEditor records viewport playback as 10-bit HEVC video in an **MP4** file, with the master mix as AAC audio when `--record-audio` is set.
+MeshEditor records viewport playback as 10-bit HEVC video in an **MP4** file.
 
 ```sh
 ./build/MeshEditor res/examples/FallingCube/FallingCube.gltf --headless --record /tmp/falling-cube.mp4 --play 1
@@ -31,23 +77,33 @@ MeshEditor records viewport playback as 10-bit HEVC video in an **MP4** file, wi
 
 | Option | Effect |
 | --- | --- |
-| `--record-audio` | Adds the master mix to a movie. For audio alone, use a `.wav` recording path. To record an impact, strike the object or let it collide with another object during capture. |
-| `--fps` | Sets the interactive recording rate, 60 fps by default. Headless recording uses the Timeline frame rate. |
+| `--record-audio` | Adds the master mix as AAC audio. For audio alone, record to a `.wav` file. |
+| `--motion-blur` | Use `off` to sample the current time, `fast` for motion vectors in ordinary playback or a count from 1 to 64 for full sampling. |
+| `--fps` | Sets the interactive recording rate, for example `--fps 29.97`. The default is 60 fps. Headless recording uses the Timeline rate. |
 | `--play` | Sets the playback duration in seconds. At 24 fps, one second of headless recording contains 24 frames. |
 | `--frames` | Limits the number of rendered frames. |
-| `--timeline-end` | Extends the playback range for a longer capture without looping. |
-| `--screenshot` | Saves the initial frame. With playback or recording, capture continues after the still. Used alone, it exits. |
+| `--timeline-end` | Sets the end frame from a positive time in seconds, rounded up to the next whole frame. This can shorten or extend playback. |
+| `--screenshot` | Saves the initial frame and exits unless recording or playing for a positive `--play` duration. |
 
-The recording uses the capture region from its first frame. Resizing the viewport or changing the camera gate enough to change that region stops recording. Camera movement within a fixed gate can be recorded normally.
+Recording keeps the initial frame dimensions.
+When an ordinary camera’s aspect ratio changes, MeshEditor expands its gate to preserve the original framing ratio.
+Recording stops if the captured region changes, for example when resizing a working viewport. **Output size** keeps the capture independent of the panel size.
 
-In Material Preview and Rendered, video capture uses the viewport’s motion blur settings. With no blur configured, capture uses **Fast** with a half-frame shutter. Set **Shutter** to 0 for sharp frames throughout the recording. [Motion blur](/MeshEditor/manual/rendering/lighting/#motion-blur)
+In Material Preview and Rendered, capture uses the viewport's [motion blur settings](/MeshEditor/manual/rendering/lighting/#motion-blur).
+Without camera sampling or a blur setting, capture uses **Fast** with a half-frame shutter.
+Set the viewport **Shutter** to 0 to freeze movement. To keep all depths sharp as well, set **Optical f-stop** to 0 or enable **Disable depth of field** on the output.
 
 ## Audio recording
 
-Use a filename ending in `.wav` to record the scene’s master audio at the listener position. `AUDIO_SAMPLE_RATE` sets the sample rate. This command uses the ContactDuration scene from the physical-audio sample submodule.
+Use a filename ending in `.wav` to record the stereo master mix, including [audio graph](/MeshEditor/manual/physical-audio/graph/) playback.
+The camera sets the listener position for synthesized objects.
+The audio graph keeps its stereo placement.
+To record an impact, strike the object or let it collide with another object during capture.
+Without an active device, `AUDIO_SAMPLE_RATE` overrides the default of 48,000 Hz.
+This example uses ContactDuration from the physical-audio sample submodule.
 
 ```sh
 AUDIO_SAMPLE_RATE=48000 ./build/MeshEditor glTF_PhysicalAudio/samples/test/ContactDuration/a_5g.gltf --headless --record /tmp/contact.wav --play 1
 ```
 
-[Corpus rendering and comparisons](/MeshEditor/manual/advanced/corpus/) covers batch captures of variants, clips and recorded actions. [Render gallery](/MeshEditor/render)
+[Corpus rendering and comparisons](/MeshEditor/manual/advanced/corpus/) covers batch captures of variants, animation clips and overlays. [Render gallery](/MeshEditor/render)

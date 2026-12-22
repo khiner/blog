@@ -1,0 +1,63 @@
+---
+path: /MeshEditor/manual/animation/curves/
+title: "Animation curves"
+navOrder: 5
+---
+
+A curve plots one numeric value against time. Use it to ease into a turn, make an abrupt change or repeat a motion.
+
+Right-click the diamond beside an animated numeric field with one value, such as a light’s intensity.
+The [Timeline](/MeshEditor/manual/editors/timeline/) opens the channel.
+Choose **Edit as curve** to convert ordinary keys. An imported USD spline opens directly.
+
+**Position** combines three axes. To edit a curve for just one axis, key a [single-axis operation](/MeshEditor/manual/scenes/transforms/#additional-operations).
+Integer, toggle, choice, image and text keys change in steps.
+An imported glTF **Cubic sampler** keeps its original interpolation and cannot be converted here.
+
+## Ease into a stop
+
+1. Add **Translate X** under **Transform → Additional operations → Add operation → Single axis**.
+   Key 0 at frame 1 and 2 at frame 25.
+2. Right-click its diamond. Choose **Edit as curve**, select the first point and set **Segment** to **Curve**.
+3. Select the last point. Set **Incoming** to **Custom** and **Slope** to 0.
+   With **Bezier**, give the handle a positive **Width**, for example 0.25 seconds.
+4. Click the graph background near frame 25 to check the pose. The curve flattens as the object comes to rest.
+   Drag the incoming handle to see how the approach changes.
+
+## Points and handles
+
+Click the graph background to set the playhead. Drag a point to change its **Frame** and **Value**, or edit those fields directly.
+Hold **Shift** for fractional frames. A point must stay between its neighbors.
+**Fit** brings the curve back into view. **Close curve** returns to the keyframe summary.
+
+| Control | Effect |
+| --- | --- |
+| **Insert** | Keys the property at the playhead, following the current curve where possible. |
+| **Duplicate** | Copies the selected point and handles to the playhead if there’s no key there. |
+| **Delete** | Removes the selected point, even if the playhead is elsewhere. |
+| **Jump** | The curve approaches **Left value** and jumps to **Value** at the point. |
+| **Segment** | After this point, **Held** keeps the value constant, **Linear** draws a straight line, **Curve** uses tangents and **Blocked** supplies no value. |
+| **Curve** | Sets the channel to **Bezier** or **Hermite**. Both use slopes. Bezier also lets you adjust handle width. |
+
+**Incoming** controls the slope before the point and **Outgoing** controls it after.
+Choose **Auto ease** for automatic smoothing or **Custom** to set **Slope** in value units per second.
+For Bezier, **Width** is a nonnegative time in seconds. Dragging a handle switches it to **Custom**.
+**None** turns off automatic tangent calculation.
+
+## Beyond the end points
+
+Use **Before** and **After** to control the value outside the keyed interval. The Timeline range still determines when playback loops.
+
+| Mode | Behavior |
+| --- | --- |
+| **Blocked** | Supplies no value on this side. |
+| **Held** | Keeps the nearest endpoint value. |
+| **Linear** | Extends the slope at the endpoint. |
+| **Sloped** | Continues at the specified **Slope**. |
+| **Repeat with offset** | Repeats the motion, adding the change in value each cycle. Use it for a wheel that keeps turning. |
+| **Reset** | Repeats from the original value each cycle. |
+| **Oscillate** | Alternates forward and backward passes. |
+
+For the three repeating modes, enable **Loop boundary** to set the opposite end of the repeated interval in **Seconds**.
+If the imported spline already has an **Inner loop**, **Start** and **End** set the repeated interval in seconds.
+**Pre** and **Post** count copies before and after it. **Offset** shifts the value on each repetition.

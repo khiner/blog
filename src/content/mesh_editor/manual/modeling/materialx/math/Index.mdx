@@ -36,7 +36,7 @@ Find an angle from its cosine.
 
 ### Add
 
-Add numbers, vectors, colors or matrices.
+Add numbers, vectors, colors or matrices. In a surface shader, add two BSDFs or two EDFs to combine their contributions.
 
 <OperationPorts
   identifier="add"
@@ -49,6 +49,7 @@ Add numbers, vectors, colors or matrices.
   rows={[
     ["integer, float, vector2, vector3, vector4, color3, color4, matrix33, matrix44", {"sameAs": "In1"}, {"sameAs": "In1"}],
     ["vector2, vector3, vector4, color3, color4, matrix33, matrix44", "float", {"sameAs": "In1"}],
+    ["BSDF, EDF", {"sameAs": "In1"}, {"sameAs": "In1"}],
   ]}
 />
 
@@ -311,7 +312,7 @@ The inputs 2.25 and −0.75 both give 0.25. The latter lies a quarter of the way
 
 ### Hex Tiled Normal Map
 
-Break up visible tiling in a normal map. Connect **Normal**, **Tangent** and **Bitangent** in the coordinate space of the result. Their world-space defaults are unavailable in MeshEditor graphs.
+Break up visible tiling in a normal map. Connect **Normal**, **Tangent** and **Bitangent** in the coordinate space of the result. In geometry graphs, supply object-space directions in place of the world-space defaults.
 
 <OperationPorts
   identifier="hextilednormalmap"
@@ -442,6 +443,28 @@ Measure vector length or absolute scalar magnitude.
   ]}
 />
 
+### Mincomponent
+
+Find the smallest color channel or vector component.
+
+<OperationPorts
+  identifier="mincomponent"
+  inputs={{ "In": "Color or vector to compare component by component." }}
+  result="The smallest component as a scalar."
+  fixedTypes={{ "In": "vector2, vector3, vector4, color3, color4", "Output": "float" }}
+/>
+
+### Maxcomponent
+
+Find the largest color channel or vector component.
+
+<OperationPorts
+  identifier="maxcomponent"
+  inputs={{ "In": "Color or vector to compare component by component." }}
+  result="The largest component as a scalar."
+  fixedTypes={{ "In": "vector2, vector3, vector4, color3, color4", "Output": "float" }}
+/>
+
 ### Maximum
 
 Choose the larger of two values.
@@ -490,7 +513,7 @@ With **In1** set to −5 and **In2** to 3, the output is 1. With the same inputs
 
 ### Multiply
 
-Multiply numbers, vectors, colors or matrices.
+Multiply numbers, vectors, colors or matrices. In a surface shader, multiply a BSDF or EDF by a scalar or RGB weight.
 
 <OperationPorts
   identifier="multiply"
@@ -503,6 +526,7 @@ Multiply numbers, vectors, colors or matrices.
   rows={[
     ["float, vector2, vector3, vector4, color3, color4, matrix33, matrix44", {"sameAs": "In1"}, {"sameAs": "In1"}],
     ["vector2, vector3, vector4, color3, color4", "float", {"sameAs": "In1"}],
+    ["BSDF, EDF", "float, color3", {"sameAs": "In1"}],
   ]}
 />
 
@@ -650,7 +674,7 @@ Raise a signed base to a real exponent.
 
 ### Reflect
 
-Reflect an incident direction about a surface normal. Connect **Normal** in the same coordinate space as **In**. Its world-space default is unavailable in MeshEditor graphs.
+Reflect an incident direction about a surface normal. Connect **Normal** in the same coordinate space as **In**. Geometry graphs need an object-space normal to override the world-space default.
 
 <OperationPorts
   identifier="reflect"
@@ -667,7 +691,7 @@ Reflect an incident direction about a surface normal. Connect **Normal** in the 
 
 ### Refract
 
-Find the direction of a ray as it crosses a surface between two media. Connect **Normal** in the same coordinate space as **In**. Its world-space default is unavailable in MeshEditor graphs.
+Find the direction of a ray as it crosses a surface between two media. Connect **Normal** in the same coordinate space as **In**. Geometry graphs need an object-space normal to override the world-space default.
 
 <OperationPorts
   identifier="refract"
@@ -1126,6 +1150,22 @@ Find the remainder using division rounded toward zero.
 With **In1** set to −5 and **In2** to 3, the truncated quotient is −1 and the remainder is −2.
 
 </OperationPorts>
+
+### UsdTransform 2D
+
+Scale, rotate and then offset texture coordinates. Connect the result to **St** on **UsdUVTexture**.
+
+<OperationPorts
+  identifier="UsdTransform2d"
+  inputs={{
+    "In": "Starting coordinates.",
+    "Rotation": "Angle in degrees around the origin, initially 0.",
+    "Scale": "Multipliers along U and V. Both default to 1.",
+    "Translation": "Offset added after rotation, initially zero.",
+  }}
+  result="Transformed coordinates."
+  fixedTypes={{ "In, Scale, Translation, Output": "vector2", "Rotation": "float" }}
+/>
 
 ### Wrap
 

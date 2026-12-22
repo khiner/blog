@@ -19,9 +19,8 @@ To build the two benchmark executables, run `cmake --build build --target MeshEd
 
 ## Viewport profiling
 
-Choose the benchmark action that matches the interaction. `steady` measures a stationary view, `orbit` moves the camera around the scene, and `drag` moves objects continuously. Use the box-selection or pick actions to measure selection.
-
-For a profile of an orbit, warm up the viewport, measure 60 frames and capture ten stationary frames to include refinement after motion.
+Choose a [benchmark action](#benchmark-actions) that matches the interaction you want to measure.
+This example warms up the viewport, measures 60 frames of camera motion, then captures ten stationary frames to measure refinement.
 
 ```sh
 PROFILE=1 ./script/Build --release
@@ -36,17 +35,23 @@ PROFILE=1 ./script/Build --release
 | `steady` | Renders the current view without moving it. |
 | `orbit` | Orbits the viewport camera each frame. |
 | `transform` | Alternates mesh objects between their original positions and a vertical offset. |
-| `drag` | Moves selected mesh objects in one continuous transform and commits it at the end. |
+| `drag` | Selects visible mesh objects, moves them in one continuous transform and commits it at the end. |
 | `animation` | Advances through the timeline one frame at a time. |
-| `material` | Varies the roughness of an assigned material. Requires a visible mesh with a material in its first slot. |
-| `visibility` | Alternates between showing and hiding selected mesh objects. |
+| `material` | Varies the roughness of an assigned material. Requires a visible mesh with a material on its first primitive. |
+| `visibility` | Selects visible mesh objects and alternates between hiding and showing them. |
 | `box-select` | Repeats a box selection in a stationary view. |
 | `box-select-orbit` | Repeats box selection while alternating between two viewpoints. |
 | `pick-cycle` | Repeatedly picks at the same screen location to cycle through overlapping objects. |
 
 ## Viewport and editing benchmarks
 
-`script/Bench` requires a scene manifest, including for runs on your own scene. Generate it once with `script/GenerateRenderBenchmarks`, or use an existing manifest with `--scene-root DIR`. To measure the cost of orbiting a scene, record a baseline before changing MeshEditor.
+These actions are for `./build/MeshEditor --bench-action`.
+For a custom scene, `script/Bench run --action` accepts the same list except `drag`, `animation` and `material`.
+It also accepts `playback`, which starts Timeline playback with `--play`.
+
+`script/Bench` requires a manifest even for your own scene.
+Generate one with `script/GenerateRenderBenchmarks` or specify an existing one with `--scene-root DIR`.
+To compare orbit performance, record a baseline before changing MeshEditor.
 
 ```sh
 ./script/Bench run --scene res/examples/RayTracingGlass/RayTracingGlass.gltf --camera Camera --action orbit --output /tmp/before.json
@@ -54,7 +59,9 @@ PROFILE=1 ./script/Build --release
 
 After the change, repeat the same command on the same Mac with `--output /tmp/after.json`. Then run `./script/Bench compare /tmp/before.json /tmp/after.json`.
 
-The report compares median times in milliseconds. **CPU update** measures scene updates, **CPU record** measures preparation of rendering commands, and **GPU** measures their execution. Each row gives the before and after values and the percentage change. The report also compares GPU memory use and flags changed images.
+Each row shows median times in milliseconds before and after the change, plus the percentage difference.
+**CPU update** measures scene updates, **CPU record** measures preparation of render commands and **GPU** measures execution.
+The report compares graphics memory in MiB (`GraphicsFootprintBytes`) and flags changed images.
 
 ## Ray tracing benchmarks
 

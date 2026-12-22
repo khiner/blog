@@ -4,18 +4,54 @@ title: "Morph targets"
 navOrder: 4
 ---
 
-A morph target stores a change in mesh shape, such as the displacement that closes an eyelid. Its weight controls how much of the change appears. These targets are the glTF equivalent of relative shape keys. On a skinned mesh, the morphed shape follows the bones.
+A morph target, or blend shape, stores offsets from a mesh's base shape.
+Use one to close an eyelid or curl a lip. Objects sharing the mesh share those offsets, but each object has its own weights and keys.
+
+## Create a shape
+
+1. Select a mesh with a geometry graph and open **Properties → Blend Shapes**. Click **Add shape**.
+   The new target matches the base.
+2. Click the pencil beside the target, enter a **Name** such as `Blink` and click **Apply**.
+3. Choose **Edit shape → Edit on cage**. MeshEditor enters Edit mode and isolates this target on the control mesh.
+   Move the upper eyelid vertices down to the lower lid.
+4. Click **Edit base** to stop editing the target. Return to Object mode and drag the weight from 0 to 1.
+   The eyelid should move from open to closed.
 
 ## Morph weights
 
-The starting shape uses the object's weights, or the mesh's default weights when the object supplies none. A weight of 0 applies none of that target’s displacement, 0.5 applies half the target displacement and 1 applies it in full. A negative weight moves the vertices in the opposite direction. Values above 1 exaggerate the displacement.
+Zero is neutral and 1 applies the primary shape. **Edit shape → Reset weight** restores the mesh default, which can be nonzero.
+Several targets can contribute at once. On a [skinned mesh](/MeshEditor/manual/animation/rigging/skinning/), the bones deform the result.
 
-Several targets can contribute at once. Each mesh object has its own weights, so two instances of the same geometry can have different shapes.
+### Inbetweens
+
+A straight path between the open and closed positions might cut through the eye.
+Add an intermediate shape on the same weight control to guide the lid over the eyeball.
+
+1. Set **Blink** to 0.5, expand the target and click **Add inbetween**.
+   The new shape starts at the current interpolated position, so the lid should stay still.
+2. Choose **Edit on cage** on the inbetween row. Move the lid outward. Click **Edit base** and return to Object mode.
+3. Vary **Blink** from 0 to 1. The lid passes through the corrected position at 0.5.
+
+Primary names must be unique on the mesh. Inbetween names must be unique within a target. Each name can be up to 63 bytes.
+For inbetweens use letters A–Z or a–z, digits and underscores, starting with a letter or underscore.
+
+To move an inbetween along the weight range, open **Edit shape**, change **Threshold** and click **Apply**.
+Use a different threshold for each inbetween. The base and primary shape already use 0 and 1.
+If the current weight is taken, **Add inbetween** finds a free threshold starting at 0.5.
+Check the number on the new row before editing.
+
+Weights interpolate between neighboring shapes, including the neutral and primary shapes.
+Beyond either end, the motion continues in the direction of the last segment. Thresholds can also lie below 0 or above 1.
+
+**Remove shape** affects all objects using this mesh.
+Removing a primary shape deletes its inbetweens and animation keys too.
 
 ## Morph weight animation
 
-An imported clip can animate the weights together or change a single target. If the asset includes changes to the vertex normals, the same weights apply to those normal changes during shading. [Animated properties](/MeshEditor/manual/animation/keyframes/#animated-properties)
+Click the keyframe control beside a weight to key it on this object.
+For a short blink, key 0 at frame 1, 1 at frame 4 and 0 at frame 8.
+The inbetweens follow the weight automatically.
+Open **Timeline → Edit animation** to inspect the channels. [Keyframe controls](/MeshEditor/manual/animation/keyframes/)
 
-**Timeline → Playback options → Targets** lists a mesh object’s **Morph weights** when the active clip animates them.
-
-On a skinned mesh, the vertices follow the armature after the morph weights are applied. [Skins and bone attachments](/MeshEditor/manual/animation/rigging/skinning/)
+Imported clips can animate several weights together. Editing an individual weight's keys lets you time it independently.
+USD can store the inbetweens directly. glTF export splits weight curves at threshold crossings so the animation can use separate targets.

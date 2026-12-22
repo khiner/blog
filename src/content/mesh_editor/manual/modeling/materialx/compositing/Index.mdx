@@ -153,7 +153,7 @@ Subtract one layer from another.
 
 ### Mix
 
-Crossfade between two values.
+Crossfade between two values. In a surface shader, mix two BSDFs or two EDFs with a scalar weight.
 
 <OperationPorts
   identifier="mix"
@@ -167,6 +167,7 @@ Crossfade between two values.
   rows={[
     ["float, vector2, vector3, vector4, color3, color4", {"sameAs": "Fg"}, {"sameAs": "Fg"}],
     ["vector2, vector3, vector4, color3, color4", "float", {"sameAs": "Fg"}],
+    ["BSDF, EDF", "float", {"sameAs": "Fg"}],
   ]}
 >
 

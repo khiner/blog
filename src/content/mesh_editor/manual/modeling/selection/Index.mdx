@@ -4,7 +4,7 @@ title: "Mesh selection"
 navOrder: 1
 ---
 
-Select a mesh and choose **Properties → Interaction mode → Edit**. To edit several meshes together, select their objects before entering **Edit** mode. **Properties** shows the selected count for the active mesh and element type.
+Select one or more mesh objects and choose **Edit** in the viewport header. Enable **Statistics** in the viewport overlays to see the selection count for the active mesh and element type.
 
 Linked duplicates share their mesh selection and geometry edits. Select the copy whose placement you want to use as the active object when editing several copies of one mesh.
 
@@ -22,7 +22,7 @@ Switching element type converts the selection and clears the active element. **A
 
 ## Box selection
 
-Drag with the box selection tool in the viewport toolbar. Hold **Shift** at the start of the drag to add to the selection. To include elements behind the front surface, enable **X-ray** (**Alt+Z**) in **Solid** or **Wireframe** shading before dragging.
+Drag with the box selection tool in the viewport toolbar. Hold **Shift** at the start of the drag to add to the selection. To include elements behind the front surface, enable **X-ray** (**Alt+Z**) before dragging.
 
 ## Element visibility
 
@@ -36,6 +36,6 @@ To hide the entire object, use **Visible** in **Object** mode.
 
 ## Node selections
 
-A geometry node can store its own **Selection**. Choose **Edit selection** and pick elements on the input mesh. **Done** (**Enter**) accepts the new selection and **Cancel** (**Esc**) discards it. [Node selections](/MeshEditor/manual/modeling/geometry-nodes/#node-selections)
+A geometry node can store its own **Selection**. Disconnect any link to **Selection**, choose **Edit selection...** and pick elements on the input mesh. **Done** (**Enter**) accepts the new selection and **Cancel** (**Esc**) discards it. [Node selections](/MeshEditor/manual/modeling/geometry-nodes/#node-selections)
 
 To select elements by connectivity, use **Linked** for a connected piece, **Edge Loop** or **Edge Ring** for a path through quad topology, or **Adjacent** to grow or shrink a mask. **Store Selection** gives a mask a name for later stages. [Fields and attributes](/MeshEditor/manual/modeling/fields/)

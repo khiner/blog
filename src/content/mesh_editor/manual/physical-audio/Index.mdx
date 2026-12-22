@@ -4,13 +4,22 @@ title: "Physical audio"
 navOrder: 8
 ---
 
-A sound object can play recordings attached to mesh vertices or synthesize sound from the mesh’s shape and mechanical material. An object with both sources has a **Recordings** / **Modal** selector in **Properties → Audio**.
+A mesh can play recordings at its vertices or synthesize sound from its shape and material.
+If it supports both, choose **Recordings** or **Modal** in **Properties → Audio**.
+
+Use the [audio graph](/MeshEditor/manual/physical-audio/graph/) to play sound independently of a mesh.
+The graph and mesh sounds share the same output device.
 
 ## Excite mode
 
-In **Excite** mode, a click strikes the mesh. With overlays enabled, dots mark the available strike locations. **Vertex** in the object's **Audio** properties selects a location by vertex number. Click **Excite** to play a strike at the selected vertex. Leaving the mode restores the previous mesh selection.
+1. Choose **Excite** in the viewport header. The mode is available once a mesh has sound vertices.
+   Adding or removing sound vertices leaves the current mode unchanged.
+2. Click the mesh to strike it. With overlays on, dots mark the strike locations.
+3. To strike a specific vertex, choose its number under **Properties → Audio → Vertex** and click **Excite**.
 
-After importing a glTF object with a precomputed modal model and strike positions, you can strike it immediately in **Excite** mode. **Delete sound object** removes the audio setup and leaves the mesh in the scene. A native project saves the audio setup with the mesh.
+Leaving Excite mode restores the previous mesh selection.
+A glTF object with a modal model and strike positions is ready to play as soon as you import it.
+A native project keeps the mesh and its audio setup together. **Delete sound object** removes only the audio setup.
 
 ![Measured iron skillet with microphone positions and modal analysis controls](./assets/IronSkillet.webp)
 
@@ -21,3 +30,4 @@ After importing a glTF object with a precomputed modal model and strike position
 - [Strikers and contact sound](/MeshEditor/manual/physical-audio/contact/)
 - [Surface finish](/MeshEditor/manual/physical-audio/surface-finish/)
 - [Audio playback and recording](/MeshEditor/manual/physical-audio/listening/)
+- [Audio graph](/MeshEditor/manual/physical-audio/graph/)

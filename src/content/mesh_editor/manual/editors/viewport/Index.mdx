@@ -4,7 +4,9 @@ title: "3D viewport"
 navOrder: 1
 ---
 
-Each viewport shows a scene through a working view or a camera object. Move the pointer over the viewport you want to adjust. **Panels → New Viewport** opens another view of the current scene. To show a different scene in that viewport, choose it under **Scene controls → Scene → Scene**.
+A viewport shows a scene through a working view or a camera. Point at the viewport you want to adjust.
+Choose **Panels → New Viewport** for another view of the same scene.
+To change scenes in that viewport, use **Scene controls → Scene → Scene**.
 
 ## View navigation
 
@@ -14,7 +16,7 @@ Each viewport shows a scene through a working view or a camera object. Move the 
 | Zoom | Pinch or scroll with **Ctrl** or **Command**. |
 | Look along an axis | Click an axis on the orientation gizmo. Click it again to look from the opposite direction. |
 | Set the orbit center | Enter the center’s world coordinates under **Scene controls → Camera → Target**. |
-| Orbit toward the selection | In Edit or Excite mode, enable **Properties → Orbit to active**. Picking a mesh element or exciting a vertex turns the view around its existing center until that point lies on the viewing axis. |
+| Orbit toward the selection | In Edit or Excite mode, enable **Scene controls → Camera → Orbit to active**. Picking a mesh element or exciting a vertex turns the view around its existing center until that point lies on the viewing axis. |
 | Reset the working view | Choose **Scene controls → Camera → Reset**. |
 
 **Projection** switches the viewport between perspective and orthographic views. An orthographic view keeps an object's apparent size constant with distance. To look through a camera object, select it and choose **Properties → Camera → Look through**. [Cameras](/MeshEditor/manual/rendering/cameras/)
@@ -28,17 +30,21 @@ Choose the click or box selection tool at the upper left of the viewport.
 - **Select all or clear.** **A** selects all objects in this viewport’s scene. **Alt+A** or a click on empty space with the click tool clears the selection.
 - **Object tree.** In **Scene controls → Scene → Object tree**, select by name or expand a hierarchy to reach a child. Range selection follows the visible row order.
 
-The active object supplies the **Local** transform orientation and the parent for **Parent to active**.
+The active object sets the **Local** transform axes and becomes the parent when you choose **Parent to active**.
 
 ## Interaction modes
 
-Choose **Interaction mode** at the top of **Properties**. Edit mode is available for a mesh-only selection or an active armature. Pose mode requires an active armature. Excite mode appears when the document has a mesh with sound vertices.
+Use the selector at the left end of the viewport header to change modes. All viewports share the same mode and selection.
+For Edit mode, select only meshes or make an armature active. Pose mode requires an active armature.
+Excite mode appears when a mesh in the document has sound vertices.
 
 | Mode | What you can edit |
 | --- | --- |
-| **Object** | Whole objects. |
-| **Edit** | Vertices, edges or faces of selected meshes, or the rest bones of the active armature. |
-| **Pose** | The pose of the active armature. |
+| **Object** | Use **Add** for meshes, empties, armatures, cameras and lights. The **Object** menu duplicates, links, shades, hides or deletes selected objects. |
+| **Edit** | Use the header icons to select vertices, edges or faces and the **Vertex**, **Edge** and **Face** menus to edit them. Curves and point clouds use point selection and a **Curve** or **Point** menu. On an armature, edit the rest bones. |
+| **Pose** | Pose the active armature. **Pose → Clear Transform** resets position, rotation, scale or all three on the selected bones. |
 | **Excite** | Click a mesh with assigned sound samples or a modal model to play a strike at that point. |
+
+The buttons at the right of the header switch [shading modes](/MeshEditor/manual/editors/shading/). Use **Scene controls → Render** for shadows, ray tracing and [camera outputs](/MeshEditor/manual/rendering/output/#camera-outputs).
 
 [Mesh selection](/MeshEditor/manual/modeling/selection/) · [Armatures](/MeshEditor/manual/animation/rigging/) · [Physical audio](/MeshEditor/manual/physical-audio/)

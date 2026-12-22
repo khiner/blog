@@ -12,7 +12,7 @@ A *corner* is a vertex’s occurrence in one face. Two faces can share a vertex 
 
 ## Mesh primitives
 
-Choose **Scene controls → Scene → Add object** and add a mesh primitive. Select its generator in **Nodes** to change its dimensions or resolution. Increasing the segment count changes the elements available for later selections.
+In **Object** mode, choose a primitive from **Add → Mesh** in the viewport header. Select its generator in **Nodes** to change its dimensions or resolution. Increasing the segment count changes the elements available for later selections.
 
 | Primitive | Shape and controls |
 | --- | --- |
@@ -22,6 +22,10 @@ Choose **Scene controls → Scene → Add object** and add a mesh primitive. Sel
 | **UV Sphere**, **Ico Sphere**, **Quad Sphere** | Choose latitude and longitude, subdivided triangles, or six subdivided square patches. |
 | **Torus** | A ring with independent radii and segment counts around the ring and its tube. |
 | **Cylinder**, **Cone** | A cylinder with a separate top radius. Reduce it for a taper or set it to zero for a cone. Ends can be open, polygon caps or triangle fans. |
+| **Capsule** | A straight side between rounded ends. Set the radius of each end separately for a taper. |
+| **Curve**, **Points** | An editable strand or a row of independent points. [Curves and points](/MeshEditor/manual/modeling/nodes/curves/) |
+
+To start with a photograph, see [Geometry models](/MeshEditor/manual/modeling/nodes/models/). To edit a moving USD mesh, see [Geometry Cache](/MeshEditor/manual/modeling/nodes/sources/#geometrycache).
 
 ## Edit mode
 

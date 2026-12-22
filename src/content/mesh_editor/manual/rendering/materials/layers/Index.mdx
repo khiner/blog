@@ -5,7 +5,10 @@ navTitle: Surface layers
 navOrder: 2
 ---
 
-Surface layers change how a finish reflects light. In **Properties → Material**, enable the layer and choose **Go to** beside the assigned material to edit its properties. Connecting a node to one of the layer’s **Surface** inputs also enables the layer. [Surface inputs](/MeshEditor/manual/rendering/materials/shader-graphs/#surface-inputs)
+Use **Properties → Material → Go to** to edit the selected finish.
+For **glTF PBR**, adjust the following groups directly or connect [surface inputs](/MeshEditor/manual/rendering/materials/shader-graphs/#surface-inputs).
+The channels below follow glTF conventions.
+To use a different channel for a scalar property, expand **Mapping**.
 
 ## Clearcoat
 
@@ -13,12 +16,12 @@ Clearcoat adds a reflective layer over the base surface.
 
 | Property | Description |
 | --- | --- |
-| **Factor** | Strength of the reflective coat over the base material. Zero removes the coat’s contribution. |
+| **Clearcoat** | Strength of the reflective coat over the base material. Zero removes the coat’s contribution. |
 | **Texture** | Red channel multiplies the coat factor across the surface. |
-| **Roughness** | Spread of the coat highlight, independent of the base surface roughness. |
-| **Roughness Texture** | Green channel multiplies the coat roughness. |
-| **Normal Texture** | Tangent-space normal map for the coat. It can give the coat a different surface direction from the base material. |
-| **Normal Scale** | Multiplier on the coat normal map’s X and Y components. At 0 the map adds no tilt. |
+| **Clearcoat Roughness** | Spread of the coat highlight, independent of the base surface roughness. |
+| **Texture** under **Clearcoat Roughness** | Green channel multiplies the coat roughness. |
+| **Texture** under **Clearcoat Normal** | Tangent-space normal map for the coat. It can give the coat a different surface direction from the base material. |
+| **Clearcoat Normal** | Separate multipliers on the coat normal map’s X and Y components. Set both to 0 to remove tilt. |
 
 ## Sheen
 
@@ -26,10 +29,10 @@ Sheen adds the soft reflection characteristic of fabric.
 
 | Property | Description |
 | --- | --- |
-| **Color** | Tint and strength of the sheen reflection. Black gives no sheen. |
-| **Color Texture** | sRGB image that multiplies the sheen color. |
-| **Roughness** | Spread of the sheen highlight. |
-| **Roughness Texture** | Alpha channel multiplies the sheen roughness. |
+| **Sheen Color** | Tint and strength of the sheen reflection. Black gives no sheen. |
+| **Texture** under **Sheen Color** | sRGB image that multiplies the sheen color. |
+| **Sheen Roughness** | Spread of the sheen highlight. |
+| **Texture** under **Sheen Roughness** | Alpha channel multiplies the sheen roughness. |
 
 ## Anisotropy
 
@@ -37,8 +40,8 @@ Anisotropy gives reflections a preferred direction, as on brushed metal.
 
 | Property | Description |
 | --- | --- |
-| **Strength** | Amount the highlight stretches along the surface. At zero it has no preferred direction. |
-| **Rotation** | Counterclockwise angle in degrees from the mesh tangent to the anisotropy direction. |
+| **Anisotropy Strength** | Amount the highlight stretches along the surface. At zero it has no preferred direction. |
+| **Anisotropy Rotation** | Counterclockwise rotation in radians from the mesh tangent or the direction in the texture. Enter 1.571 for a quarter turn. |
 | **Texture** | Red and green give the direction along the surface. Blue multiplies the strength. |
 
 ## Iridescence
@@ -47,13 +50,29 @@ Iridescence shifts the color of a reflection with viewing angle, as on a thin oi
 
 | Property | Description |
 | --- | --- |
-| **Factor** | Amount of thin-film interference in the reflection. |
+| **Iridescence** | Amount of thin-film interference in the reflection. |
 | **Texture** | Red channel multiplies the iridescence factor. |
-| **IOR** | Index of refraction of the thin film. |
-| **Thickness Minimum** | Film thickness in nanometers where the thickness texture’s green channel is 0. |
-| **Thickness Maximum** | Film thickness in nanometers where the green channel is 1. Without a thickness texture, this value applies across the whole surface. |
-| **Thickness Texture** | Green channel varies the film thickness between the minimum and maximum, changing the colors of the reflection. |
+| **Iridescence Index of Refraction** | Index of refraction of the thin film. |
+| **Thickness Minimum** | Film thickness in nanometers where the thickness texture’s selected channel is 0. |
+| **Iridescence Thickness** | Thickness in nanometers where the selected channel is 1, or everywhere without a texture. |
+| **Texture** under **Iridescence Thickness** | Varies thickness between the two limits to shift reflection colors. |
 
 ![Four metal spheres with neutral, yellow, green and magenta reflections](./assets/film-thickness.webp)
 
 From left to right, the metal is bare, then coated with films of 200, 400 and 650 nm. All three films have an IOR of 1.5.
+
+## OpenPBR layers
+
+Use **File → MaterialX Samples → OpenPbrCarPaint.usda** to inspect a coated finish.
+Watch the bright reflection and the color beneath it separately as you adjust the coat.
+
+| Property | Effect |
+| --- | --- |
+| **Specular Anisotropy**, **Tangent** | Stretch the base reflection and set its orientation. An unconnected tangent comes from geometry. |
+| **Coat Weight**, **Coat Roughness** | Set the strength and spread of the coat highlight. |
+| **Coat Color**, **Coat Darkening** | Tint light passing through the coat and control how much internal reflection darkens the base. |
+| **Coat Index of Refraction** | Changes reflection strength with viewing angle. |
+| **Coat Anisotropy**, **Coat Tangent** | Stretch and orient the coat highlight independently of the base. |
+| **Coat Normal** | Changes the coat's shading direction independently of **Normal**. |
+| **Fuzz Weight**, **Fuzz Color**, **Fuzz Roughness** | Control the amount, tint and spread of the soft reflection above the coat. Try these on **OpenPbrVelvet.usda**. |
+| **Thin Film Weight**, **Thin Film Index of Refraction**, **Thin Film Thickness** | Control the strength and color of interference. OpenPBR uses micrometers, so 0.4 equals 400 nm in glTF. |

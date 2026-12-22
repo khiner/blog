@@ -11,6 +11,25 @@ import OperationPorts from '../OperationPorts'
 
 ## Texture 2D
 
+### Sequences and tiles
+
+[Image sequences](/MeshEditor/manual/rendering/textures/#image-sequences) change the sampled file over time. MeshEditor adds **Frame Offset** to the whole frame number. Leave **Frame Range** empty to use that number directly or enter an inclusive range such as `1-24`.
+
+**Frame End Action** controls samples outside the range.
+
+| Action | Behavior | Frame 25 with range `1-24` |
+| --- | --- | --- |
+| **clamp** | Hold the nearest end. | 24 |
+| **periodic** | Repeat the range. | 1 |
+| **mirror** | Alternate directions. | 23 |
+| **constant** | Use the fallback value. | Fallback |
+
+The image input shows the current file or reports **Outside frame range** or **Missing frame or layer**.
+
+- Edit **Pattern** and press **Enter** to update every use of the image. For example, `wall.{04frame}.<UDIM>.exr` uses four-digit frame numbers and a separate file per UV tile.
+- Choose **Relink sequence...** and select one numbered frame to replace the sequence.
+- For a static tiled image, expand **Tiles** to inspect the files. Choose **Relink set...** and select one tile to replace the set.
+
 ### Hex Tiled Image
 
 Reduce visible tiling by blending randomized, hexagonal image samples.
@@ -47,7 +66,7 @@ Reduce visible tiling by blending randomized, hexagonal image samples.
 
 ### Image
 
-Sample a still image at UV coordinates. Image-sequence settings have no effect on playback.
+Sample an image at UV coordinates.
 
 <OperationPorts
   identifier="image"
@@ -58,10 +77,10 @@ Sample a still image at UV coordinates. Image-sequence settings have no effect o
     "Frame Offset": "Frame offset for an image sequence.",
   }}
   properties={{
-    "Layer": "Layer name. MeshEditor samples the whole image.",
+    "Layer": "Name of the image layer to read. Check the name if the input reports a missing layer.",
     "Address Mode U": "How to sample outside the texture horizontally. Choose constant for the fallback color, clamp for the edge color, or repeat with periodic or mirror.",
     "Address Mode V": "The same addressing choice along the vertical axis.",
-    "Filter Type": "Closest selects one texel. Linear blends adjacent texels. Cubic uses linear filtering in MeshEditor.",
+    "Filter Type": "Closest selects one texel. Linear blends adjacent texels. Cubic smooths the neighborhood with a cubic B-spline.",
     "Frame Range": "First and last frames in an image sequence.",
     "Frame End Action": "Playback behavior at the end of an image sequence.",
   }}
@@ -105,7 +124,7 @@ Look up a direction in a latitude–longitude panorama.
 
 ### Tiled Image
 
-Repeat and offset a still image across a surface. Image-sequence settings have no effect on playback.
+Repeat and offset an image across a surface.
 
 <OperationPorts
   identifier="tiledimage"
@@ -120,7 +139,7 @@ Repeat and offset a still image across a surface. Image-sequence settings have n
     "Frameoffset": "Frame offset for an image sequence.",
   }}
   properties={{
-    "Filtertype": "Closest selects one texel. Linear blends adjacent texels. Cubic uses linear filtering in MeshEditor.",
+    "Filtertype": "Closest selects one texel. Linear blends adjacent texels. Cubic smooths the neighborhood with a cubic B-spline.",
     "Framerange": "First and last frames in an image sequence.",
     "Frameendaction": "Playback behavior at the end of an image sequence.",
   }}
@@ -136,13 +155,54 @@ Repeat and offset a still image across a surface. Image-sequence settings have n
   ]}
 />
 
+### glTF texture nodes
+
+Each node samples a **File** image at **Texcoord** (Vector2, UV set 0). **Default** supplies a missing sample.
+
+- Place the texture with **Pivot**, **Scale**, **Offset** (Vector2) and **Rotate** (degrees). Where available, **Operationorder** 0 applies scale, rotation and translation in that order. Value 1 reverses the order.
+- **Uaddressmode** and **Vaddressmode** set addressing on each axis. Choose constant, clamp, periodic or mirror.
+- **Filtertype** selects closest, linear or cubic filtering.
+
+| Operation | Additional inputs and outputs |
+| --- | --- |
+| **Gltf Image** (`gltf_image`) | **Factor** multiplies the sample. **Default**, **Factor** and the output share one type (Float, Color3 or Color4). The Vector3 form has no **Factor**. |
+| **Gltf Colorimage** (`gltf_colorimage`) | Multiplies the Color4 sample by **Color** and **Geomcolor**. **Outcolor** gives RGB and **Outa** gives alpha. |
+| **Gltf Normalmap** (`gltf_normalmap`) | Decodes a Vector3 normal map to a surface direction. The default sample (0.5, 0.5, 1) represents a flat surface. |
+| **Gltf Iridescence Thickness** (`gltf_iridescence_thickness`) | Uses the green channel of a Vector3 sample to blend between **ThicknessMin** (100) and **ThicknessMax** (400). Outputs a Float. |
+| **Gltf Anisotropy Image** (`gltf_anisotropy_image`) | Adjust **Anisotropy Strength** (1) and **Anisotropy Rotation** (0 radians). Separate Float outputs give strength and rotation. |
+
+### UsdUVTexture
+
+Read RGB or individual channels from a USD texture. If green stores roughness, connect **G** to roughness.
+
+<OperationPorts
+  identifier="UsdUVTexture"
+  inputs={{
+    "File": "Image to read.",
+    "St": "Sample coordinates. Defaults to UV set 0.",
+    "Fallback": "Color when the texture is unavailable, initially opaque black.",
+    "Scale": "Multiplier per channel, initially 1.",
+    "Bias": "Offset per channel after scaling, initially 0.",
+  }}
+  properties={{
+    "WrapS, WrapT": "Address U and V separately. Choose black, clamp, periodic (default) or mirror.",
+    "SourceColorSpace": "Use auto to detect the encoding, raw for data or sRGB to decode color.",
+  }}
+  outputs={{
+    "R, G, B, A": "Individual channels.",
+    "Rgb": "Color without alpha.",
+    "Rgba": "Color with alpha on the 2.2 declaration.",
+  }}
+  fixedTypes={{ "File": "image", "St": "vector2", "Fallback, Scale, Bias, Rgba": "color4", "R, G, B, A": "float", "Rgb": "color3" }}
+/>
+
 <span id="texture3d" />
 
 ## Texture 3D
 
 ### Triplanar Projection
 
-Project a still image along each axis and blend the three according to surface orientation. Image-sequence settings have no effect on playback.
+Project an image along each axis and blend the three according to surface orientation.
 
 <OperationPorts
   identifier="triplanarprojection"
@@ -161,7 +221,7 @@ Project a still image along each axis and blend the three according to surface o
     "Layerx": "Layer name. MeshEditor samples the whole image.",
     "Layery": "Layer name. MeshEditor samples the whole image.",
     "Layerz": "Layer name. MeshEditor samples the whole image.",
-    "Filtertype": "Closest selects one texel. Linear blends adjacent texels. Cubic uses linear filtering in MeshEditor.",
+    "Filtertype": "Closest selects one texel. Linear blends adjacent texels. Cubic smooths the neighborhood with a cubic B-spline.",
     "Framerange": "First and last frames in an image sequence.",
     "Frameendaction": "Playback behavior at the end of an image sequence.",
   }}
@@ -228,7 +288,7 @@ Turn a height field into a normal map. The height must be available at neighbori
 
 ### Facing Ratio
 
-Measure how directly a surface faces the viewer. Connect **Viewdirection** and **Normal** in the same coordinate space. Their world-space defaults are unavailable in MeshEditor graphs.
+Measure how directly a surface faces the viewer. Connect **Viewdirection** and **Normal** in the same coordinate space. Supply the view direction explicitly. In geometry graphs, use an object-space normal.
 
 <OperationPorts
   identifier="facingratio"

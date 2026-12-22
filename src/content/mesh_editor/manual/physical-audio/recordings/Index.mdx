@@ -8,21 +8,27 @@ A recorded impact associates an audio sample with a mesh vertex. A RealImpact da
 
 ## Vertex samples
 
-Sample assignments appear in **Properties → Audio**. In Edit mode they apply to the selected vertices. In Excite mode they apply to the active vertex. On an object with both recorded samples and a modal model, choose **Recordings** to see **Sound samples**.
+In **Properties → Audio**, assign samples to selected vertices in Edit mode or to the active vertex in Excite mode.
+If the object also has a modal model, choose **Recordings** to see **Sound samples**.
 
 | Property | Description |
 | --- | --- |
-| **Assign sample…** | Assigns a WAV, MP3, FLAC, Ogg or Opus file. With multiple vertices selected, the button shows how many will receive the same sample. The first assignment makes the object playable in **Excite** mode. |
+| **Assign sample…** | Assigns a WAV, AIFF, AIFC, CAF, MP3, M4A, AAC, FLAC, Ogg or Opus file. For multiple vertices, the button shows how many will share the sample. The first assignment makes the object playable in **Excite** mode. |
 | **Replace sample…** | Chooses a different audio file for a vertex that already has a sample. |
 | **Remove sample** | Clears the assignments on the selected vertices. The source recordings stay on disk. |
 
 ## RealImpact import
 
-Importing RealImpact replaces the document’s existing objects, including cameras and lights, along with its materials and textures. To keep them, save the project and start a new one before importing.
+Save your project first. Importing RealImpact replaces all objects, including cameras and lights, along with materials and textures.
 
-Choose **File → Import → RealImpact** and open the measurement directory, usually `preprocessed/`, inside the numbered object folder. It must contain `transformed.obj`, `vertexXYZ.npy`, `micID.npy`, `angle.npy` and `distance.npy`. The optional `deconvolved_0db.npy` supplies the recordings.
+Choose **File → Import → RealImpact** and open the measurement folder, usually `preprocessed/` inside the numbered object folder.
+[Download sample data](https://github.com/khiner/MeshEditor#sample-data)
 
-MeshEditor places the five measured strike positions on the mesh and imports 600 listener positions as microphone objects. The measured object's scale is frozen to preserve its dimensions. Recognized objects start with an acoustic material preset.
+- The folder must contain `transformed.obj`, `vertexXYZ.npy`, `micID.npy`, `angle.npy` and `distance.npy`.
+- `deconvolved_0db.npy` supplies the recordings. Without it, you can still import the mesh and measurement positions.
+
+MeshEditor marks five strike positions on the mesh and creates 600 microphone objects.
+It locks the object’s scale to preserve its dimensions and applies an acoustic material preset to recognized objects.
 
 ### Microphones
 

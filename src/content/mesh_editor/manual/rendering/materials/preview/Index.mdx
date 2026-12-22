@@ -4,19 +4,45 @@ title: "Material preview"
 navOrder: 4
 ---
 
-**Material Preview** and **Rendered** both show the material on the mesh. By default, Material Preview uses studio lighting and Rendered uses the scene’s lights and world environment.
+**Material Preview** shows the mesh under studio lighting by default.
+**Rendered** starts with the scene's lights and environment.
 
-When a material is selected, **Properties → Preview** shows it on a sphere under fixed studio lighting. Selecting a shader operation previews its output. [Shader graph previews](/MeshEditor/manual/rendering/materials/shader-graphs/#preview-and-rendering)
+## Properties preview
+
+Select a material or its **Surface** node to see a ray-traced sample in **Properties → Preview**.
+It refines independently of the viewport.
+A spinner can appear while the shader compiles.
+
+Choose **Shape** to inspect different features of the same finish.
+
+| Shape | What to inspect |
+| --- | --- |
+| **Flat** | Scale, orientation and seams in a pattern. |
+| **Sphere** | How a highlight changes from the center to the rim. This is the default. |
+| **Cube** | The same material on differently oriented faces. |
+| **Shader Ball** | Reflections across changes of curvature. |
+| **Cloth** | Sheen on folds and grazing angles. |
+| **Fluid** | Refraction and absorption through varying thickness. |
+
+Enable **World** to add the active scene's image light and visible domes to the preview lighting.
+Select a [shader operation](/MeshEditor/manual/rendering/materials/shader-graphs/#preview-and-rendering) to inspect its first output on the same shape.
+This unlit preview works for scalars, colors and vectors.
+**World** is hidden for these values.
 
 ## Preview lighting
 
-The viewport shading popover controls lighting in **Material Preview** and **Rendered**. **Scene lights** includes the light objects. **Scene world** selects the scene's environment. With **Scene world** off, **Environment** selects a studio image, **Rotation** turns it and **Exposure** adjusts the displayed brightness.
+Open the viewport shading popover.
+**Scene lights** includes local and directional lights. **Scene world** uses the scene's image and domes.
+Turn **Scene world** off to select a studio image under **Environment** and turn it with **Rotation**.
+**Exposure** adjusts brightness in either case.
 
-Lighting settings are stored separately for each mode. **Reset** restores the active mode's lighting defaults. [World and environment lighting](/MeshEditor/manual/rendering/world/)
+Each mode keeps its own settings. **Reset** restores the current mode's defaults.
+[World and environment lighting](/MeshEditor/manual/rendering/world/)
 
 ## Debug channels
 
-**Debug → Channel** in the viewport shading popover replaces the lit material with a view of one property. Debug channels are available in **Material Preview** and **Rendered**. Channels show the values used for shading, including the result of a connected shader graph input. Their readouts bypass exposure and tone mapping.
+In **Material Preview** or **Rendered**, choose **Debug → Channel** in the shading popover to isolate one property.
+Channels include shader graph results and bypass exposure and tone mapping.
 
 | Property | Description |
 | --- | --- |
@@ -29,7 +55,7 @@ Lighting settings are stored separately for each mode. **Reset** restores the ac
 | **Geometry Bitangent** | Surface direction perpendicular to the tangent and normal, along the texture’s V axis. |
 | **Geometry Tangent W** | Handedness of the tangent frame. Opposite signs appear black and white. |
 | **Shading Normal** | Surface normal used for lighting after applying the normal map. |
-| **Alpha** | Coverage after the alpha mode is applied. Opaque surfaces appear white. Masked surfaces show solid white where the mask passes and holes where it fails. Blend shows the combined material, texture and vertex alpha. |
+| **Alpha** | Opaque areas appear white. Mask shows white or holes. Blend shows the combined material, texture and vertex alpha. |
 | **Occlusion** | Ambient occlusion from the material. Darker areas receive less indirect light. |
 | **Emissive** | Color emitted by the surface. |
 | **Base Color** | Base RGB after applying vertex color, before lighting. |
@@ -48,7 +74,7 @@ Lighting settings are stored separately for each mode. **Reset** restores the ac
 | **Specular Strength** | Strength of the dielectric reflection. |
 | **Specular Color** | Tint of the dielectric reflection. |
 | **Transmission Strength** | Fraction of light transmitted through the surface. |
-| **Volume Thickness** | Thickness relative to the material’s **Thickness Factor**. A thickness texture or shader graph can vary the result. The view is black when the factor is zero. |
+| **Volume Thickness** | Thickness from the texture or graph relative to the material's **Thickness**. Zero thickness gives a black view. |
 | **Diffuse Transmission Strength** | Fraction of light transmitted diffusely. |
 | **Diffuse Transmission Color** | Tint of diffusely transmitted light. |
 | **Iridescence Strength** | Amount of thin-film interference in the surface reflection. |

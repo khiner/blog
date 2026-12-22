@@ -4,45 +4,58 @@ title: "Nodes panel"
 navOrder: 2
 ---
 
-In **Nodes**, inputs are on the left and outputs are on the right. Socket colors indicate data types. A round socket represents one value or item. Diamond inputs accept a constant or a field that varies across the mesh. An output that varies across the mesh can connect only to a field input. A tall, rounded input accepts several wires.
+In **Nodes**, inputs are on the left and outputs on the right. Socket colors show data types.
+
+- A round socket carries one value or item.
+- A diamond input accepts a constant or a field that varies across the mesh. A field output connects only to a field input.
+- A tall, rounded input accepts several wires.
 
 ## Navigating graphs
 
-The breadcrumb starts at **Document**. Click the scene name to return to its objects, or a subgraph name to return to that level. When you return to a graph page, it opens at the same position and zoom level.
+Click **Document**, a scene or a subgraph in the breadcrumb to return to that level. Each page remembers its position and zoom.
 
 | Open | How |
 | --- | --- |
-| Geometry graph | Double-click a mesh object in the scene graph. While the graph is open, selecting another mesh in the viewport opens that mesh’s geometry graph. |
+| [Audio graph](/MeshEditor/manual/physical-audio/graph/) | Click **Audio** beside **Document**. The first click creates the graph with one **Audio Output** node. |
+| Geometry graph | Double-click a mesh object in the scene graph. Select another mesh in the viewport to switch to its graph. |
 | Shader graph | In **Document**, select a material and choose **Properties → Add node graph** or **Open graph**. Double-clicking a material with a graph also opens it. [Shader graphs](/MeshEditor/manual/rendering/materials/shader-graphs/) |
-| Subgraph | Double-click a subgraph node to open that use of the definition. To open a user definition directly, select it in **Document** and choose **Properties → Open**. |
+| Subgraph | Double-click a subgraph node to open that instance. To open the shared definition, select it in **Document** and choose **Properties → Open**. |
 
 ## Adding nodes
 
-1. In a geometry or shader graph, press **Shift+A** or right-click the canvas. Browse the categories or search by title, MaterialX identifier or operation. In geometry graphs, searching for **Union** offers a **Boolean** node with **Union** already selected. Choose a result with the arrow keys and **Enter**.
-2. Click to place the node on the grid. Drag between sockets to connect them. Incompatible sockets dim while you drag. Hover over the triangle at the bottom of a node to reveal its parameter sockets.
-3. Select the node to edit unlinked inputs in **Properties**. A connected input uses the value of the connected output. With **Info** open, hover over a socket to see its type and purpose.
+1. In a geometry, shader or audio graph, press **Shift+A** or right-click the canvas.
+2. Browse categories or search by title, MaterialX identifier or operation. Use the arrow keys and **Enter** to choose a result.
+   For example, search for **Union** in a geometry graph to add a **Boolean** node already set to **Union**.
+3. Click to place the node. Drag between sockets to connect them. Incompatible sockets dim as you drag.
+   Hover over the triangle at the bottom of a node to reveal its parameter sockets.
+4. Select the node to edit unlinked inputs in **Properties**. Linked inputs read their values from the wire.
+
+Open **Info** and hover over a socket to see its type and purpose.
+Click the circle beside an input or port to [add its first keyframe](/MeshEditor/manual/animation/keyframes/).
+Once animated, the control becomes a diamond.
+For [model nodes](/MeshEditor/manual/models/) that produce images or text, select the node to see the result in **Properties**.
 
 ## Connections
 
 | Action | How |
 | --- | --- |
 | Find a socket on a node | Drop a wire on the node. A single compatible socket connects immediately. If several match, choose one from the list. Drop on the triangle to choose among parameter sockets. |
-| Add a node at the end of a wire | Drag from an output or an empty input to empty canvas. Choose a node and socket from the compatible results to add and connect it. |
+| Add a node at the end of a wire | Drag from an output or unlinked input to a blank area. Choose a compatible node and socket to connect. |
 | Insert a node in a connection | Drop a geometry node with an unconnected geometry input and output on the wire. |
-| Connect nodes by moving one | Drag the node over the socket side of another node to preview connections. Release over the socket you want to connect. MeshEditor positions the node according to its new connections. |
+| Connect nodes by moving one | Drag a node over another node’s sockets to preview connections. Release over a socket to connect. MeshEditor positions the node automatically. |
 | Reconnect or remove a wire | Drag from the connected input. Drop on another compatible input to reconnect, or on empty canvas to disconnect. **Esc** restores the connection while dragging. |
 | Connect selected nodes | Arrange the nodes from left to right, then press **J**. Each adjacent pair connects through the first compatible free input. **Shift+J** also allows existing links to be replaced. |
 
-For an input with several connections, the top wire is first in the list. Drag a wire along the input socket to change its order. To insert a new wire between two others, drop it in the gap.
+On a multi-input socket, wires run in order from top to bottom. Drag a wire along the socket to reorder it or drop a new wire in a gap.
 
 ## Selection and layout
 
 | Action | How |
 | --- | --- |
 | Select | Click or box-select. **Shift** extends the selection. **Shift**-click the active node to remove it. Press **A** to select all or **Alt+A** to clear. |
-| Move or duplicate | **G** moves selected nodes. **Shift+D** duplicates selected geometry or shader operations and the connections between them. |
-| Arrange | MeshEditor positions connected nodes automatically. Drag a node to set its position manually. **L** runs **Auto-layout** on an editable canvas and clears the manually placed positions on that page. |
-| Delete | **X**, **Delete** or **Backspace** removes selected items. Bones require armature Edit mode. |
+| Move or duplicate | **G** moves selected nodes. **Shift+D** duplicates selected geometry, shader or audio nodes and the connections between them. |
+| Arrange | Drag a node to position it manually. On an editable page, **L** runs **Auto-layout** and resets all manual positions. |
+| Delete | **X**, **Delete** or **Backspace** removes selected items. Bones require armature Edit mode. Leave **Surface** and **Audio Output** out of the selection when deleting or duplicating nodes. |
 | Pan | Drag with the middle mouse button or scroll with two fingers. |
 | Zoom around the pointer | Use the mouse wheel, pinch, or scroll with **Ctrl** or **Command**. |
 
@@ -54,31 +67,37 @@ In a geometry graph, set a node's **Display** flag to show its output in the vie
 
 ## Subgraphs
 
-Select operations in a geometry or shader graph and press **Ctrl+G**. A subgraph node takes their place. Incoming and outgoing wires become ports on its interface. The shader graph’s **Surface** node stays at the top level. Inside a subgraph, **Subgraph Input** supplies the incoming values and **Subgraph Output** returns the results.
+Select operations in a geometry or shader graph and press **Ctrl+G** to group them.
+Each wire that crosses the group boundary becomes a port.
+Inside the group, **Subgraph Input** supplies incoming values and **Subgraph Output** returns the results.
 
-In a geometry graph, choose a definition under **Add → Subgraphs** to place another use of it, or **Add → Operators → Subgraph Node** to start an empty definition. The menu omits definitions that would contain themselves. The root shader graph’s **Add** menu offers MaterialX operations.
+In a geometry graph, use **Add → Subgraphs** to insert another instance or **Add → Operators → Subgraph Node** to start an empty definition.
+The menu omits groups that would contain themselves.
+
+In a shader graph, **Surface** stays at the top level, where **Add** offers MaterialX operations.
+Audio graphs cannot contain subgraphs.
 
 ### Ports
 
-| Property | Description |
+Inside a subgraph, select a node and choose **Expose socket** to turn an input or output into a port.
+Select the definition to edit its **Inputs** and **Outputs** in **Properties**.
+Changes here affect every use of the subgraph.
+
+| Task | How to do it |
 | --- | --- |
-| **Expose socket** | Adds an input or output of the selected internal node to the subgraph interface. |
-| **Input** | Name shown on instances for an exposed input. |
-| **Output** | Name shown on instances for an exposed output. |
-| **Move up** | Moves the port one place earlier in its list. |
-| **Move down** | Moves the port one place later in its list. |
-| **Remove** | Deletes the port from the subgraph interface on every instance. |
-| **Default** | Value supplied to an unconnected value input unless the instance overrides it. |
-| **Clear** | Removes the port default and restores the exposed socket’s value. |
-| **Display output** | Geometry output shown in the viewport for a subgraph with several geometry or instance outputs. |
+| Reorder ports | Drag the six-dot grip or the port name to another row in the same list. The line shows where the port will land. |
+| Rename a port | Click the pencil (**Edit port**) and enter a **Name**. |
+| Set a shared default | Edit the value on a numeric input row. Unconnected inputs use this value unless an instance overrides it. Use the keyframe control to animate the default. |
+| Restore the socket value | Choose **Edit port → Clear default** to use the exposed socket’s value again. Links and instance overrides still take precedence. |
+| Remove a port | Click **Remove port** to remove it from every instance. |
 
 ### Instances and definitions
 
-Instances share one definition. Removing a port changes every instance's interface.
-
 | Control | Effect |
 | --- | --- |
-| Unlinked value input | Edit the value to override it on this instance. **Reset** restores the definition's default. Connecting an output overrides the value set on this instance. |
+| Unlinked value input | Edit the value for this instance. **Reset** restores the shared default. A connected wire takes precedence. |
+| Unlinked text input | Enter **Text** for this instance. **Own text** confirms the override. Use the keyframe control to animate it or **Reset** to read the exposed socket’s text again. |
+| **Display output** | Choose which geometry or instance output appears in the viewport. |
 | Selection input | Each node that reads the port can use its own selection. **Edit selection…** sets one for this instance. **Done** accepts the edit, **Cancel** discards it and **Clear** restores each node's selection. |
 | **Make unique** | Creates a copy of a shared or built-in definition for this use. Nested subgraph nodes still refer to their own definitions. |
 | **Expand** | Replaces this use with copies of its nodes in the parent graph. Nested subgraph nodes remain grouped. |

@@ -6,17 +6,21 @@ navOrder: 8
 
 A mesh's geometry graph records edits as connected nodes. Editing the mesh in the viewport adds a node connected to the output currently displayed in the viewport.
 
+Use the [keyframe control](/MeshEditor/manual/animation/keyframes/) beside an animatable input to vary it over time. For a linked input, animate its source.
+
 ## Display and branching
 
 Select a node to edit its properties. **Display** shows its geometry or instances in the viewport. Turn off **Display** on the displayed node to show no result. A subgraph with several geometry outputs has a **Display output** control for each one.
 
 If the displayed output is already connected to another operation, editing the mesh in the viewport creates a new branch from that output. The existing connection stays in place. When the displayed node is inside a shared subgraph, a viewport edit changes its definition for every instance. Choose **Make unique** first to edit just this instance.
 
+When [Subdivision Surface](/MeshEditor/manual/modeling/surface-refinement/) ends the displayed branch, **Edit Cage** inserts viewport edits before subdivision. The smooth surface stays visible while you edit the cage.
+
 ## Node selections
 
 An operation’s **Selection** input can use all elements, no elements, an explicit selection, an upstream selection or a linked Boolean field. In a shared subgraph, selection editing applies to the chosen instance and input.
 
-**Edit selection** shows the operation's input mesh in the viewport overlay. Elements replaced by the operation are still available there. **Done** or **Enter** commits the selection as one edit. **Cancel** or **Esc** restores the previous selection.
+Connect the input geometry and disconnect any link to **Selection** before editing a stored selection. **Edit selection...** shows the operation's input mesh in the viewport overlay. Elements replaced by the operation are still available there. **Done** or **Enter** commits the selection as one edit. **Cancel** or **Esc** restores the previous selection.
 
 **All** replaces an explicit selection with every element in its domain. For a linked selection, **Domain** chooses vertices, edges or faces. A field from another domain is converted to that domain. After a topology edit, a **Boundary** field includes any new boundary edges. An explicit selection still refers to the elements you originally selected.
 
@@ -41,6 +45,8 @@ With **Bypass** on, the node outputs its input unchanged. A subgraph can be bypa
 | Node | Result |
 | --- | --- |
 | **Source** | The mesh's original geometry. A primitive generator supplies a mesh with editable dimensions. |
+| [Geometry Cache](/MeshEditor/manual/modeling/nodes/sources/#geometrycache) | A sample of an external USD source, with playback and retiming controls. |
+| [Curve and Points](/MeshEditor/manual/modeling/nodes/curves/) | A strand or a row of points. Sample the strand, sweep a tube or connect points into strands. |
 | **Object Info** | Another object's mesh in its local coordinates. A missing mesh or one shared with the current graph gives empty geometry. |
 | **Join** | Meshes combined in link order. Use **Merge** to weld coincident vertices. |
 | **Boolean** | A union, difference or intersection of closed solids or coplanar regions. Use **Space** to place the starting mesh and connect cutters to **Mesh 2**. MeshEditor applies them in connection order. |
@@ -52,7 +58,7 @@ An object reference cannot form a dependency cycle. [Boolean operands](/MeshEdit
 
 ## Element transforms
 
-**Transform Elements** moves, rotates, scales or mirrors the selection around a pivot. **Set Position** takes a vector field. Turn **Offset** on to add it to the current position or off to supply new coordinates.
+**Transform Elements** moves, rotates, scales or mirrors the selection around a pivot. **Set Position** takes a vector field. By default the vector adds to the current position. Connect a Boolean value of false to **Offset** to supply new coordinates.
 
 <span id="built-in-subnets" />
 
@@ -70,5 +76,7 @@ In a geometry graph, **Add → Operators** contains the mesh editing subgraphs. 
 | **Bisect Fill** | Cuts **Mesh** at the plane through **Point** perpendicular to **Normal**. **Clear Inner** removes the side opposite the normal. **Clear Outer** removes the side it points toward. The **Mesh** output includes caps on closed openings in the cut plane. The **Fill** output selects those cap faces. |
 | **Cross Section** | **Section** gives the filled planar region where **Mesh** crosses the plane set by **Point** and **Normal**. |
 | **Symmetrize** | Keeps the side of **Mesh** toward **Normal**, reflects it across the plane through **Point** and welds the seam. |
+
+With [geometry models](/MeshEditor/manual/modeling/nodes/models/) installed, **Add → Generators → Object From Image** makes a textured mesh from one image. **Add → Attributes → Paint From Text** paints an existing UV-mapped mesh from a description.
 
 Double-click a built-in subgraph to inspect its nodes. Choose **Make unique** to edit this use, or **Expand** to replace it with editable nodes in the parent graph. [Subgraph controls](/MeshEditor/manual/interface/nodes/#subgraphs)

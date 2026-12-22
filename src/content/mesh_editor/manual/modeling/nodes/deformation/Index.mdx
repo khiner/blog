@@ -5,7 +5,7 @@ navTitle: Deformation
 navOrder: 3
 ---
 
-Deformation nodes move vertices of the mesh connected to [**Geometry**](/MeshEditor/manual/modeling/nodes/#geometry-input). **Selection** accepts a `Boolean` field or a stored selection. Where available, **Frame Position**, **Frame Rotation** and **Frame Scale** place the mesh in the coordinate system for the edit.
+Deformation nodes move vertices of the mesh connected to [**Geometry**](/MeshEditor/manual/modeling/nodes/#geometry-input). **Selection** accepts a `Boolean` field or a stored selection. For operations with a **Frame**, the **Linear** matrix applies rotation, scale and shear. The **Frame P** input adds translation.
 
 **Output** · Every node on this page produces the deformed **Geometry**.
 
@@ -134,9 +134,7 @@ Projects each selected region onto a plane.
 | **X** | `Boolean` | Allows the operation to change the X coordinate. Disable it to preserve that coordinate. |
 | **Y** | `Boolean` | Allows the operation to change the Y coordinate. Disable it to preserve that coordinate. |
 | **Z** | `Boolean` | Allows the operation to change the Z coordinate. Disable it to preserve that coordinate. |
-| **Frame Position** | `Vector` | Translation from mesh-local coordinates into the space used by this operation. |
-| **Frame Rotation** | `4D Vector` | Rotation from mesh-local coordinates into the space used by this operation. |
-| **Frame Scale** | `Vector` | Scale applied when converting mesh-local positions into the space used by this operation. |
+| **Frame P** | `Vector` | Translation from mesh-local coordinates into the edit frame. |
 
 | Property | Description |
 | --- | --- |
@@ -152,9 +150,7 @@ Moves vertices onto a sphere.
 | **Factor** | `Float` | Fraction of the change from each vertex’s starting distance to the target radius. |
 | **Center** | `Vector` | Center of the sphere in frame coordinates. |
 | **Radius** | `Float` | Target distance from the center. Zero uses the selected vertices’ mean starting distance. |
-| **Frame Position** | `Vector` | Translation from mesh-local coordinates into the space used by this operation. |
-| **Frame Rotation** | `4D Vector` | Rotation from mesh-local coordinates into the space used by this operation. |
-| **Frame Scale** | `Vector` | Scale applied when converting mesh-local positions into the space used by this operation. |
+| **Frame P** | `Vector` | Translation from mesh-local coordinates into the edit frame. |
 
 <h3 id="pushpull">Push Pull</h3>
 
@@ -165,9 +161,7 @@ Moves vertices toward or away from a point.
 | **Selection** | `Boolean` field | Vertices to move toward or away from the center. |
 | **Distance** | `Float` | Positive values move each vertex toward the center. Negative values move it away. |
 | **Center** | `Vector` | Point toward which the vertices move, in frame coordinates. |
-| **Frame Position** | `Vector` | Translation from mesh-local coordinates into the space used by this operation. |
-| **Frame Rotation** | `4D Vector` | Rotation from mesh-local coordinates into the space used by this operation. |
-| **Frame Scale** | `Vector` | Scale applied when converting mesh-local positions into the space used by this operation. |
+| **Frame P** | `Vector` | Translation from mesh-local coordinates into the edit frame. |
 
 <h3 id="shear">Shear</h3>
 
@@ -180,9 +174,7 @@ Displaces vertices sideways within the shear plane.
 | **Center** | `Vector` | Point on the line that stays fixed, in frame coordinates. |
 | **Direction** | `Vector` | Direction of displacement, in frame coordinates. |
 | **Normal** | `Vector` | Direction perpendicular to the shear plane, in frame coordinates. |
-| **Frame Position** | `Vector` | Translation from mesh-local coordinates into the space used by this operation. |
-| **Frame Rotation** | `4D Vector` | Rotation from mesh-local coordinates into the space used by this operation. |
-| **Frame Scale** | `Vector` | Scale applied when converting mesh-local positions into the space used by this operation. |
+| **Frame P** | `Vector` | Translation from mesh-local coordinates into the edit frame. |
 
 <h3 id="warp">Warp</h3>
 
@@ -198,9 +190,7 @@ Curves the selection around a center.
 | **Min** | `Float` | Start of the warp along its local axis when **Auto Range** is off. |
 | **Max** | `Float` | End of the warp along its local axis when **Auto Range** is off. |
 | **Orientation** | `4D Vector` | Rotation of the warp plane in frame coordinates. |
-| **Frame Position** | `Vector` | Translation from mesh-local coordinates into the space used by this operation. |
-| **Frame Rotation** | `4D Vector` | Rotation from mesh-local coordinates into the space used by this operation. |
-| **Frame Scale** | `Vector` | Scale applied when converting mesh-local positions into the space used by this operation. |
+| **Frame P** | `Vector` | Translation from mesh-local coordinates into the edit frame. |
 
 <h3 id="bend">Bend</h3>
 
@@ -215,9 +205,7 @@ Bends the selection along an axis.
 | **Center** | `Vector` | Starting point of the bend in frame coordinates. |
 | **Clamp** | `Boolean` | Leaves vertices before the start in place and moves vertices beyond the end with the bent end. |
 | **Orientation** | `4D Vector` | Rotation of the bend plane in frame coordinates. |
-| **Frame Position** | `Vector` | Translation from mesh-local coordinates into the space used by this operation. |
-| **Frame Rotation** | `4D Vector` | Rotation from mesh-local coordinates into the space used by this operation. |
-| **Frame Scale** | `Vector` | Scale applied when converting mesh-local positions into the space used by this operation. |
+| **Frame P** | `Vector` | Translation from mesh-local coordinates into the edit frame. |
 
 <h3 id="vertexslide">Vertex Slide</h3>
 
@@ -232,9 +220,7 @@ Slides each selected vertex along one of its edges.
 | **Even** | `Boolean` | Uses the reference edge length to move vertices equal distances along their edges. |
 | **Flipped** | `Boolean` | Measures an even slide from the opposite end. |
 | **Clamp** | `Boolean` | Limits travel to the edge endpoints. |
-| **Frame Position** | `Vector` | Translation from mesh-local coordinates into the space used by this operation. |
-| **Frame Rotation** | `4D Vector` | Rotation from mesh-local coordinates into the space used by this operation. |
-| **Frame Scale** | `Vector` | Scale applied when converting mesh-local positions into the space used by this operation. |
+| **Frame P** | `Vector` | Translation from mesh-local coordinates into the edit frame. |
 
 <h3 id="edgeslide">Edge Slide</h3>
 
@@ -249,9 +235,7 @@ Slides an edge loop along adjacent edges.
 | **Even** | `Boolean` | Uses the reference edge length to set a common sliding distance across the loop. |
 | **Flipped** | `Boolean` | Changes the reference side for an even slide. |
 | **Clamp** | `Boolean` | Limits travel to the endpoints of neighboring edges. |
-| **Frame Position** | `Vector` | Translation from mesh-local coordinates into the space used by this operation. |
-| **Frame Rotation** | `4D Vector` | Rotation from mesh-local coordinates into the space used by this operation. |
-| **Frame Scale** | `Vector` | Scale applied when converting mesh-local positions into the space used by this operation. |
+| **Frame P** | `Vector` | Translation from mesh-local coordinates into the edit frame. |
 
 <h3 id="snapsymmetry">Snap Symmetry</h3>
 
@@ -280,10 +264,12 @@ Translates, rotates and scales the selected vertices in frame coordinates.
 | **Delta Rotation** | `4D Vector` | Rotation applied about the pivot. |
 | **Delta Scale** | `Vector` | Scale along each frame axis about the pivot. |
 | **Pivot** | `Vector` | Center of rotation, scaling and reflection, in frame coordinates. |
-| **Frame Position** | `Vector` | Translation from mesh-local coordinates into the space used by this operation. |
-| **Frame Rotation** | `4D Vector` | Rotation from mesh-local coordinates into the space used by this operation. |
-| **Frame Scale** | `Vector` | Scale applied when converting mesh-local positions into the space used by this operation. |
+| **Frame P** | `Vector` | Translation from mesh-local coordinates into the edit frame. |
 | **Mirror** | `Vector` | Normal of the plane through the pivot across which vertices reflect before the transform. A zero vector disables reflection. |
+| **Align Handles** | `Boolean` | On a Bézier strand, turn the opposite handle to stay aligned without changing its length. Off by default. |
+| **Shape** | `Integer` | ID of the destination shape. Use 0 for the base mesh. |
+
+On **Transform Elements** and **Set Position**, use **Destination** to edit **Base** or an existing [blend shape or inbetween](/MeshEditor/manual/animation/morph-targets/) on the control mesh.
 
 <h3 id="setposition">Set Position</h3>
 
@@ -293,7 +279,8 @@ Sets or offsets the coordinates of selected vertices.
 | --- | --- | --- |
 | **Position** | `Vector` field | Position or displacement vector evaluated for each selected vertex, in mesh-local coordinates. |
 | **Selection** | `Boolean` field | Vertices whose positions can change. Unselected vertices keep their coordinates. |
-| **Offset** | `Boolean` | Adds **Position** to each vertex’s coordinates. When disabled, **Position** replaces the coordinates. |
+| **Offset** | `Boolean` | On by default. Turn off **Offset** to replace the coordinates with **Position**. |
+| **Shape** | `Integer` | ID of the destination shape. Use 0 for the base mesh. |
 
 #### Examples
 

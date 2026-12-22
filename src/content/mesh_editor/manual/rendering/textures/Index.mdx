@@ -4,35 +4,93 @@ title: "Image textures and samplers"
 navOrder: 6
 ---
 
-A texture slot connects an image to a material property. Each slot can use its own UV set and transform, including slots that share an image.
+A texture slot connects an image to a material property. Slots can share an image and use different UV sets and transforms.
 
 ## Texture assignment
 
-The document graph's **Add** menu accepts PNG, JPEG, WebP and KTX2 files as either **Color texture** (sRGB) or **Data texture** (unmodified channel values). Use **Color texture** for base color, emission, specular color, sheen color and diffuse transmission color. The RGB channels are decoded from sRGB. Use **Data texture** for normal maps, roughness, metallic and other numeric inputs. If an imported glTF uses the same image for both purposes, the texture picker can show separate **(sRGB)** and **(Linear)** entries.
+In the **Document** graph, choose **Add → Image**.
+The file picker accepts PNG, JPEG, WebP, KTX2, EXR, AVIF and Radiance HDR.
+Select the material, choose the image in a property's **Texture** picker and expand **Mapping**.
+**None** uses the material value alone.
 
-A material's texture slot selects an image. **None** uses the material factor alone. The texture node’s **Properties** show the source and color space. **Used by** lists the assignments. Clicking an owner reveals it in **Nodes**. Deleting a texture disconnects it from every material slot and geometry operation that uses it.
+Set **sRGB** separately in each slot.
+Enable it for color stored in sRGB and disable it for linear color or numeric data such as normals, roughness and masks.
+Select the image node to see the source or embedded format and follow **Used by** to an assignment.
 
-To sample a document texture in a geometry or shader graph, add an **Image** node and choose the texture in its **Image** input. In a geometry graph, **Bake** can also turn a procedural field into an image. [Image sampling](/MeshEditor/manual/modeling/materialx/textures/#image) · [Image baking](/MeshEditor/manual/modeling/fields/#image-baking)
+In a geometry or shader graph, select the image in an **Image** node's **Image** input.
+In a geometry graph, **Bake** can turn a procedural field into an image.
+[Image sampling](/MeshEditor/manual/modeling/materialx/textures/#image) · [Image baking](/MeshEditor/manual/modeling/fields/#image-baking)
+
+## UDIM tiles
+
+Use a tiled image when UV islands occupy several whole UV squares.
+The first row runs from 1001 to 1010, starting at (0, 0).
+The next row starts at 1011.
+MeshEditor recognizes tiles 1001–1100.
+
+1. Choose **Add → Tiled image...** in the Document graph and open one tile, for example `paint.1001.exr`.
+   The set collects matching files in the folder.
+2. Expand **Tiles** in its properties to check the numbers and filenames.
+   **Unavailable** marks a tile that could not load. If you see **No tiles found**, use **Relink set...** to locate a numbered tile.
+3. In a shader graph, choose the set on an **Image** node. Connect its color output to the material’s base color.
+4. To sample one tile to the right, connect **Texture Coordinate** to **Add** and set the other input to (1, 0).
+   Connect the result to **Image → Texture Coordinates**.
+
+Empty squares use the node's default.
+Opacity samples stop at the tile edge so values from the opposite edge cannot bleed into a cutout.
+Use **Edit tile → Replace...** for one tile or **Relink set...** for the whole set. Both affect all users.
+
+## Texture memory
+
+If textures exceed the memory budget, MeshEditor tries BC6H compression on half-float images that do not need alpha.
+If necessary, it then limits resolution to the largest power of two that fits.
+Check the [viewport report](/MeshEditor/manual/interface/#warnings-and-errors) for the number of compressed textures and any resolution limit.
+The original files on disk are unchanged.
+
+## Image sequences
+
+Choose **Add → Image sequence...** and open a numbered file.
+For a tiled sequence, choose **Tiled image sequence...** and open a file with both a frame and a tile number.
+Use a shader **Image** node to read the sequence and scrub the Timeline to verify the filenames.
+
+In the image properties, **Pattern** accepts `{frame}` for an unpadded number, `{04frame}` for four digits and `<UDIM>` for the tile.
+For example, `paint.{04frame}.<UDIM>.exr` reads `paint.0012.1001.exr` at frame 12 in the first tile with zero offset.
+Press **Enter** to apply a pattern or use **Relink sequence...** to select another frame.
+Both changes affect every user.
+
+| Image node input | Effect |
+| --- | --- |
+| `frameoffset` | Added after rounding the timeline frame down. Use 1000 to read file 1001 at frame 1. |
+| `framerange` | Inclusive file range, for example `1001-1024`. An empty range allows any number. |
+| `frameendaction` | Outside the range, `clamp` holds the nearest frame, `periodic` loops, `mirror` reverses at each end and `constant` uses the default. |
+
+**Outside frame range** means no frame was selected.
+**Missing frame or layer** means the selected file or layer is unavailable.
+Check the resolved filename, padding, offset and layer before changing the UV mapping.
+A keyed file input can switch between different images, sequences and tiled sets.
 
 ## UV coordinates and transforms
 
-Each texture slot has its own mapping, even when slots share an image. Scale is applied first, then rotation, then offset. The keyframe controls beside the transform fields animate the mapping. [UV maps and color attributes](/MeshEditor/manual/modeling/uvs/)
+MeshEditor applies scale, then rotation, then offset.
+Use the keyframe controls beside these fields to animate the mapping.
+[UV maps and color attributes](/MeshEditor/manual/modeling/uvs/)
 
 | Property | Description |
 | --- | --- |
 | **Texture** | Document texture used by this slot. With **None**, only the material factor applies. |
-| **UV set** | Mesh texture coordinate set used by this slot, from 0 to 3. |
+| **UV set** | Mesh texture coordinate set used by this slot, from 0 to 3. A shader graph can read additional UV attributes by name. |
 | **UV offset** | Translation in U and V, applied after scale and rotation. |
 | **UV scale** | Multiplier on each coordinate. With **Repeat** wrapping, a scale of 4 tiles the image four times along that axis. |
 | **UV rotation** | Counterclockwise angle of the coordinates in degrees, about the UV origin. |
 
 ## Channel mapping
 
-Each material slot reads specific channels. A packed texture can supply several properties.
+For a scalar texture, **Mapping → Channel** selects red, green, blue or alpha.
+These are common glTF assignments.
 
 | Slot or property | Image channels |
 | --- | --- |
-| Base color | RGB for color, alpha for coverage |
+| Base color and alpha | RGB in the color slot and alpha in the separate coverage slot |
 | Emissive, specular color, sheen color, diffuse transmission color | RGB for color |
 | Normal, clearcoat normal | RGB for tangent-space normal direction |
 | Metallic roughness | Green for roughness, blue for metallic |
@@ -41,16 +99,21 @@ Each material slot reads specific channels. A packed texture can supply several 
 | Specular factor, sheen roughness, diffuse transmission factor | Alpha for the property |
 | Anisotropy | Red and green for direction, blue for strength |
 
-An ORM image packs occlusion, roughness and metallic into red, green and blue. The same data texture supplies **Occlusion Texture** and **Metallic Roughness Texture**. Each material factor multiplies its texture channel.
+For an ORM image, select the same texture under occlusion, roughness and metallic.
+Use red, green and blue respectively, with **sRGB** off on all three.
+To inspect the maps, switch [Debug channels](/MeshEditor/manual/rendering/materials/preview/#debug-channels) between Occlusion, Roughness and Metallic.
 
 ## Sampler settings
 
-Newly loaded images repeat on both axes and use linear filtering between texels and mip levels. For an imported glTF document, open **Properties**. **Texture registry** shows each texture's sampler and image. **Sampler registry** lists its filters and wrapping.
+Expand **Mapping** in the texture slot.
+The defaults repeat on both axes and filter linearly within and between mip levels.
 
 | Sampler setting | Effect |
 | --- | --- |
-| **Mag** | Magnification filter when a texel covers several screen pixels. Nearest preserves texel edges and linear blends neighbors. |
-| **Min** | Minification filter when several texels fit in a screen pixel. Mipmap choices control how smaller versions of the image are sampled. |
-| **Wrap S/T** | Wrapping along each axis. **Repeat** tiles the image, **Mirror** alternates tile direction and **Clamp** extends the edge color. |
+| **Wrap S**, **Wrap T** | Set U and V separately. **Repeat** tiles, **Mirrored Repeat** flips alternate tiles, **Clamp To Edge** extends the edge and **Clamp To Black** gives transparent black. |
+| **Magnification** | Filter when a texel spans several screen pixels. **Nearest** preserves hard edges and **Linear** blends neighboring texels. |
+| **Minification** | Filter within one level when a screen pixel covers multiple texels. Choose **Nearest** or **Linear**. |
+| **Mip filter** | **None** uses the original image. **Nearest** picks one level. **Linear** blends levels for smoother transitions. |
 
-**Anisotropic filtering** under the document's **Render** section preserves detail at shallow viewing angles. Choose **Off**, **X2**, **X4**, **X8** or **X16**. Higher levels can retain more detail on receding surfaces.
+In the document's **Render** section, **Anisotropic filtering** preserves texture detail at shallow angles.
+Choose **Off**, **X2**, **X4**, **X8** or **X16**. Higher levels sharpen receding surfaces.

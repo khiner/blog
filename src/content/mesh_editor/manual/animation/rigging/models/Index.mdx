@@ -1,0 +1,53 @@
+---
+path: /MeshEditor/manual/animation/rigging/models/
+title: "Rigging and motion models"
+navOrder: 4
+---
+
+Use **Rig** to create bones and weights together, or **Skin to Armature** to fit another mesh to bones you already have.
+**Animate** adds a clip from a description of human motion.
+
+On builds with model support, open the viewport’s **Object** menu in Object mode.
+[Install the models](/MeshEditor/manual/models/) first. Both binding commands need `mesh2rig`. **Animate** also needs `text2motion`.
+You can undo each completed result separately.
+
+**Before binding**, save a copy if you need the mesh’s transform animation.
+Binding makes the mesh a child of the rig, resets its local transform and removes its transform stack and transform keys.
+After binding, move the armature to move the whole character.
+
+## Rig a mesh
+
+1. Select an unbound mesh with faces and a geometry graph.
+   If the mesh belongs to a subgraph instance, open the source subgraph and select the original mesh.
+2. Choose **Object → Rig**. When the model finishes, look in the object tree for a new armature above the mesh.
+   The mesh graph now ends in a [Skin node](/MeshEditor/manual/modeling/nodes/models/#skin).
+3. Select the armature and press **Ctrl+Tab** to enter Pose mode. Rotate a bone near a joint and check which vertices follow it.
+   Undo the test rotation and return to Object mode.
+
+The model uses the shape produced by the mesh graph. The Skin node copies joint weights from the nearest vertex in the generated rig.
+After editing nodes before Skin, check that nearby surfaces such as fingers follow the right bones.
+
+## Bind clothing to an existing rig
+
+1. Fit the clothing around the character in its rest pose. The model uses the meshes' placement relative to the armature.
+2. Select the unbound clothing meshes, then make the armature active. It must contain at least one bone.
+3. Choose **Object → Skin to Armature**. Each eligible mesh becomes a child of the armature and gets its own skin weights.
+   The bones stay in place.
+4. Pose a limb. Check that both the character and clothing follow the same motion.
+   Compare the two [skinning methods](/MeshEditor/manual/animation/rigging/skinning/#skinning-method) if they deform differently during a twist.
+
+## Generate a motion clip
+
+Select a human-shaped armature or a mesh bound to it.
+At least one mesh bound to the armature needs a Skin node with a result from **Rig** or **Skin to Armature**.
+If **Animate** is unavailable, check that node and both model installations.
+Every skin on this armature must list its joints in order starting at 0, with no gaps. An imported skin can prevent generation even if the other meshes meet this requirement.
+
+1. Open **Object → Animate**. Enter a description such as “A person takes two steps forward and raises both arms.”
+2. Set **Seconds** from 2 to 10 (initially 4). **Seed** starts at 0. Use a different seed to try another take.
+   Negative seeds use 0.
+3. Click **Generate**. The [Timeline](/MeshEditor/manual/editors/timeline/) selects a new animation named after the description.
+   Scrub it to check the feet and hands, then rename it in **Edit animation**.
+
+The model samples bone rotations and any root movement 30 times per second.
+Choose the previous clip in the Timeline to compare takes.

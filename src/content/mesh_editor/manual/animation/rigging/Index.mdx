@@ -6,6 +6,8 @@ navOrder: 2
 
 An armature is a hierarchy of bones. The **rest pose** defines the bones' positions and axes. A **pose** moves them relative to the rest pose. On a skinned mesh, each vertex follows its bones according to its joint weights.
 
+To generate a skeleton, bind meshes to existing bones or create a motion clip from a description, see [Rigging and motion models](/MeshEditor/manual/animation/rigging/models/).
+
 ## Armature modes
 
 | To change | Select | Mode |
@@ -16,11 +18,15 @@ An armature is a hierarchy of bones. The **rest pose** defines the bones' positi
 
 ## Rest skeleton
 
-**Scene controls → Scene → Add object → Armature** adds an empty armature. Select it to see the **Bones** count in **Properties**. **Tab** enters Edit mode. The rest skeleton stores the bone hierarchy, endpoints and roll. [Bone editing](/MeshEditor/manual/animation/rigging/editing/)
+In Object mode, choose **Add → Armature** in the viewport header to create an empty armature.
+Select it to see the **Bones** count in **Properties**. Press **Tab** to edit the bone hierarchy, endpoints and roll.
+[Bone editing](/MeshEditor/manual/animation/rigging/editing/)
 
 ## Poses
 
-**Ctrl+Tab** enters Pose mode for the active armature. Pose transforms are relative to the rest skeleton and propagate to child bones. They can be keyed in an animation clip. [Bone poses](/MeshEditor/manual/animation/rigging/posing/) · [Skins and bone attachments](/MeshEditor/manual/animation/rigging/skinning/)
+Press **Ctrl+Tab** to pose the active armature. Moving a bone from its rest pose also moves its children.
+You can key those poses in an animation clip.
+[Bone poses](/MeshEditor/manual/animation/rigging/posing/) · [Skins and bone attachments](/MeshEditor/manual/animation/rigging/skinning/)
 
 ## Bone constraints
 

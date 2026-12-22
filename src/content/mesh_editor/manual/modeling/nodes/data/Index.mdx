@@ -7,6 +7,17 @@ navOrder: 4
 
 Connect a mesh to [**Geometry**](/MeshEditor/manual/modeling/nodes/#geometry-input) to edit its surface data, bake an image or convert its vertices to points. For math, geometry readers and image filters, see the [MaterialX operations](/MeshEditor/manual/modeling/materialx/).
 
+<h3 id="unwrap">Unwrap</h3>
+
+Unfolds all faces of **Geometry** into connected patches called *charts*. The **Geometry** output packs the charts into a unit square, replacing UV set 0.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Padding** | Integer | Gap between charts in texels at 1024 × 1024. Defaults to 4, range 0–64. The same UV gap spans 8 texels at 2048 × 2048. |
+| **Angle** | Float | Largest allowed angle between a face normal and its chart normal. The editor shows degrees (default 45°, maximum about 86°). Linked values use radians (0–1.5). Increase for fewer charts, decrease to reduce stretching. |
+
+[Check the layout](/MeshEditor/manual/modeling/uvs/) before baking or painting. For the **Paint**, **Paint From Text**, **Parts** and **Skin** nodes, see [Geometry models](/MeshEditor/manual/modeling/nodes/models/).
+
 <h3 id="flipnormals">Flip Normals</h3>
 
 Reverses the direction the selected faces point.
@@ -100,6 +111,10 @@ Evaluates a field at this point in the geometry graph. Add it from **Add → Att
 | **Geometry** | The input mesh with the captured values available to later nodes. |
 | **Value** | The captured field, with the same type as the **Value** input. Connect it directly to a field input. No attribute name is required. |
 
+<h3 id="defineshape">Define Shape</h3>
+
+[Blend shape controls](/MeshEditor/manual/animation/morph-targets/) add this node to create, change or remove a shape or inbetween. **Geometry** carries the control mesh in and out. The node shows the shape name, action and any inbetween weight threshold.
+
 <h3 id="storeselection">Store Selection</h3>
 
 Stores the selection as a Boolean attribute in its selection or linked field domain.
@@ -121,16 +136,16 @@ Writes a field to an image using the input mesh’s UV layout. [Image baking](/M
 | Input | Type | Description |
 | --- | --- | --- |
 | **Value** | field of `Float`, `2D Vector`, `Vector`, `4D Vector`, `Color` or `Color with Alpha` | Value or field sampled at the mesh surface. |
-| **Uv Set** | `Integer` | Texture coordinates that place the faces in the output image. |
-| **Width** | `Integer` | Horizontal size of the image in pixels. |
-| **Height** | `Integer` | Vertical size of the image in pixels. |
-| **Margin** | `Integer` | Distance in pixels to extend values beyond the UV islands. Pixels outside the margin remain zero. |
+| **Uv Set** | `Integer` | Texture coordinates that place the faces in the output image. In Properties, **UV set** defaults to 0 and accepts 0–3. |
+| **Width** | `Integer` | Horizontal size in pixels (default 1,024). |
+| **Height** | `Integer` | Vertical size in pixels (default 1,024). |
+| **Margin** | `Integer` | Distance in pixels to extend values beyond the UV islands (default 16). Pixels outside the margin remain zero. |
 
 **Output** · Image
 
 <h3 id="meshtopoints">Mesh To Points</h3>
 
-Creates one point at each vertex of the mesh connected to **Geometry**.
+Creates one point at each vertex of the mesh connected to **Geometry**. An existing point cloud passes through unchanged. For strands, use **Curve To Points**.
 
 **Output** · Points (`Geometry`)
 
@@ -141,23 +156,23 @@ Places an instance at each input point.
 | Input | Type | Description |
 | --- | --- | --- |
 | **Points** | `Geometry` | Geometry whose points supply the instance locations. |
-| **Instance** | `Geometry` | Mesh to place when **Prototype** is empty. |
+| **Instance** | `Geometry` | Mesh to place when **Subgraph** is empty. |
 | **Scale** | `Vector` field | Size multiplier on each axis, evaluated per point. |
 | **Rotation** | `4D Vector` field | Quaternion (X, Y, Z, W) evaluated per point. A zero value gives the identity rotation. |
 
 | Property | Description |
 | --- | --- |
-| **Prototype** | Scene subgraph to place at every point. When set, it takes precedence over the **Instance** geometry input. |
+| **Subgraph** | Scene subgraph to place at every point. When set, it takes precedence over the **Instance** geometry input. |
 
 **Output** · Instances
 
 <h3 id="realizeinstances">Realize Instances</h3>
 
-Converts mesh instances into editable geometry. Realization requires mesh instances. For a scene subgraph prototype, use [Inspect generated instances](/MeshEditor/manual/modeling/instances/#generated-instances) to open its objects.
+Converts mesh instances into editable geometry. To inspect a scene subgraph prototype, select a placement and choose [Open subgraph](/MeshEditor/manual/modeling/instances/#generated-instances).
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Instances** | `Instances` | Instances whose placed meshes are combined into the output. |
+| **Instances** | `Instances` | Connect the output of **Instance On Points** directly. Leave **Subgraph** empty on that node. |
 
 **Output** · Geometry
 

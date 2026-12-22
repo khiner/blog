@@ -10,18 +10,27 @@ An instance places a mesh or the objects in a scene subgraph at a point. Each po
 
 Connect a mesh to **Points** on **Instance On Points** to place one copy at each vertex. Faces and edges on this input are ignored. **Mesh To Points** exposes those vertex positions as a point mesh for use elsewhere in the graph.
 
-Connect the mesh to copy to **Instance**. A **Prototype** set to a scene subgraph takes precedence over this connection.
+To repeat a mesh, connect it to **Instance** and leave **Subgraph** at **None**.
+To repeat a hierarchy, choose a [scene subgraph](/MeshEditor/manual/scenes/hierarchies/#subgraph-instances) in **Properties → Subgraph**.
+The selected subgraph takes precedence over the mesh.
 
 **Scale** and **Rotation** are evaluated on the vertices of **Points**. Each instance is scaled along its local axes, rotated and then placed at the vertex position. Rotation is a quaternion in X, Y, Z, W order. A zero quaternion leaves the orientation unchanged.
 
 [Instance On Points inputs and properties](/MeshEditor/manual/modeling/nodes/data/#instanceonpoints)
 
+To place copies along a path, connect [Curve To Points](/MeshEditor/manual/modeling/nodes/curves/#curvetopoints) to **Points**.
+
+For USD point instancers, [Geometry Cache → Edit placement](/MeshEditor/manual/modeling/nodes/sources/#geometrycache) overrides a placement by ID. For choices on a referenced object, see [Variants](/MeshEditor/manual/scenes/variants/).
+
 ## Realize Instances
 
-Connect **Realize Instances** to turn mesh instances into one editable mesh. Realization requires a mesh on **Instance** with **Prototype** left empty. A scene subgraph prototype stays a set of generated objects.
+Connect **Instance On Points** directly to **Realize Instances** to turn mesh instances into one editable mesh. This requires a mesh on **Instance** with **Subgraph** left empty. A scene subgraph prototype stays a set of generated objects.
 
 <span id="generated-hierarchies" />
 
 ## Generated instances
 
-Display the **Instances** output, select the generating object in the scene graph and choose **Properties → Inspect generated instances**. For a scene subgraph prototype, double-click a generated instance to inspect its objects. Edits to the source subgraph reach its instances. [Subgraph instances](/MeshEditor/manual/scenes/hierarchies/#subgraph-instances)
+Display **Instances** and select a placement in the viewport. **Properties** shows its number, source geometry or subgraph, location, rotation and scale.
+
+- **Select object** selects the generating object.
+- **Open subgraph** opens the source subgraph. Edits affect all its [instances](/MeshEditor/manual/scenes/hierarchies/#subgraph-instances).

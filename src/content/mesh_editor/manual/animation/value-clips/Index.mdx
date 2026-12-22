@@ -1,0 +1,88 @@
+---
+path: /MeshEditor/manual/animation/value-clips/
+title: "USD value clips"
+navOrder: 6
+---
+
+A USD value clip reads animation from an external file.
+In a clip set, file switches choose **which file** to read. Timing points choose **which time** to sample.
+You can switch takes at the same speed or reverse part of one take.
+
+## Attach a clip set
+
+1. Select the root object of the hierarchy you want to animate. Open **Properties → Value Clips → Add clip set**.
+2. Enter a unique **Set name**. The first suggestion is `default`. Use **Browse** to choose a USD file or enter its path in **File**.
+3. Set **Source prim** to the absolute path of the corresponding object inside the file, such as `/World/Flag`.
+   Leave it blank to use the default prim or first root. Children match by their paths below this prim.
+4. For numbered files, leave **Numbered sequence** on to use the series or turn it off for one file.
+   Click **Add**.
+5. Scrub the Timeline. Check the active filename and **Source** time in **Value Clips**.
+   For animated geometry, you can also open these controls from the [Geometry Cache node](/MeshEditor/manual/modeling/nodes/sources/#geometrycache).
+
+For a single file, MeshEditor uses the file’s time codes per second to set the playback speed.
+If nothing moves, check **Source prim** and look for local values that override the clip.
+
+For two or more matching numbered files, MeshEditor suggests **First**, **Last** and **Stride** from the filenames.
+Check the missing-file count before adding the set. Missing files leave gaps between switches.
+
+Set **First** to 1001 and **Stride** to 2 to use every other file number.
+File 1001 starts at Timeline frame 1. File 1003 starts at frame 3, leaving frame 2 between switches.
+The source time codes match the file numbers, 1001 and 1003.
+
+## Change a take
+
+In **Value Clips**, choose a **Set** and expand its source list.
+Select a file to switch to it at the playhead, or choose **Add source** to browse for another file.
+The timing curve stays unchanged.
+
+Choose **Edit in Timeline**. Drag a divider in the upper row to move a file switch.
+Select a strip to change the file it uses until the next switch.
+Edit **Switch** and press **Enter** for an exact frame, including a fractional one.
+
+## Hold and reverse a segment
+
+Try this on a single file with motion across the playback range.
+
+1. Move to the start of the section and choose **Timing → Add timing point**.
+   If the curve was empty, MeshEditor also adds points at the start and end of the playback range.
+2. Move to the end of the section and add another timing point.
+3. Select the segment in the lower row. Check the frame interval shown under **Timing** and choose **Hold segment**.
+   Scrub across the interval. The pose holds, then the original motion resumes.
+4. Undo the hold. Choose **Timing → Reverse segment** for the same interval.
+   Only that segment plays backward. The surrounding motion keeps its timing.
+
+Drag a diamond to edit a timing point. **Shift** allows fractional frames and **Esc** cancels the drag.
+For exact values, edit **Frame** (Timeline frame) and **Source** (file time code) and press **Enter**.
+Equal source values hold a pose. Decreasing values play backward.
+Two different source values at the same frame make a jump.
+
+| Control | Effect |
+| --- | --- |
+| **Split** | Inserts a switch or timing point at the playhead on the selected row. |
+| **Remove point** | Deletes the selected timing point or switch. The last file switch must remain. |
+| **Jump at playhead** | Restarts at the first source time. Edit the right-hand point to skip to another time. |
+| **Speed** | Source time codes per Timeline frame in the selected segment. Use zero to hold or a negative value to reverse. |
+| **Trim to range** | Keeps the interval between **Start** and **End**. The endpoint poses hold outside it. |
+| **Repeat** | Adds another pass starting one frame later. Playback extends if the clip ended at the range end. |
+| **Fit to range** | Stretches both timing and file switches to fill the playback range. |
+
+Click the object and set name above the rows (**Frame clips**) to fit the clip and playback range in the view.
+Click **X** (**Close value clips**) to return to the keyframe summary.
+
+## Set priority and missing values
+
+If two sets animate the same property, MeshEditor uses the higher one in the list.
+Choose **Edit clip set → Make strongest** to move the selected set to the top.
+In the same menu, press **Enter** after editing **Name** or **Source prim**.
+**Interpolate missing values** fills gaps from neighboring clips when a file lacks samples for a property.
+
+## Reload, relink or detach
+
+- **Reload** rereads the external files and refreshes geometry and property animation. Local key edits and deletions survive retiming and reloads.
+- For a source marked **Missing**, open **Relink source → Relink** and choose its replacement.
+  **Remove source** removes that file's switches and leaves the file on disk.
+- Use **Edit clip set → Remove set** for one of several sets. For the last set, scrub to the pose you want and choose **Detach and freeze geometry**.
+  Geometry stays at that frame. Property animation remains as local keys.
+
+Keep the source files where the project can find them. [USD export](/MeshEditor/manual/files/usd/) writes the sets and timing to USDA or USDC.
+USDZ packages include the sources.

@@ -6,7 +6,9 @@ navOrder: 2
 
 ## Shading modes
 
-Choose a shading mode in the viewport header. **Z** cycles from Solid to Material Preview to Rendered and back to Solid. From Wireframe it selects Solid. **Shift+Z** toggles between Wireframe and the previous filled mode. The arrow beside the buttons opens the settings for the current mode.
+Choose a mode in the viewport header. The arrow opens its settings.
+**Z** cycles through Solid, Material Preview and Rendered. From Wireframe it selects Solid.
+**Shift+Z** toggles between Wireframe and the previous filled mode.
 
 | Mode | What to inspect |
 | --- | --- |
@@ -15,9 +17,15 @@ Choose a shading mode in the viewport header. **Z** cycles from Solid to Materia
 | **Material Preview** | Materials and textures under studio lighting by default. |
 | **Rendered** | Materials and textures under the scene’s lights and world environment by default. |
 
-Backface visibility also determines which faces you can pick. Wireframe shows both sides. Solid uses its **Backface Culling** toggle. Material Preview and Rendered use each material’s **Double Sided** setting.
+Backface visibility determines which faces you can pick.
+Wireframe shows both sides. Solid uses **Backface Culling**.
+Material Preview and Rendered use each material’s **Double Sided** setting. Ray tracing also uses the back faces of solid glass to find where light exits the volume.
 
-The **Material Preview lighting** and **Rendered lighting** sections appear in their respective modes. They control scene lights, the environment and exposure for the active viewport. [World and environment lighting](/MeshEditor/manual/rendering/world/)
+**Material Preview lighting** and **Rendered lighting** control scene lights, environment and exposure in their respective modes.
+[World and environment lighting](/MeshEditor/manual/rendering/world/)
+
+Open **Scene controls → Render** to adjust [ray tracing, shadows and motion blur](/MeshEditor/manual/rendering/lighting/) for the active viewport.
+The same tab lets you [preview camera outputs](/MeshEditor/manual/rendering/output/#camera-outputs) at a specific aspect ratio or resolution.
 
 To compare two finishes or inspect a color, roughness or normal map on its own, see [Material preview](/MeshEditor/manual/rendering/materials/preview/).
 
@@ -26,9 +34,10 @@ To compare two finishes or inspect a color, roughness or normal map on its own, 
 | Property | Description |
 | --- | --- |
 | **X-ray** | The header button or **Alt+Z** toggles X-ray. In Solid and Wireframe the shading popover also has a checkbox beside the **X-ray** slider. |
-| **X-ray opacity** | Sets the opacity of the front surface when X-ray is on. Lower values reveal more of the geometry behind it. You can set X-ray and its opacity separately for Solid and Wireframe. |
+| **X-ray opacity** | Lower values reveal more geometry behind the front surface. Solid starts with X-ray off and opacity 0.5. Wireframe starts with X-ray on and opacity 0. |
 
-In mesh Edit mode, enabling X-ray lets you select elements behind the front surface, even at full opacity. In Material Preview and Rendered this uses the Solid X-ray setting. The material stays opaque where it normally would, and hidden edit wires appear dimmed.
+In mesh Edit mode, X-ray lets you select hidden elements even at full opacity.
+In Edit mode, Material Preview and Rendered share Solid’s X-ray toggle. With X-ray enabled, hidden wires appear at half strength and material opacity stays unchanged.
 
 ![Face selection with the far edges obscured](../assets/face-selection.webp)
 
@@ -66,10 +75,11 @@ Show or hide all guides with the overlays button in the viewport header. Click t
 | **Bones** | The armature. |
 | **Origins** | Origin markers for the active and selected objects. |
 | **Outline Selected** | Outlines of selected objects. |
+| **Statistics** | Number of selected elements in Edit mode. |
 
 ### Selection overlays
 
-**Scene controls → Render → Selection overlays** appears when an object is selected.
+**Selection overlays** appears in the viewport overlays popover when an object is selected.
 
 | Property | Description |
 | --- | --- |

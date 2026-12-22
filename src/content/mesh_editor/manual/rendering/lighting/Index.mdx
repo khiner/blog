@@ -4,59 +4,103 @@ title: "Render settings"
 navOrder: 7
 ---
 
-In **Material Preview** or **Rendered**, the viewport shading options control the rendering methods for reflections, transmission and indirect light.
+Open **Scene controls → Render** for the active viewport.
+Switch to **Material Preview** or **Rendered** to see the result.
+The checkboxes beside **Ray tracing** and **Shadows** work independently.
+Expand either heading to adjust its quality settings.
+
+By default, the viewport rasterizes surfaces and traces shadows.
+Enable **Ray tracing** to see objects behind the camera in reflections or follow light through nested glass.
+Blended surfaces also receive traced lighting.
+For studio lighting, exposure and **Real transmission**, open the [viewport shading popover](/MeshEditor/manual/editors/shading/).
 
 ## Lighting methods
 
 | Control | Effect |
 | --- | --- |
-| **Real transmission** | In raster shading, sample the visible scene behind a transmissive surface. With this off, the renderer samples the environment instead. |
+| **Real transmission** | In raster shading, glass shows the visible scene behind it. Turn this off to show the environment through glass. |
 | **Ray tracing** | Uses hardware rays for reflections and transmission, including geometry outside the viewport. |
 | **Reflections** | Enables traced reflections on opaque surfaces. When this is off, MeshEditor still traces reflected and transmitted rays for glass. |
-| **Reflection roughness** | Roughness above which opaque reflections fade toward environment lighting. At 1, reflections are traced across the full roughness range. |
-| **Indirect lighting** | **Environment** uses environment lighting. **Fast GI** samples nearby surfaces visible on screen. **Ray Traced** includes diffuse light reflected from surfaces outside the viewport. |
+| **Reflection roughness** | Above this value, opaque reflections fade into environment lighting. Set it to 1 to trace all roughness levels. |
+| **Indirect lighting** | **Environment** uses the surroundings. **Fast GI** samples nearby surfaces on screen. **Ray Traced** also picks up diffuse light from offscreen surfaces. |
 
 A material debug channel displays without ray tracing or shadows. Choose **Debug → Channel → None** to view the lit result.
 
 ### Fast GI
 
-These controls appear when **Indirect lighting** is set to **Fast GI**.
+These controls appear under **Ray tracing** when **Indirect lighting** is set to **Fast GI**.
 
-- **Fast GI distance** sets how far nearby surfaces can contribute light, in scene units.
-- **Fast GI thickness** sets the minimum thickness of a screen-space occluder in scene units.
-- **Fast GI resolution** sets the detail of Fast GI independently of glass and reflections.
+- **Fast GI distance** sets how far nearby surfaces can contribute light, initially 10 scene units (0.01–1,000).
+- **Fast GI thickness** sets the minimum thickness of a screen-space occluder, initially 0.1 scene units (0–10).
+- **Fast GI resolution** sets the detail of Fast GI independently of glass and reflections. It starts at **Half**.
 
 ## Ray tracing quality
 
+Tracing starts with **Reflections** enabled, a roughness limit of 0.5 and **Environment** indirect lighting.
+The defaults are one sample at half resolution with denoising and 64 refinement frames.
+Use more samples to reduce noise during motion and more refinement frames for a still view.
+
 | Setting | Effect |
 | --- | --- |
-| **Samples** | Indirect and glass samples per pixel. More samples reduce noise and increase render time. |
-| **Resolution** | Detail of indirect lighting and refraction. The choices are **Full**, **Half** and **Quarter**. Higher settings show finer detail through glass. Direct lighting, polished opaque reflections and geometry edges keep full resolution. |
+| **Samples** | Indirect and glass samples per pixel. Choose 1–64. More samples reduce noise and increase render time. |
+| **Resolution** | Choose **Full**, **Half** or **Quarter** for indirect light and refraction. Higher settings reveal finer detail through glass. |
 | **Denoise** | Reduces grain in the image. Turn it off to inspect the unfiltered result. |
-| **Refinement frames** | Number of frames used to refine a stationary view when denoising is enabled. Moving the camera or editing the scene can restart refinement. |
+| **Refinement frames** | Frames to combine in a stationary view with denoising on. Moving the camera or editing the scene can restart refinement. |
+
+Direct light, polished opaque reflections and geometry edges always use full resolution.
 
 ## Shadows
 
-Scene lights cast shadows in **Material Preview** and **Rendered**, with or without **Ray tracing**. Hardware rays find the occluders, including geometry outside the viewport. Blended and transmissive surfaces cast partial shadows. The dome light is unshadowed without **Ray tracing**.
+Scene lights cast shadows even from objects outside the viewport.
+Blended surfaces and glass can cast partial shadows.
+Enable **Scene world** for Dome lights. They can cast shadows in both raster and ray-traced shading.
+Each light can also [exclude casters or receivers](/MeshEditor/manual/rendering/lights/#light-and-shadow-linking).
+
+The defaults are one shadow sample, 16 shadow refinement frames and transmitted shadows enabled.
 
 | Setting | Effect |
 | --- | --- |
 | **Shadows** | Casts the shadows of scene lights. |
-| **Shadow samples** | Rays per sized light for each surface sample. More rays reduce soft-shadow noise in each frame. |
-| **Shadow refinement frames** | Without **Ray tracing**, the number of frames a stationary view averages soft shadows over before rendering stops. Moving the camera or editing the scene restarts refinement. At 1, each frame shows its own unfiltered shadow rays. |
+| **Shadow samples** | Rays per surface sample for each light with a nonzero size (1–64). Dome lights share this budget. More rays reduce grain in soft shadows. |
+| **Shadow refinement frames** | Frames to average in a stationary raster view. At 1, each frame shows its own unfiltered shadows. Moving the camera or editing the scene restarts refinement. |
 | **Transmitted shadows** | Glass casts a tinted shadow when enabled and an opaque shadow when disabled. Focused caustics are unsupported. |
+
+Both refinement controls accept 1–4096 frames.
+Try a single shadow sample with a longer refinement for a still.
+For playback, raise **Shadow samples** if soft edges look grainy while the camera moves.
 
 ## Level of detail
 
-For geometry detail, pass `--lod-error PIXELS` on the command line. Set it to zero to render the original geometry. Higher values allow coarser geometry, particularly in the distance. [Command-line options](/MeshEditor/manual/advanced/cli/)
+Use `--lod-error PIXELS` to control geometry detail. A new viewport allows 1 pixel of error.
+Zero renders the original geometry. Higher values allow coarser geometry, especially in the distance.
+**Material Preview** and **Rendered** use zero LOD error whenever **Ray tracing** is on.
+[Command-line options](/MeshEditor/manual/advanced/cli/)
 
 ## Motion blur
 
-**Scene controls → Render → Motion blur** applies in **Material Preview** and **Rendered** during playback and scrubbing. Overlays stay sharp.
+Enable **Scene controls → Render → Motion blur** for playback, scrubbing and capture in **Material Preview** or **Rendered**.
+Overlays stay sharp.
+
+### Camera sampling
+
+MeshEditor uses camera sampling for a [camera output](/MeshEditor/manual/rendering/output/#camera-outputs), a nonzero camera shutter offset or active depth of field.
+This works even on paused frames with **Motion blur** off.
+**Sample camera** is on by default. Turn it off for a sharp preview. **Output size** always uses the camera settings.
+
+Camera sampling uses the [camera’s Open and Close times](/MeshEditor/manual/rendering/cameras/#shutter) or the output’s **Shutter** override.
+By default it takes 16 samples across the shutter and aperture.
+A single instant with no lens blur needs only one sample.
+Enable **Motion blur** to change **Samples**. Set its **Shutter** to 0 to sample the current frame while keeping depth of field.
+
+### Viewport motion blur
+
+Without camera sampling, **Motion blur** applies during playback and scrubbing.
+Video recordings use the default half-frame **Fast** blur even when the checkbox is off. Paused screenshots stay sharp.
+To capture a sharp frame, enable the checkbox and set **Shutter** to 0, or pass `--motion-blur off`.
 
 | Control | Effect |
 | --- | --- |
-| **Enabled** | Applies motion blur in the active viewport and shows the shutter controls. |
-| **Shutter** | Exposure duration in frames, centered on the current frame and limited to the playback range. Zero gives a sharp frame. |
-| **Method** | **Fast** blurs one frame using motion vectors. **Full Sampling** renders at multiple times during the exposure and captures changes in visibility, reflections and lighting. |
-| **Samples** | Number of renders across the shutter interval with **Full Sampling** (1–64). More samples smooth the result and take longer to render. |
+| **Motion blur** | Applies motion blur in the active viewport and shows the shutter controls. |
+| **Shutter** | Duration in frames (0–2, default 0.5), centered on the current frame and clipped to the playback range. |
+| **Method** | **Fast** uses motion vectors from one frame. **Full Sampling** renders several times to capture changes in visibility, reflections and lighting. |
+| **Samples** | Renders per frame for **Full Sampling** and camera sampling (1–64). More samples smooth the result and take longer to render. |

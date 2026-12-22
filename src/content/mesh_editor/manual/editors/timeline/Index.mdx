@@ -4,11 +4,21 @@ title: "Timeline"
 navOrder: 3
 ---
 
-The **Timeline** shows the current frame and playback range. Diamonds below the ruler mark keyframes in the active clip. In Pose mode, the ruler shows keys for the selected bones. In Object mode, selecting an armature includes keys from all its bones. The ruler also shows keys on selected objects, the active mesh’s selected material slot and a selected material node.
+The **Timeline** shows the current frame and playback range. Diamonds below the ruler mark keys in the active clip for the selection.
+
+- Selected objects include keys on their geometry nodes.
+- An armature in Object mode shows keys for all its bones. Pose mode shows the selected bones’ keys.
+- Material keys include animated inputs of the active mesh’s displayed material or a material selected in **Nodes**.
 
 ## Frame navigation
 
-Click or drag in the frame ruler to scrub. For an exact frame, edit the current frame field beside the transport controls. Frame 1 corresponds to time zero. At the default 24 frames per second, frame 25 is one second into the clip. Scroll vertically over the timeline to zoom around the pointer. Scroll horizontally to pan across frames.
+Click or drag the ruler to scrub. Hold **Shift** for fractional frames or enter a value beside the playback controls.
+From frame 12.5, **Left** goes to 12 and **Right** to 13.
+Scroll vertically to zoom around the pointer or horizontally to pan.
+
+Frame 1 is time zero. At the default 24 frames per second, frame 25 is one second into the clip.
+An animated USD stage can set a different frame rate on import.
+**Start** and **End** change the playback range without changing that rate.
 
 | Action | Shortcut |
 | --- | --- |
@@ -21,16 +31,30 @@ Click or drag in the frame ruler to scrub. For an exact frame, edit the current 
 
 | Property | Description |
 | --- | --- |
-| **Start** | First frame in the playback range. |
-| **End** | Last frame in the playback range. |
-| **Jump delta** | Interval used by the two jump buttons beside playback options and by **Ctrl+Left** or **Ctrl+Right**. The destination is rounded to the nearest whole frame. |
-| **Jump in seconds** | Interprets **Jump delta** in seconds. With this off the interval is in frames. |
-| **Wrap navigation** | Manual stepping wraps at the playback range. Key jumps stay within that range while wrapping is on. With wrapping off, keys outside the range can be reached. |
+| **Start** | First frame in the playback range. Defaults to 1. |
+| **End** | Last frame in the playback range. Defaults to 250. |
+| **Jump delta** | Step size for the jump buttons beside playback options and **Ctrl+Left** or **Ctrl+Right**. Defaults to 1 frame. |
+| **Jump in seconds** | Treats **Jump delta** as seconds and rounds the result to whole frames. Off by default. |
+| **Wrap navigation** | Keeps steps and key jumps within the playback range. Off by default so you can reach keys outside it. |
 
 ## Playback
 
-Use the forward or reverse transport button to begin playback. **Space** toggles playback, **Ctrl+Shift+Space** plays backward and **Esc** returns to the frame where playback began. Pausing with **Space** or the pause button keeps the current frame. Playback loops at the ends of the range in either direction. **Wrap navigation** controls manual stepping and key jumps.
+Click the forward or reverse button. For keyboard playback, point at the viewport.
+Press **Space** to play forward or **Ctrl+Shift+Space** to play backward.
+Playback loops in either direction.
+Press **Space** or click pause to keep the current frame. During playback, **Esc** returns to the starting frame.
 
 ## Clip selector
 
-Choose the animation in the clip selector. Open playback options to rename the clip or inspect **Targets**, which lists each animated property and its key count. Click an owner's name to reveal it in **Nodes**. [Keyframes and animation clips](/MeshEditor/manual/animation/keyframes/)
+Choose an animation from the selector. Click the pencil (**Edit animation**) to change **Name** or inspect the channel table.
+Each row identifies the **Target**, **Channel** and number of **Keys**.
+Click a row for an object or node to reveal it in **Nodes**.
+With more than 16 rows, type part of a target or channel name in the filter. **Esc** clears it.
+
+Adding the first [keyframe](/MeshEditor/manual/animation/keyframes/) creates the first clip.
+Use **+** beside the selector for another. **Auto keying** records edits to channels that already exist in the active clip.
+
+## Editing the timing
+
+- To edit a continuous scalar property, such as light intensity, right-click its keyframe diamond. The [curve editor](/MeshEditor/manual/animation/curves/) replaces the summary.
+- To change which USD file or source time plays, choose **Properties → Value Clips → Edit in Timeline**. See [USD value clips](/MeshEditor/manual/animation/value-clips/).

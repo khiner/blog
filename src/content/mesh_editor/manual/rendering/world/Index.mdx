@@ -6,30 +6,50 @@ navOrder: 3
 
 An environment image lights the scene from all directions and supplies the backdrop. Bright features in the image show up as highlights on polished surfaces.
 
+## Light a scene with an image
+
+1. In the **Document** graph, select the scene and click **Choose environment image** in **Properties**.
+2. Open an equirectangular image, such as a panoramic HDR or EXR file.
+   Set **Source color space** to match the image.
+3. Switch to **Rendered** with **Scene world** enabled.
+   Check that **World opacity** is 1 to see the panorama behind the objects.
+4. Adjust **Intensity** (0–2) and **Tint** on the scene node.
+   Check a polished surface to see the highlights change.
+
+The image belongs to that scene.
+For a separately rotatable environment or another projection, add a [Dome light](/MeshEditor/manual/rendering/lights/#dome-light).
+
 ## Lighting environment
 
-Click the arrow beside the viewport shading buttons. **Material Preview** and **Rendered** share the studio environment image within a viewport. You can set the rotation, intensity, blur, opacity and exposure separately for each mode.
+Click the arrow beside the viewport shading buttons.
+**Material Preview** and **Rendered** share a studio image within each viewport.
+Each mode has its own lighting settings. **World opacity** defaults to 0 in both.
+Choosing a scene image sets it to 1 in **Rendered**.
 
 | Control | Effect |
 | --- | --- |
-| **Scene world** | Uses the scene's image-based light when available. A scene without one has flat gray ambient lighting. To edit its **Intensity**, select the scene node in the document graph. |
+| **Scene world** | Uses the scene image light and visible domes. Scenes with no image or dome use flat gray ambient lighting. Hiding the only dome leaves a black environment if there’s no image. |
 | **Environment** | Studio environment image for this viewport. The image picker appears when **Scene world** is off. |
-| **Rotation** | Turns the studio environment around the vertical axis, moving its illumination and reflections around the subject. |
-| **Intensity** | Brightness multiplier for studio environment lighting. |
-| **Scene lights** | Includes light objects from the scene in addition to environment lighting. Available separately in Material Preview and Rendered. |
+| **Rotation** | With **Scene world** off, turns the studio environment around the vertical axis (−180° to 180°). |
+| **Intensity** | Studio brightness multiplier (0–2, default 1). With **Scene world** on, edit the scene image’s **Intensity** on the scene node. |
+| **Scene lights** | Adds the scene's local and directional lights to the environment lighting. |
 | **Reset** | Restores the lighting settings of the current shading mode. |
 
 ### Custom studio environments
 
-For a local build, place a Radiance HDR image with the `.hdr` extension in `res/images/studiolights/world/` and restart MeshEditor. With **Scene world** off, choose its filename from **Environment**. This image is available to the local studio-light picker across documents. To convert Blender studio lights from EXR to HDR, run `script/ConvertBlenderWorldsToHdr SOURCE_DIR [OUTPUT_DIR]` from the MeshEditor checkout with FFmpeg installed.
+In a local build, place a Radiance HDR file (`.hdr`) in `res/images/studiolights/world/` and restart MeshEditor.
+Turn off **Scene world** and select the file under **Environment** in any document.
+
+To convert Blender studio lights from EXR to HDR, install FFmpeg and run `script/ConvertBlenderWorldsToHdr SOURCE_DIR [OUTPUT_DIR]` from the MeshEditor checkout.
 
 ## Background
 
 | Property | Description |
 | --- | --- |
-| **Blur** | Softens the visible environment image behind objects. The environment still illuminates the scene. |
-| **World opacity** | Blends the environment image over the viewport background color. At zero, the background color fills empty space and the environment still contributes light and reflections. |
+| **Blur** | Softens the studio background when **Scene world** is off. The environment still illuminates the scene. |
+| **World opacity** | Blends the environment over the viewport background color. At zero, the image still lights the scene and appears in reflections. |
 
 ## Exposure
 
-**Exposure** adjusts brightness in stops before PBR Neutral tone mapping and sRGB display. An increase of one stop doubles the linear light values. [Materials](/MeshEditor/manual/rendering/materials/)
+**Exposure** adjusts brightness from −10 to 10 stops before PBR Neutral tone mapping and sRGB display. The default is 0.
+Each extra stop doubles the linear light values. [Materials](/MeshEditor/manual/rendering/materials/)

@@ -50,7 +50,7 @@ Find the open borders of a mesh.
 
 ### Bump
 
-Tilt a surface normal according to changes in height. Connect **Normal**, **Tangent** and **Bitangent** in the coordinate space of the result. Their world-space defaults are unavailable in MeshEditor graphs.
+Tilt a surface normal according to changes in height. Connect **Normal**, **Tangent** and **Bitangent** in the coordinate space of the result. In geometry graphs, supply object-space directions in place of the world-space defaults.
 
 <OperationPorts
   identifier="bump"
@@ -174,12 +174,12 @@ Read the mesh’s color. Faces can have different colors on either side of a sha
   rows={[
     ["float, color3, color4"],
   ]}
-  contexts="face corners, vertices on meshes without faces, UV bakes, shaded surfaces"
+  contexts="vertices or face corners according to color storage, UV bakes, shaded surfaces"
 />
 
 ### Geometric Property
 
-Read a mesh attribute by name.
+Read an attribute by name. Match **Default** to the stored type. On a USD point instancer, a primvar can vary the material per placement.
 
 <OperationPorts
   identifier="geompropvalue"
@@ -286,6 +286,19 @@ Use an inline element selection or the Boolean field wired to its input.
   contexts="vertices, edges, faces, face corners"
 />
 
+### Surface Bitangent
+
+Read the direction across the surface perpendicular to the normal and tangent. Mirroring the UV layout can reverse this direction.
+
+<OperationPorts
+  identifier="bitangent"
+  inputs={{ "Index": "Texture-coordinate set index. The mesh supplies one tangent frame." }}
+  properties={{ "Space": "Use object or model for mesh-local directions. Surface shaders also support world." }}
+  result="The bitangent of the surface frame."
+  fixedTypes={{ "Index": "integer", "Output": "vector3" }}
+  contexts="face corners, UV bakes, shaded surfaces"
+/>
+
 ### Surface Tangent
 
 Read a surface tangent.
@@ -324,6 +337,21 @@ Read a mesh UV set. Corners that share a vertex can have different UVs at a seam
     ["vector2, vector3"],
   ]}
   contexts="face corners, UV bakes, image filters over 0–1 UV coordinates, shaded surfaces"
+/>
+
+### UsdPrimvarReader
+
+Read a USD primitive variable. For a primvar named `primvars:st`, enter `st` and choose a two-component fallback.
+
+<OperationPorts
+  identifier="UsdPrimvarReader"
+  inputs={{ "Fallback": "Value to use when the primvar is unavailable. Its type determines the output type." }}
+  properties={{ "Varname": "Name of the primitive variable." }}
+  result="The primitive variable or the fallback value."
+  columns={["Fallback", "Output"]}
+  rows={[
+    ["integer, boolean, float, vector2, vector3, vector4", {"sameAs": "Fallback"}],
+  ]}
 />
 
 ## Application
@@ -376,3 +404,19 @@ Label a connection with a note.
     ["boolean, integer, float, vector2, vector3, vector4, color3, color4, matrix33, matrix44", {"sameAs": "In"}],
   ]}
 />
+
+## Surface parameters
+
+For [surface shading](/MeshEditor/manual/rendering/materials/shader-graphs/#custom-reflection-transmission-and-emission), the two roughness components control how far reflections spread along each axis of the surface frame.
+
+| Operation | Inputs and result |
+| --- | --- |
+| **Roughness Anisotropy** (`roughness_anisotropy`) | **Roughness** and **Anisotropy** (Float, both 0) produce a Vector2 roughness. |
+| **Open Pbr Anisotropy** (`open_pbr_anisotropy`) | Converts **Roughness** and **Anisotropy** (Float, both 0) to a Vector2 using OpenPBR rules. |
+| **Glossiness Anisotropy** (`glossiness_anisotropy`) | **Glossiness** (1) and **Anisotropy** (0) produce a Vector2 roughness. Increase glossiness for sharper reflections. |
+| **Roughness Dual** (`roughness_dual`) | Takes **Roughness** (Vector2) with independent settings for each axis. Outputs the distribution’s Vector2 roughness. |
+| **Blackbody** (`blackbody`) | **Temperature** (Float, 5000 K) sets the emission color (Color3). |
+| **Artistic Ior** (`artistic_ior`) | **Reflectivity** and **Edge Color** (Color3) describe a metal seen head-on and at grazing angles. Connect **Ior** and **Extinction** (Color3) to a conductor. |
+| **Chiang Hair Absorption From Color** (`chiang_hair_absorption_from_color`) | Converts **Color** (Color3) and **Azimuthal Roughness** (Float, 0.2) to **Absorption** (Vector3). |
+| **Deon Hair Absorption From Melanin** (`deon_hair_absorption_from_melanin`) | **Melanin Concentration** (0.25) and **Melanin Redness** (0.5) set the amount and balance of **Eumelanin Color** and **Pheomelanin Color** (Color3). Outputs **Absorption** (Vector3). |
+| **Chiang Hair Roughness** (`chiang_hair_roughness`) | **Longitudinal** (0.1) and **Azimuthal** (0.2) set roughness along and around the strand. **Scale TT** (0.5) and **Scale TRT** (2) adjust the transmission paths. Vector2 outputs are **Roughness R**, **Roughness TT** and **Roughness TRT**. |

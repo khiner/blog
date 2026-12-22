@@ -1,0 +1,83 @@
+---
+path: /MeshEditor/manual/files/usd/
+title: "USD import and export"
+navOrder: 2
+---
+
+A USD stage combines layers and referenced files into a scene with objects, animation, lights and camera outputs.
+Each named item, or *prim*, has a unique path such as `/World/Chair/Seat`.
+
+## Import a stage
+
+1. Import into the current scene or choose **File → New → Empty** to work on the stage alone.
+2. Choose **File → Import → USD (.usd/.usda/.usdc/.usdz)** and select the root file or package.
+   MeshEditor converts distances to meters and rotates Z-up stages to Y-up.
+   The viewport uses the first camera outside a prototype, if there is one.
+3. In **Scene controls → Scene → Object tree**, expand a parent and select an object.
+   Edit its transform and variants in **Properties**. Double-click a mesh in the scene graph to inspect its geometry.
+4. If you already had animation clips, select the imported clip in the **Timeline**. Scrub to check the animation.
+   Frame 1 corresponds to the stage start. A stage with a time range or imported animation sets the document’s frame rate and playback range.
+5. Check the [viewport reports](/MeshEditor/manual/interface/#warnings-and-errors) for missing assets, unsupported prims or substitutions.
+
+Try **AnimatedCube.usdz** under **File → USD Samples** and press **Space**.
+**File → USD Museum Samples** includes examples of curves, subdivision and animation.
+These menus use the [sample submodules](https://github.com/khiner/MeshEditor#sample-data).
+
+## Editing imported data
+
+| USD data | Where to work |
+| --- | --- |
+| Xforms | Edit [transform operations](/MeshEditor/manual/scenes/transforms/), their order, pivots and inheritance. Use an empty object to transform several children together. |
+| Meshes and primvars | Edit topology and read named values as [attributes](/MeshEditor/manual/modeling/fields/). Corner UVs and normals can differ across seams. Material subsets assign slots. Other supported subsets become named element sets. |
+| Subdivision surfaces | Edit the [control cage](/MeshEditor/manual/modeling/surface-refinement/) and adjust creases, sharp corners, holes and boundary interpolation. |
+| Shapes | Edit generator dimensions for cubes, spheres, cylinders, cones, capsules and planes. Size changes become keyframes. The axis stays fixed. |
+| Points, BasisCurves and HermiteCurves | [Edit points and strands](/MeshEditor/manual/modeling/nodes/curves/) with widths, colors and tangents. Basis curves support linear segments and cubic Bézier, B-spline and Catmull–Rom bases. |
+| Native instances and point instancers | [Instances](/MeshEditor/manual/modeling/instances/) share source geometry. Select the instancer to inspect placements. Materials can read per-instance primvars. |
+| Variant sets | Switch [scene branches](/MeshEditor/manual/scenes/variants/) on an instance or change [material bindings](/MeshEditor/manual/rendering/material-assignments/#usd-material-variants) on one object without changing other instances. |
+| Time samples and splines | Edit [keyframes](/MeshEditor/manual/animation/keyframes/) and [animation curves](/MeshEditor/manual/animation/curves/). Use [Geometry Cache](/MeshEditor/manual/modeling/nodes/sources/#geometrycache) for sampled meshes, points, curves and placements. |
+| Value clips | [Choose clip files and retime them](/MeshEditor/manual/animation/value-clips/) to assemble motion from several sources. |
+| UsdSkel | Edit [armatures and skinning](/MeshEditor/manual/animation/rigging/skinning/), including dual quaternion skinning, and [blend shapes and inbetweens](/MeshEditor/manual/animation/morph-targets/). |
+| UsdShade | Inspect USD Preview Surface and MaterialX materials in [shader graphs](/MeshEditor/manual/rendering/materials/shader-graphs/). Check the UV names, color spaces, [UDIM tiles and image sequences](/MeshEditor/manual/rendering/textures/) and [displacement](/MeshEditor/manual/rendering/materials/shader-graphs/#displacement). |
+| UsdLux | Adjust distant, sphere, disk, rectangle and cylinder emitters, texture maps, photometric profiles and [light and shadow links](/MeshEditor/manual/rendering/lights/#light-and-shadow-linking). A dome lights the [world](/MeshEditor/manual/rendering/world/). |
+| Cameras and UsdRender | Edit the [physical camera](/MeshEditor/manual/rendering/cameras/). In **Scene controls → Render → Camera outputs**, preview a [settings entry or product](/MeshEditor/manual/rendering/output/#camera-outputs) with its own framing and resolution. |
+| UsdPhysics | Edit [bodies](/MeshEditor/manual/physics/rigid-bodies/), materials, [colliders and pair exclusions](/MeshEditor/manual/physics/collisions/) and [joints](/MeshEditor/manual/physics/joints/), including break thresholds. |
+
+MeshEditor can retain data it doesn’t display. Volumes and NURBS curves may appear as empty objects.
+It skips geometry lights and portal lights, and usually excludes guide and proxy geometry except for hidden collision shapes.
+
+## Source files
+
+Keep the stage, referenced layers, clips and textures accessible.
+Switching variants can reread the source. Export can fail if MeshEditor needs the source to rebuild a choice you’ve never opened.
+If a cache source changes or moves, use **Reload** or **Relink** on [Geometry Cache](/MeshEditor/manual/modeling/nodes/sources/#geometrycache).
+The last pose can remain visible while the source is unavailable.
+
+Save a [native project](/MeshEditor/manual/projects/) to keep editable graphs, history branches and the workspace.
+USD export writes a new stage without preserving the original layer structure.
+
+## Saving a stage
+
+1. Select the scene and animation to export. Set **Start** and **End** in the Timeline.
+   MeshEditor uses frame numbers as USD time codes and writes the stage in meters with Y up.
+2. Choose **File → Save USD**. If the document has time-dependent meshes, choose 1, 2, 4 or 8 under **Geometry samples per frame**.
+   Use more samples for fast deformations. At 24 fps, choosing 4 gives 96 samples per second.
+3. Use `.usda` for text, `.usdc` for binary (the default) or `.usdz` to package the stage with its assets.
+   Choose a new filename. MeshEditor blocks overwriting files that supply live geometry or value clips.
+4. For viewers that need USD Preview Surface, enable **Include USD Preview Surface fallback**.
+   Choose **Bake resolution per tile** from 256, 512, 1024, 2048 or 4096 pixels per side. The default is 1024.
+5. If MeshEditor detects export problems while replacing an existing file, review them and choose **Cancel** or **Replace**.
+   For a new file, check reports after export. **Saved USD file** means the file was written even if the report lists omissions.
+   To compare versions, save under a new name and import the result into an empty scene.
+
+### What to check after export
+
+- **Materials.** MaterialX is the default. The optional Preview Surface fallback approximates the material.
+  It can bake animated inputs at the current frame and omit vector displacement.
+- **Geometry.** If subdivision is the last operation and the control cage is valid, USD can keep the subdivision rules. Without a valid cage, MeshEditor exports polygons.
+  Check fast motion between frames and placement edits on instancers with changing point IDs.
+- **Assets.** USDA and USDC can reference external files. Keep those paths valid and move any generated companion files with the layer.
+  USDZ packages can still reference external IES profiles. Check reports for missing sequence frames or unresolved assets.
+  MeshEditor omits prefiltered glTF cubemaps.
+- **Physical audio.** MeshEditor stores data such as acoustic materials, modal parameters and contact surfaces in `mesheditor:` attributes.
+  Other viewers may ignore them. RealImpact recordings are omitted.
+- **Scene selection.** Only the active scene and animation are included. Save additional scenes or alternate animations separately.

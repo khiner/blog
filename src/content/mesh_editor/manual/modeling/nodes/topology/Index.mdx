@@ -114,11 +114,42 @@ Splits selected edges and faces.
 
 <h3 id="subdivisionsurface">Subdivision Surface</h3>
 
-Rounds and refines the mesh using Catmull–Clark subdivision.
+Refines the entire **Geometry** input. Choose a **Scheme**.
+
+- **Catmull Clark** (default) smooths polygons.
+- **Loop** smooths triangles and requires a triangulated mesh.
+- **Bilinear** splits faces without smoothing.
+
+Meshes without faces pass through unchanged. On meshes with faces, smoothing follows a cubic B-spline along wire chains. Wire junctions and vertices shared by faces and wires stay fixed.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Levels** | `Integer` | Number of successive subdivision passes. Higher levels produce a denser surface. |
+| **Levels** | Integer | In **Viewport Levels**, choose 0 for the cage or 1–6 subdivision passes. **Auto** starts at 1 and reduces detail to fit the scene budget. |
+| **Render Levels** | Integer | Choose 0–6 for final captures. By default, **Viewport** follows a fixed viewport level. With automatic viewport detail, **Auto** starts at 2 and reduces detail to fit the capture budget. |
+| **Limit** | Boolean | **Limit Surface** places vertices on the smooth surface that repeated subdivision approaches. On by default for smoothing schemes. |
+| **Edit Cage** | Boolean | Shown when subdivision ends the displayed branch. On by default. Inserts viewport edits before subdivision. |
+| **Cache Rules** | Boolean | With a [Geometry Cache](/MeshEditor/manual/modeling/nodes/sources/#geometrycache) in the graph, enable **Use animated rules** to read boundary, face-varying and triangle rules at the current cache time. |
+
+Each level splits a quad into four quads. **Loop** splits a triangle into four triangles. **Catmull Clark** and **Bilinear** split a triangle into three quads. If the mesh grows too large, lower the level or use **Auto**. **Cage only (scene budget)** means the viewport has dropped to level 0.
+
+| Property | Description |
+| --- | --- |
+| **Boundary** | **Edge Only** (default) creases open edges. **Edge And Corner** also fixes corners that belong to just one face. **None** drops faces touching boundary vertices and can remove an entire narrow strip. |
+| **Face Varying** | Determines where UVs and other corner values stay linear. See the options below. |
+| **Triangles** | For Catmull–Clark, choose **Catmull Clark** (default) to weight triangle edges like quad edges or **Smooth** to soften triangle regions. |
+
+These properties apply to smoothing schemes with **Use animated rules** off.
+
+| Face Varying | Where corner values stay linear |
+| --- | --- |
+| **None** | Smooth corner values everywhere. |
+| **Corners Only** | Junctions of three or more regions. |
+| **Corners Plus1** | Also includes junctions of two regions. |
+| **Corners Plus2** | Also includes seam ends. |
+| **Boundaries** (default) | All region borders. |
+| **All** | Borders and interiors. |
+
+See [Edit a control cage](/MeshEditor/manual/modeling/surface-refinement/#edit-a-control-cage) for creases and holes.
 
 <h3 id="smoothsurface">Smooth Surface</h3>
 
@@ -164,7 +195,7 @@ Connects each face’s corners to a new center vertex.
 
 <h3 id="edgesplit">Edge Split</h3>
 
-Disconnects adjacent faces along the selected edges.
+Disconnects adjacent faces along the selected edges. If the split reaches a wire edge, that edge gets its own copy of the split vertex.
 
 | Input | Type | Description |
 | --- | --- | --- |
@@ -204,7 +235,7 @@ Gives the selected surface a shell.
 
 <h3 id="wireframe">Wireframe</h3>
 
-Builds struts along the edges of selected faces.
+Builds struts along the edges of selected faces. A wire edge disappears if the operation replaces either endpoint.
 
 | Input | Type | Description |
 | --- | --- | --- |
@@ -218,7 +249,7 @@ Builds struts along the edges of selected faces.
 
 <h3 id="bevel">Bevel</h3>
 
-Cuts back selected edges or corners. An edge bevel requires exactly two adjacent faces with consistent winding. Boundary edges, loose edges and edges shared by more than two faces are skipped.
+Cuts back selected edges or corners. An edge bevel requires exactly two adjacent faces with consistent winding. Boundary edges, loose edges and edges shared by more than two faces are skipped. A wire attached to a beveled vertex reconnects to the new ring.
 
 | Input | Type | Description |
 | --- | --- | --- |
@@ -270,7 +301,8 @@ Reduces the number of faces in the selected region.
 | --- | --- | --- |
 | **Selection** | `Boolean` field | Region in which faces may be removed. |
 | **Tolerance** | `Float` | Maximum distance a surviving vertex can depart from the original face planes during the initial simplification. |
-| **Ratio** | `Float` | Fraction of the remaining triangles to keep after the tolerance pass. |
+| **Ratio** | `Float` | Fraction of the remaining triangles to keep after the tolerance pass, from 0 to 1 (default 1). |
+| **Triangles** | `Integer` | Target triangle count for the selected region. At 0 (default), only **Ratio** sets the target. Otherwise the lower target applies. |
 
 <h3 id="connectvertices">Connect Vertices</h3>
 
@@ -353,16 +385,15 @@ Cuts edges where they cross a segment projected from the recorded viewport. The 
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Frame Position** | `Vector` | Translation from mesh-local coordinates into the space used by this operation. |
-| **Frame Rotation** | `4D Vector` | Rotation from mesh-local coordinates into the space used by this operation. |
-| **Frame Scale** | `Vector` | Scale applied when converting mesh-local positions into the space used by this operation. |
+| **Frame P** | `Vector` | Translation from mesh-local coordinates into the edit frame. |
 
 | Property | Description |
 | --- | --- |
 | **Start** | First endpoint of the cut, in view pixels from the top left. |
 | **End** | Second endpoint, in the same coordinates. |
 | **Extent** | Width and height of the recorded view in pixels. |
-| **View Projection** | Matrix that projects positions in the edit frame into the recorded view. |
+| **Frame → Linear** | Rotation, scale and shear from mesh-local coordinates into the edit frame. |
+| **View Projection** | Read-only matrix that projects positions in the edit frame into the recorded view. |
 
 | Selection output | Selected elements |
 | --- | --- |

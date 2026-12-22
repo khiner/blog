@@ -24,15 +24,19 @@ The selected pose bone’s **Transform** panel shows its offsets from the rest p
 
 ## Pose keyframes
 
-Selecting a bone shows its keyframes on the [Timeline ruler](/MeshEditor/manual/editors/timeline/#frame-navigation). With several bones selected, each keyed frame appears once. Press **Up** in the Timeline to jump to the previous marked frame or **Down** to jump to the next.
+The [Timeline ruler](/MeshEditor/manual/editors/timeline/#frame-navigation) marks each keyed frame once across all selected bones.
+Press **Up** or **Down** to jump to the previous or next mark.
 
-In the viewport, **I** keys position, rotation and scale for the selected bones at the current frame of the active clip. Descendants inherit the parent’s animated transform even when they have no keys of their own.
+In the viewport, **I** keys the selected bones’ position, rotation and scale at the current frame of the active clip.
+Children follow their parent’s motion even without keys of their own.
+**Alt+I** removes all keys on those bones at this frame.
 
-**Alt+I** removes all keys on the selected bones at the current frame in the active clip. To key a single property, use the control beside the field. **Targets** in the Timeline's playback options identifies which joints have keys. [Keyframes and animation clips](/MeshEditor/manual/animation/keyframes/)
+Use the control beside a field to key one property. **Edit animation** beside the Timeline clip selector lists keyed joints.
+[Keyframes and animation clips](/MeshEditor/manual/animation/keyframes/)
 
 ## Clear transform
 
-**Properties → Clear transform** resets pose offsets for the selected bones.
+**Pose → Clear Transform** in the viewport header resets pose offsets for the selected bones.
 
 | Control | Shortcut | Effect |
 | --- | --- | --- |

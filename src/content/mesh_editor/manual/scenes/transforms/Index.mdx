@@ -57,4 +57,44 @@ The **Transform** panel shows a parented object's transform relative to its pare
 | **Quaternion** | Four quaternion components in X, Y, Z, W order. |
 | **Axis Angle** | Axis direction in the first three fields and rotation about it in degrees in the fourth. |
 
-[Parenting and instances](/MeshEditor/manual/scenes/hierarchies/)
+## Additional operations
+
+Use **Properties → Transform → Additional operations** to inspect an imported USD transform stack or build one with **Add operation**.
+The ordinary position, rotation and scale fields remain available.
+Drag rows to reorder them. MeshEditor applies the bottom row first.
+Put a translation below a rotation to swing the object around the origin.
+Put it above the rotation to move the object after it turns.
+
+| Operation | Use |
+| --- | --- |
+| **Translate**, **Scale** | Move or scale along three axes. Leave an axis at 0 for translation or 1 for scale to keep it unchanged. |
+| **Rotate (Euler)** | Key 0° and 360° for a full turn. Changing **Euler order** (default XYZ) keeps the keyed angles in degrees but can change the pose. |
+| **Rotate (Quaternion)** | Turn along the shortest arc between keyed orientations. |
+| **Single axis** | Add a translation, rotation or scale on just X, Y or Z. It has its own position in the list and its own keys. |
+| **Matrix** | Edit an affine transform directly, including shear. |
+| **Pivot** | Add a translation and its linked inverse. They set the center of the operations between them. |
+
+### Rotate a door around its hinge
+
+1. Select the door. Add **Pivot** and set it to the hinge position in the door's local coordinates.
+2. Add a rotation under **Single axis** along the hinge axis. Drag it between the pivot translation and its inverse.
+3. At frame 1, set the angle to 0° and click its keyframe control. At frame 25, set it to 90° and insert a second key.
+4. Scrub the [Timeline](/MeshEditor/manual/editors/timeline/). The hinge edge should stay still as the door opens.
+   If the door spins about its center, check that the rotation lies between the two pivot rows.
+
+### Linked operations and keys
+
+Open **Edit operation** to enter a **Name** and press **Enter**. USD uses this as the operation's suffix.
+**Add linked inverse** creates the opposite operation using the same value and keys.
+For an unpaired inverse, use **Add linked forward operation**.
+If an operation has no inverse at a frame, as with a scale of zero, MeshEditor shows a warning and skips the inverse.
+
+Click **Remove operation** on one of two linked entries to keep the other and its keys.
+Removing the last entry deletes its keys. **Remove pivot pair** removes both sides at once.
+
+### Parent space
+
+Turn off **Inherit parent transform** to keep the [hierarchy](/MeshEditor/manual/scenes/hierarchies/) while ignoring the parent's placement.
+This changes how the same local coordinates appear in the scene.
+USD preserves the inheritance setting and ordered operations.
+glTF export can introduce extra parent nodes for shear and animated operations.

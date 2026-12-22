@@ -4,29 +4,43 @@ title: "Normals and smooth shading"
 navOrder: 6
 ---
 
-The face normal points toward a face's front side. Shading normals control how light varies across the surface. Smooth shading can give a low-sided cylinder a continuous highlight while its silhouette stays polygonal.
+A face normal points out from the front of a face. Shading normals control how light varies across it.
+Smooth shading can give a faceted cylinder a continuous highlight without changing its outline.
 
 ## Face orientation
 
-**Face normals** and **Vertex normals** in **Scene controls → Render → Selection overlays** show directions as lines from the face centers or vertices. **Backface Culling** in Solid shading hides surfaces viewed from behind.
+Select an object and click the arrow beside the overlays button.
+Under **Viewport overlays → Selection overlays**, enable **Face Normals** or **Vertex Normals**.
+Lines from face centers or vertices show the normal directions.
+In Solid shading, **Backface Culling** hides faces viewed from behind.
 
 In Edit mode, the **Face** menu (**Ctrl+F**) provides two orientation commands.
 
 | Command | Effect |
 | --- | --- |
 | **Flip Normals** | Reverses the selected faces. |
-| **Recalculate Outside** | Orients the faces of a connected shell outward. An open sheet has no enclosed inside. |
+| **Recalculate Outside** | Orients the faces of a connected shell outward. An open sheet has no clear inside or outside. |
 
 ## Smooth shading
 
-In **Properties → Selection actions**, enable **Smooth shading** for the selected mesh objects. Clear it for flat shading, where each face has its own lighting direction. To smooth a part up to a sharp rim, set the angle beside **Smooth by angle** and click the button. Edges beyond the threshold keep a crease.
+In **Object** mode, select the meshes and open **Object** in the viewport header.
 
-For local control, select elements in **Edit** mode.
+| Command | Effect |
+| --- | --- |
+| **Shade Smooth** | Blends shading across adjacent faces and clears sharp marks. |
+| **Shade Flat** | Gives each face a single lighting direction. |
+| **Shade Auto Smooth** | Keeps a sharp edge where two face normals differ by more than 30°. |
 
-| Element type | Control | Effect |
+To smooth the sides of a cylinder while keeping a sharp rim, choose **Shade Auto Smooth**.
+Open the mesh in **Nodes** and adjust **Angle** on the [Shade node](/MeshEditor/manual/modeling/nodes/data/#shade).
+Increase **Angle** until the highlight runs smoothly around the sides. Keep it below the angle at the rim.
+
+For local control, select elements in **Edit** mode and use the corresponding menu in the viewport header.
+
+| Menu | Commands | Effect |
 | --- | --- | --- |
-| Face | **Smooth faces** | Switches the selected faces between smooth and flat shading. |
-| Edge | **Sharp edges** | Creates a crease along the selected edges. |
-| Vertex | **Sharp vertices** | Marks the selected vertices as sharp. |
+| **Face** | **Shade Smooth**, **Shade Flat** | Change how the selected faces are shaded. |
+| **Edge** | **Mark Sharp**, **Clear Sharp** | Add or remove a shading break along the selected edges. |
+| **Vertex** | **Mark Sharp**, **Clear Sharp** | Set or clear sharp marks on all edges that meet the selected vertices. |
 
-To round the silhouette itself, bevel the edges or subdivide the surface. [Topology tools](/MeshEditor/manual/modeling/topology/) · [Subdivision and symmetry](/MeshEditor/manual/modeling/surface-refinement/)
+To round the silhouette, [bevel the edges](/MeshEditor/manual/modeling/topology/) or [subdivide the surface](/MeshEditor/manual/modeling/surface-refinement/).

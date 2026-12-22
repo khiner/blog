@@ -6,17 +6,21 @@ navOrder: 1
 
 ## Undo and redo
 
-Select a step in **History** to restore the document to that point. One gesture can form a single undo step even when it makes several changes. Duplicating an object and placing the copy is one example. Cancel during placement to discard the whole gesture.
+Select a step in **History** to restore the document to that point. A single step can include several changes. For example, duplicating and placing an object counts as one step. Cancel during placement to discard the copy.
 
 ## History branches
 
-Editing from an earlier step creates a branch. Later edits remain on their original branch. **History** highlights the current branch. **Undo** goes back to the parent step. **Redo** moves one step forward on the highlighted branch. Select a step on another branch to switch to it.
+Editing from an earlier step creates a branch and keeps the later edits on the original branch.
+**Undo** returns to the parent step. **Redo** moves forward on the highlighted branch.
+Select a step on another branch to switch to it.
 
 Selecting a history step preserves the current view. To restore the saved scene and panel layout together, use [Revert to Saved](/MeshEditor/manual/projects/#revert-to-saved).
 
+A [generated model result](/MeshEditor/manual/models/#results-and-history) can add a step after the edit that requested it. To undo both, return to the step before the input changed.
+
 ## Editing a history step
 
-Expand an editable step, change a value and inspect the preview. Revising the tip of a branch updates that step. Revising a step with later edits creates a new branch.
+Expand an editable step, change a value and inspect the preview. Editing the last step on a branch updates it in place. Editing an earlier step creates a branch.
 
 | Parameter | How to edit it |
 | --- | --- |
@@ -26,7 +30,7 @@ Expand an editable step, change a value and inspect the preview. Revising the ti
 | Choice of forms | Select the form, then edit its fields. |
 | List | **Add** appends an entry. **Remove** drops the last entry. |
 
-If you revise the last saved step in place, save the project again to reopen it at the revised step. To recover the previous save before saving again, open `Saved.project` directly. [Project files](/MeshEditor/manual/projects/#file-formats)
+If you edit the last saved step in place, save again to keep that version when you reopen the project. Until then, you can open `Saved.project` to recover the previous version. [Project files](/MeshEditor/manual/projects/#file-formats)
 
 To change a bevel or extrusion while viewing a later stage, edit its node in the [geometry graph](/MeshEditor/manual/modeling/geometry-nodes/).
 
@@ -37,7 +41,7 @@ To change a bevel or extrusion while viewing a later stage, edit its node in the
 | Readout or setting | Meaning |
 | --- | --- |
 | **Shared node pool** | Memory shared between history states. |
-| **Copied data** | Memory occupied by retained copies of edited data. |
+| **Copied data** | Memory used by copies of edited data. |
 | **States cached** | Steps available in memory. The adjacent count shows how many require a disk read. Both kinds remain available in History. |
 | **Copied data budget (MiB)** | Memory budget for copied data, initially 64 MiB. Reducing it can make older steps slower to open. The current state and up to 16 preceding steps on its branch stay cached. |
 

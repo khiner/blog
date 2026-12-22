@@ -59,7 +59,7 @@ Each preset sets all five mechanical properties. Young’s modulus is shown here
 | **Target resolution** | Target number of divisions along the object's longest dimension. Appears with **Quality And Resolution** refinement. |
 | **Hole seed** | X, Y and Z coordinates of a point inside a cavity that should remain empty, in meters. Each enclosed cavity can have its own seed. |
 | **Add hole seed** | Adds a point to the cavity list. |
-| **Remove** | Deletes the corresponding hole seed. |
+| **Remove hole seed** | Deletes the corresponding hole seed. |
 
 ### Finite cell
 
@@ -82,7 +82,9 @@ Each preset sets all five mechanical properties. Young’s modulus is shown here
 
 ## Model creation and updates
 
-**Create modal model** calculates the modes for the current mesh and selects **Modal** when the solve finishes. The viewport shows progress. **Cancel** stops the solve and preserves any previous model. Saving the project retains the model.
+Click **Create modal model** to calculate the mesh’s vibration modes. The viewport shows progress.
+The solve continues through undo and redo. **Cancel** stops it and keeps any previous model.
+When the solve finishes, MeshEditor selects **Modal**. Save the project to keep the model.
 
 ### Model updates
 

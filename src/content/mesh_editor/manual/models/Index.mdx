@@ -1,0 +1,96 @@
+---
+path: /MeshEditor/manual/models/
+title: "Machine learning models"
+navTitle: Models
+navOrder: 12
+---
+
+MeshEditor runs models locally on your Mac. Install only the models you need.
+
+| Task | Where to start |
+| --- | --- |
+| Generate a mesh from a picture | [File → Import → Mesh from image](/MeshEditor/manual/modeling/nodes/models/#make-a-textured-object) |
+| Reconstruct visible surfaces and camera positions | [Scene From Images](/MeshEditor/manual/modeling/nodes/models/#scenefromimages) in a geometry graph |
+| Group faces, rebuild the mesh with quads or paint it | [Parts, Quad Layout and Paint](/MeshEditor/manual/modeling/nodes/models/#edit-an-existing-mesh) |
+| Bind a mesh to bones or animate a human figure | [Rig, Skin to Armature and Animate](/MeshEditor/manual/animation/rigging/models/) in the viewport’s **Object** menu |
+| Generate images, extract masks or estimate depth | [Image and text nodes](#image-and-text-nodes) in a geometry graph |
+| Transcribe speech, separate instruments or synthesize sound | [Audio graph](/MeshEditor/manual/physical-audio/graph/#audio-models) in **Nodes → Audio** |
+
+## Setup
+
+1. Follow the [MeshEditorML instructions](https://github.com/khiner/MeshEditorML) to install dependencies and model files.
+   The build uses MLX, llama, mtmd, eSpeak NG, Whisper and ggml.
+2. From the MeshEditor directory, run `ML=1 ./script/Build`. Include `ML=1` each time you rebuild.
+3. Start `./build/MeshEditor`. Check **File → Import** for **Mesh from image**.
+   If the command is missing, check the build option. If it’s disabled, check the `image2mesh` installation.
+
+MeshEditor looks in `~/.meshml/nodes` for installed models and uses `~/.meshml/results` for computed files.
+To change these paths, set `MESHML_NODES` and `MESHML_RESULTS` before launching MeshEditor.
+
+## Image and text nodes
+
+Open a mesh’s [geometry graph](/MeshEditor/manual/interface/nodes/#navigating-graphs) and press **Shift+A**.
+Search for the identifier in the tables below. Select the node to see its controls and result in **Properties**.
+
+Try generating an image from a photo caption. You’ll need `image2text` and `text2image`.
+
+1. On the **Document** page of **Nodes**, choose **Add → Image** and select the photograph.
+2. Return to the mesh’s graph. Add `image2text` and choose the photograph for **In**.
+   Leave **Prompt** at its default to get a one-sentence description. Read the result under **Text**.
+3. Add `text2image`. Connect the text output to **Prompt** and select the new node.
+   When the model finishes, **Image** shows the generated square picture.
+4. Change **Seed** on `text2image` to try a different composition with the same description.
+
+Choose a document image or connect another node’s output.
+For an unlinked image, enable **sRGB** to decode sRGB colors. Leave it off for linear data such as distances and masks.
+Use **Document Image** to share one source between several operations.
+
+### Prompts and masks
+
+| Search for | Inputs and result |
+| --- | --- |
+| `text2image` | **Prompt** describes a 1024 × 1024 image. **Seed** starts at 0. |
+| `edit` | **In** is stretched to 1024 × 1024. **Prompt** describes the change. Vary **Seed** to try another result. Requires `image-edit`. |
+| `image2text` | Ask a question about **In** with **Prompt**. The model reads up to 1024 pixels per side and outputs text. |
+| `text2text` | The language model answers **Prompt** with text. |
+| `image2mask` | Name the subject of **In** in **Prompt**, for example `red car`. The output keeps the colors and replaces alpha with confidence from 0 to 1. The 288 × 288 mask scales to the input. If no subject matches, the image is transparent. |
+| `cutout` | The system picks the subject of **In** automatically. Alpha marks the subject and is zero on the background. No separate model download is needed. |
+
+For `image2text` and `text2text`, **Seed** 0 selects the most likely answer. Other seeds sample a response.
+
+### Depth, normals and points
+
+These nodes return an image with an estimate for each pixel of **In**.
+Use [Scene From Images](/MeshEditor/manual/modeling/nodes/models/#scenefromimages) when you need mesh geometry.
+The working resolution follows the closest supported aspect ratio.
+
+| Search for | Values in the output image |
+| --- | --- |
+| `image2depth` | Depth relative to the farthest point, then confidence from 0 to 1. The preview shows depth. The longest side is at most 504 pixels. |
+| `image2metricdepth` | Distance in meters along the viewing direction. Zero indicates no surface. |
+| `image2normal` | Camera-space normal with components remapped from −1…1 to 0…1. Alpha marks the surface. |
+| `image2points` | Camera-space position in meters, followed by a surface mask. Points in front of the camera have negative Z. |
+
+Metric depth, normals and points all use `image2normal` and produce images up to 896 pixels per side.
+Camera X points right, Y up and Z toward the viewer.
+
+### Image cleanup
+
+| Search for | Inputs and result |
+| --- | --- |
+| `denoise` | **In** takes a noisy render. Supply **Albedo** and **Normal** images of the same view to preserve surface detail. Alpha stays unchanged. Requires Open Image Denoise in `image-denoise.oidn`. |
+| `upscale` | **Scale** multiplies both dimensions by 2, 3 or 4, starting at 2. Keep the output within 8192 pixels on each side. MetalFX sharpens edges, clips negative color to zero and interpolates alpha. Requires system support for spatial upscaling. |
+
+## Results and history
+
+When you finish editing an input, **Model running** appears in the menu bar. Check the node’s properties for progress.
+MeshEditor reuses matching results from disk when available.
+
+Generated results get a separate [history step](/MeshEditor/manual/interface/history/).
+Undoing that step can remove the result while keeping the node and its inputs. Save after the result appears.
+
+Depth and normal estimates, cutout, denoising and upscaling run with the graph. Audio effects run during playback.
+These operations don’t add a separate history step.
+
+- **Missing or failed model.** Check the installation directory and required inputs. Click **Retry** in the node’s properties if available.
+- **Blank result.** Check for an empty prompt, a missing image or a connected node that’s still running.

@@ -4,59 +4,124 @@ title: "Lights"
 navOrder: 2
 ---
 
-A light object illuminates the scene in **Material Preview** and **Rendered** when **Scene lights** is enabled. Add one with **Scene controls → Scene → Add object → Light**. Select the light to edit **Properties → Light**.
+In Object mode, choose **Add → Light** in the viewport header.
+Select the light and open **Properties → Light**.
+Choose **Rendered** to see its effect.
+In **Material Preview**, enable **Scene lights** for local and directional lights or **Scene world** for domes.
 
 ## Light types
 
-**Type** selects the emitter. Changing type keeps the color, numeric brightness and area dimensions. It resets the range and spot cone to the new type's defaults. The unit of brightness depends on the type.
+**Type** sets the shape and direction of emission.
+Check the brightness unit after switching type or changing the size of an ideal emitter.
 
-[Directional](#directional-light) · [Point](#point-light) · [Spot](#spot-light) · [Rectangle and Ellipse](#area-lights)
+### Directional light
 
-## Directional light
+A directional light shines along local negative Z from infinitely far away.
+Rotate it to move shadows across the scene.
+**Angular Diameter** controls its apparent size in degrees.
+Zero gives parallel rays and sharp shadows.
 
-A directional light emits parallel rays along the object's local negative Z axis. Rotation aims the light. Its position has no effect.
+### Point light
 
-| Property | Description |
+A point light shines in all directions from its origin.
+With no range limit, doubling the distance from an ideal point reduces illumination to one quarter on a facing surface.
+Increase **Radius** to give the light a spherical surface.
+**Treat as point** ignores the radius while retaining its value.
+
+### Spot light
+
+<span id="spot-cone">A spot light</span> has the same size controls as a point light.
+It emits within a cone around local negative Z.
+Aim it by rotating the object and adjust the beam under [Shaping](#shaping).
+
+### Area lights
+
+<span id="area-light-dimensions">**Rectangle** and **Ellipse**</span> emit from the local XY plane toward local negative Z.
+**Width** and **Height** are full local dimensions in meters.
+For an ellipse, enable **Circular** to use a single **Radius**.
+Object scale also changes the emitting area.
+
+**Cylinder** emits from the side of a tube running along local X.
+**Length** excludes the caps, which emit no light.
+**Treat as line** ignores the radius.
+
+### Dome light
+
+A **Dome** surrounds the scene.
+Rotate the object to turn its lighting and reflections together.
+**Pole axis** sets which local axis points up before that rotation.
+See [World and environment lighting](/MeshEditor/manual/rendering/world/) for the scene's separate environment image.
+
+## Brightness and color
+
+| Property | Effect |
 | --- | --- |
-| **Color** | Color of the emitted light. White illuminates surfaces without adding a color cast. |
-| **Intensity** | Illuminance in lux on a surface facing the light. It is independent of distance. |
+| **Color** | Tints the light. **Use temperature** adds a tint based on **Temperature** (1,000–10,000 K). The swatch shows the result. At 6,500 K the tint is neutral. |
+| **Exposure** | Adds stops of light. Raising it by one doubles emission. |
+| **Normalize** | Keeps output constant as the light's area or angular size changes. Enlarge the light to soften shadows at the same power. |
+| **Power** | Output in lumens for a normalized finite surface. |
+| **Luminance** | Brightness per projected area in cd/m². A larger surface at the same luminance emits more light. |
+| **Intensity** | Candela for an ideal point, spot or line, lux for a normalized or zero-diameter directional light, or a multiplier for a dome. |
+| **Range** | Distance in meters where a local light fades to zero. Zero removes the cutoff. |
 
-## Point light
+## Images
 
-A point light emits in every direction from the object's origin. Its position determines where the light comes from. Rotating it has no effect.
+For **Rectangle** and **Dome**, choose **Image → Open file…** to multiply emission by an image.
+Set **Source color space** to match the file.
+Choose **None** to use just the light color.
+You can key the choice between loaded images.
 
-| Property | Description |
+For a dome, **Mapping** selects the image projection.
+**Automatic** recognizes a **Vertical cross** and otherwise uses **Latitude / longitude**.
+Choose **Mirrored ball** for a photograph of a reflective sphere or **Angular** for an angular light probe.
+
+## Shaping
+
+| Property | Effect |
 | --- | --- |
-| **Color** | Color of the emitted light. White illuminates surfaces without adding a color cast. |
-| **Intensity** | Luminous intensity in candela (cd), equal in all directions. At infinite range, doubling the distance reduces illumination to one quarter on a surface facing the light. |
-| **Infinite range** | Removes the distance cutoff. The light still weakens with distance. Turning this off sets **Range** to 100 m. |
-| **Range** | Distance in meters at which illumination fades to zero. Shown when **Infinite range** is off. Setting it to zero turns **Infinite range** back on. |
+| **Cone** | Limits directional, area or dome emission to a cone. Spot lights always have a cone. Switch a point light to **Spot** to restrict its beam. |
+| **Outer Cone Angle** | Angle from the axis to the beam edge. For a 60° beam, set it to 30°. |
+| **Inner Cone Angle** | Angle where the light starts to fade. With **Smooth angle** off, the fade uses the cosines of the two angles. |
+| **Smooth angle** | Uses **Softness** instead of the inner angle. At 0 the edge is hard. At 1 the fade starts at the axis. |
+| **Focus**, **Focus Tint** | Concentrate the light along its axis and color the light away from the axis. |
+| **IES profile** | Choose **Open file…** to load the measured distribution of a fixture. Rotate the light to aim it. Choose **None** to remove the profile. |
+| **Angle Scale** | Scales profile angles from the forward pole for positive values or the opposite pole for negative values. Zero leaves the angles unchanged. |
+| **Normalize Profile** | Divides measured intensities by their average over the sphere to keep the pattern while controlling brightness on the light. |
 
-## Spot light
+## Influence
 
-<span id="spot-cone">A spot light</span> emits from the object's origin within a cone along its local negative Z axis. Rotation aims the cone.
+**Diffuse** scales diffuse reflection and transmission.
+**Specular** scales glossy reflection and transmission.
+Both start at 1.
+For a fill light that adds no glossy highlight, set **Specular** to 0.
 
-| Property | Description |
+### Light and shadow linking
+
+**Receivers** controls which objects get light.
+**Shadow casters** independently controls which objects can block it.
+Both default to **All**.
+
+1. In **Receivers**, set **Default** to **None**.
+2. Choose a subject in **Include** or drag it from the object tree onto the picker.
+   The subject receives this light while the floor remains lit only by other sources.
+3. In **Shadow casters**, leave **Default** at **All** and choose an intervening object in **Exclude**.
+   Its shadow from this light disappears from the subject.
+
+The **Selection** button beside each picker applies that rule to the selection.
+Children inherit the nearest ancestor rule unless the list says **Explicit objects only**.
+Checkmarks include inherited rules.
+Click a rule's name to select its object.
+Use **Edit rule** to reverse the rule or **Clear rule** to resume inheritance.
+Editing a USD membership expression replaces it with rules for the current objects.
+
+## Shadow settings
+
+Enable [Shadows](/MeshEditor/manual/rendering/lighting/#shadows) in the Render tab and on the light. Expand **Shadow settings** on the light to adjust the controls below.
+Turning off the light's **Shadows** preserves its caster list.
+
+| Property | Effect |
 | --- | --- |
-| **Color** | Color of the emitted light. White illuminates surfaces without adding a color cast. |
-| **Intensity** | Luminous intensity in candela (cd) along the cone axis. Illumination decreases with distance and toward the edge of the cone. |
-| **Infinite range** | Removes the distance cutoff. The light still weakens with distance. Turning this off sets **Range** to 100 m. |
-| **Range** | Distance in meters at which illumination fades to zero. Shown when **Infinite range** is off. Setting it to zero turns **Infinite range** back on. |
-| **Size** | Angle in degrees from the central axis to the outer edge, from 0° to 90°. The cone’s full opening angle is twice this value. |
-| **Blend** | Fraction of the cone angle over which light fades to zero. At 0 the cone has a hard edge. At 1 the fade extends from the axis to the outer edge. |
-
-The keyframe control beside **Size** keys the outer cone angle. The one beside **Blend** keys the inner angle at which the fade begins. [Animated properties](/MeshEditor/manual/animation/keyframes/#animated-properties)
-
-## Area lights
-
-<span id="area-light-dimensions">**Rectangle** and **Ellipse**</span> emit from a surface in the object's local XY plane. With positive scale the emitting side faces local negative Z. Equal width and height give a square for **Rectangle** and a disk for **Ellipse**. Both types have the following fields.
-
-| Property | Description |
-| --- | --- |
-| **Color** | Color of the emitted light. White illuminates surfaces without adding a color cast. |
-| **Flux (lm)** | Total light emitted by the surface in lumens. Increasing the emitting area at the same flux spreads that output over a larger surface. |
-| **Size** | Full local width (X) and height (Y), in meters. For an ellipse these are its two diameters. Object scale also changes the emitting area. Larger emitters broaden highlights and soften ray-traced shadows. |
-| **Infinite range** | Removes the distance cutoff. The light still weakens with distance. Turning this off sets **Range** to 100 m. |
-| **Range** | Distance in meters at which illumination fades to zero. Shown when **Infinite range** is off. Setting it to zero turns **Infinite range** back on. |
-
-Native projects can store both area light types. glTF export writes an area light as a node without a light. [glTF import and export](/MeshEditor/manual/files/gltf/)
+| **Shadow Color** | Fraction of blocked light retained in each channel. Black blocks it completely. |
+| **Shadow Distance** | Maximum distance in meters from the receiving surface to the blocker. A negative value removes the limit. Zero disables shadows. |
+| **Falloff** | Width of the fade inside that limit in meters. Zero or less gives a hard cutoff. |
+| **Falloff Gamma** | Exponent applied to shadow strength through the fade. Higher values weaken the middle of the transition. |

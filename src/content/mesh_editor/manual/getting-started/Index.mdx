@@ -9,7 +9,7 @@ MeshEditor runs on Apple Silicon Macs with macOS 27 or later. The ground grid li
 ## Installation
 
 1. Install the Xcode command-line tools with `xcode-select --install`.
-2. With Homebrew installed, run the following commands in Terminal. You need access to the submodule repositories for the recursive clone.
+2. With Homebrew installed, run these commands in Terminal. The clone requires access to the submodule repositories.
 
    ```sh
    brew install cmake ninja llvm
@@ -21,16 +21,24 @@ MeshEditor runs on Apple Silicon Macs with macOS 27 or later. The ground grid li
 
    For an existing checkout, run `git submodule update --init --recursive` before building.
 
-The default build is Debug. Use `./script/Build --release` for rendering or benchmarks. [Build options](/MeshEditor/manual/advanced/validation/)
+The default build is Debug. For rendering or benchmarks, run `./script/Build --release`.
+[Model nodes](/MeshEditor/manual/models/) require `ML=1` and local model files. [Build options](/MeshEditor/manual/advanced/validation/)
 
 ## First mesh edit
 
 The default scene contains a cube, a camera and a light.
 
-1. Select the cube in the viewport. In **Properties → Interaction mode**, choose **Edit**. Press **3** over the viewport for face selection.
-2. Click a face, press **E**, move the pointer and confirm the extrusion. New side faces connect the displaced face to the cube.
-3. Open **Panels → Nodes** and double-click the cube in the scene graph to open its geometry graph. Select the **Extrude** node connected to the cube generator to inspect its offset in **Properties**.
-4. In **History**, undo the extrusion to restore the cube. Redo it to restore the new faces and their placement.
-5. Choose **File → Save** and give the project a name and location. Reopen the project directory to restore the scene and panel layout.
+1. Select the cube. In the upper-left corner of the viewport, open the **Object** mode selector and choose **Edit**.
+   Press **3** over the viewport to select faces.
+2. Click a face, press **E**, move the pointer and confirm the extrusion.
+   New side faces connect the displaced face to the cube.
+3. Open **Panels → Nodes** and double-click the cube to see its geometry graph.
+   Select **Extrude** beside the cube generator and inspect its offset in **Properties**.
+4. In **History**, undo the extrusion to restore the cube. Redo it to bring back the new faces.
+5. Choose **File → Save** and name the project folder. Reopen it with **File → Open** to restore the scene and panel layout.
 
-To start another scene, choose **File → New → Empty** or launch with `--empty`. **File → Open** reopens a project. **File → Import** loads a model. For an animated example, open **File → Examples → FallingCube.gltf** and press **Space**. [Viewport navigation](/MeshEditor/manual/editors/viewport/) · [Find examples by glTF extension](/MeshEditor/manual/files/gltf/#sample-collections)
+To start from scratch, choose **File → New → Empty** or launch with `--empty`.
+Use **File → Import** to add [meshes, scenes and materials](/MeshEditor/manual/files/).
+For an animated example, open **File → Examples → FallingCube.gltf**, move the pointer over the viewport and press **Space**.
+
+[Viewport navigation](/MeshEditor/manual/editors/viewport/) · [Find examples by glTF extension](/MeshEditor/manual/files/gltf/#sample-collections)

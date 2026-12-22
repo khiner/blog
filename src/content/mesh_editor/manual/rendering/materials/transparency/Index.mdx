@@ -8,30 +8,42 @@ Alpha controls coverage. Transmission controls how light passes through the cove
 
 ## Alpha modes
 
-The alpha components of the base color, base color texture and vertex color multiply together to give the surface alpha.
+In **glTF PBR**, **Alpha**, its selected texture channel and vertex alpha multiply together.
+To cut holes in a leaf card, assign the leaf image to both **Base Color** and **Alpha**.
+Under **Alpha → Mapping**, choose the alpha channel and turn off **sRGB**.
+Set **Alpha Mode** to **Mask** and adjust **Alpha Cutoff** until only the leaf remains.
 
 | Property | Description |
 | --- | --- |
-| **Alpha Mode** | **Opaque** treats the surface as fully covered. **Mask** discards fragments below a threshold. **Blend** makes the surface partly transparent according to alpha. |
+| **Alpha Mode** | **Opaque** covers the whole surface. **Mask** cuts holes below a threshold. **Blend** varies opacity with alpha. |
 | **Alpha Cutoff** | Threshold used in **Mask** mode. Alpha values below the cutoff are discarded. Raising it enlarges the cutouts. |
+
+## USD opacity
+
+For **USD Preview Surface**, a positive **Opacity threshold** cuts away values below it.
+Set the threshold to zero for continuous **Opacity**.
+With **Presence** off, reflections and emission remain visible even at zero opacity.
+Turn **Presence** on to fade the entire surface together.
+A positive threshold overrides this choice.
 
 ## Sidedness
 
-**Double Sided** draws the back faces too, with their shading normals reversed. When disabled, the material is visible only from the front.
+**Double Sided** shows back faces with reversed shading normals. Turn it off to hide back faces on open surfaces. Ray tracing still uses back faces to follow light out of a solid transmissive volume.
 
 ## Specular transmission
 
-The mesh’s **Transmission** feature enables specular transmission. The material’s transmission factor and texture determine how much light passes through each part of the surface.
+For glass in **glTF PBR**, leave **Alpha Mode** at **Opaque**, set **Metallic** to 0 and raise **Transmission**.
+The surface still reflects the environment while the background becomes visible through it.
 
 | Property | Description |
 | --- | --- |
-| **Factor** | Fraction of light transmitted through the nonmetallic part of the surface. At 1 it transmits fully apart from reflection and absorption. |
+| **Transmission** | Fraction of light transmitted through the nonmetallic part of the surface. At 1 it transmits fully apart from reflection and absorption. |
 | **Texture** | Red channel multiplies the transmission factor. |
-| **IOR** | Index of refraction of the base surface. Controls how strongly transmitted light bends. |
+| **Index of Refraction** | Index of refraction of the base surface. Controls how strongly transmitted light bends. |
 | **Roughness** | Base surface roughness. Increasing it blurs detail seen through the material. |
 | **Dispersion** | Amount by which different wavelengths refract at different angles. Increasing it separates colors more strongly. |
 
-In raster shading, **Real transmission** shows the scene behind the material. With it off, the transmitted light comes from the environment.
+In raster shading, **Real transmission** uses a screen image of the scene behind the glass. With it off, transmitted light comes from the environment. Enable **Ray tracing** to see geometry outside the frame through glass.
 
 [Render settings](/MeshEditor/manual/rendering/lighting/#lighting-methods)
 
@@ -41,21 +53,37 @@ In raster shading, **Real transmission** shows the scene behind the material. Wi
 | --- | --- |
 | **Thickness** | Distance through the material below the surface. Zero treats the surface as a thin sheet. |
 | **Thickness shape** | Approximation of the exit surface for a volume with positive thickness. **Sphere** uses a rounded boundary. **Slab** uses parallel planes. |
-| **Thickness Texture** | Green channel multiplies the thickness across the surface. |
+| **Texture** under **Thickness** | Green channel multiplies the thickness across the surface. |
 | **Attenuation Color** | Color that initially white light takes on after traveling the attenuation distance through the material. |
 | **Attenuation Distance** | Distance in meters over which white light reaches **Attenuation Color**. Shorter distances strengthen absorption. Zero disables it. |
 
 ![Clear, green and frosted glass spheres in front of a checkerboard](../../lighting/assets/checkerboard-glass.webp)
 
-In **File → Examples → RayTracingGlass.gltf**, **Clear glass** (left) shows the checkerboard through the surface. **Green absorption** (center) tints the tiles. **Frosted glass** (right) uses higher roughness to soften their edges.
+In **File → Examples → RayTracingGlass.gltf**, **Clear glass** (left) shows the checkerboard.
+**Green absorption** (center) tints the tiles. **Frosted glass** (right) softens their edges with higher roughness.
 
 ## Diffuse transmission
 
-With **Diffuse transmission** enabled on the mesh, light from behind can brighten the front of a thin surface. The light is scattered, so objects behind the surface remain indistinct.
+In **glTF PBR → Diffuse transmission**, raise **Weight** to brighten a thin surface from behind.
+Scattering keeps objects behind it indistinct.
 
 | Property | Description |
 | --- | --- |
-| **Factor** | Fraction of light diffusely transmitted through the material. |
+| **Weight** | Fraction of light diffusely transmitted through the material. |
 | **Texture** | Alpha channel multiplies the diffuse transmission factor. |
 | **Color** | Tint of the diffusely transmitted light. |
-| **Color Texture** | sRGB image that multiplies the transmission color. |
+| **Texture** under **Color** | sRGB image that multiplies the transmission color. |
+
+## OpenPBR transmission
+
+Set **Base Metalness** to 0 and raise **Transmission Weight**.
+Use **Specular Index of Refraction** to bend the view through the material and **Specular Roughness** to soften it.
+**Opacity** in **Geometry** controls coverage independently.
+
+| Property | Effect |
+| --- | --- |
+| **Thickness** | Zero gives a thin wall. Use a positive thickness for a closed volume. |
+| **Transmission Color**, **Transmission Depth** | Color after light travels the specified distance. Shorter positive distances strengthen the tint. Zero depth disables volume absorption and scattering. |
+| **Transmission Scatter** | Controls how strongly the medium scatters each color channel. Increase it for a cloudy interior. |
+| **Transmission Scatter Anisotropy** | Favors forward scattering at positive values and backward scattering at negative values. |
+| **Transmission Dispersion Scale**, **Transmission Dispersion Abbe Number** | Raise the scale or lower the Abbe number to separate colors more. Zero scale disables dispersion. |

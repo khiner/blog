@@ -6,17 +6,33 @@ navOrder: 11
 
 ## New projects
 
-Choose **File → New → Default** to start with the default scene or **File → New → Empty** to start with an empty scene.
+Choose **File → New → Default** for the default scene or **File → New → Empty** to start from scratch.
 
 ## Saving
 
-**File → Save** (**Command+S**) saves the scene, edit history and panel layout. On the first save, choose a name and location for the project folder. Later saves use the same folder.
+**File → Save** (**Command+S**) saves the document, edit history and panel layout.
+On the first save, choose a name and location for the project folder. Later saves update that folder.
 
-**File → Save as…** (**Command+Shift+S**) makes a copy and switches to it. Choose a new folder, an empty folder or an existing MeshEditor project to replace. The copy must be outside the current project and cannot replace one of its enclosing folders. Choosing the current project folder saves in place.
+Keep both parts of a saved project together when moving it.
+
+| Item | Contents |
+| --- | --- |
+| `Saved.project` | A copy of the project at the last explicit save. |
+| `working/` | The working history, including later edits, and project assets. |
+
+**File → Save as...** (**Command+Shift+S**) makes a copy and switches to it.
+Choose a new folder, an empty folder or a closed MeshEditor project.
+**Replacing another project replaces its entire folder**, including any unrelated files inside it.
+The destination cannot be inside the open project or contain it. Choosing the open project folder saves in place.
 
 ## Opening a project
 
-Choose **File → Open** and select the project folder to return to the last saved scene and panel layout. To recover edits made after that save, select the step you want in **History** and choose **File → Save**.
+Choose **File → Open** and select the project folder to restore the last saved scene and panel layout.
+To recover later edits, select a step in **History** and choose **File → Save**.
+Opening `Saved.project` directly gives you a separate copy with history only up to that save.
+If the working history is damaged, try opening this archive and saving the copy in a new folder.
+
+If MeshEditor can’t read a project or its edits, click **OK** to dismiss the error. The current document stays open. [Warnings and errors](/MeshEditor/manual/interface/#warnings-and-errors)
 
 To open the same project folder in a second MeshEditor instance, first close it in the original instance.
 
@@ -26,12 +42,24 @@ Choose **File → Revert to Saved** to restore the open project's scene and pane
 
 ## Unsaved project recovery
 
-If you closed a project before its first save, open **File → Restore** and select the date and time you started it. MeshEditor lists the most recent sessions first. Starting a new unsaved session retains the five most recent closed sessions by default. Sessions still open in another instance are omitted from the list. Choose **File → Save** to keep the recovered project.
+For a project you never saved to a folder, choose **File → Restore** and select the session’s start date and time.
+Choose **File → Save** to keep it.
+
+By default, starting a new session keeps the five most recent closed sessions.
+The list shows the newest first and omits sessions open in another instance.
+
+## Project assets
+
+MeshEditor keeps generated files under `working/assets/`. A project copy includes these files.
+Imported sources normally stay external. Keep them at their original locations when moving a project.
+A [USD geometry cache](/MeshEditor/manual/modeling/nodes/sources/#geometrycache) may still read samples from a stage on disk.
+A [model result](/MeshEditor/manual/models/#results-and-history) gets its own history step. Save after it appears to reopen the project at that step.
 
 ## File formats
 
 | Format | Use |
 | --- | --- |
-| `.project` | Opening `Saved.project` directly opens a copy of the saved scene and its history. **File → Save** asks where to save the copy. |
-| `.actions` | Opens a project by replaying its recorded edits and restoring its history branches. The render corpus tool saves the archive in the same directory as the captured images or movies. |
+| `.project` | Open `Saved.project` directly for a copy of the scene and its history. **File → Save** asks where to save the copy. |
+| `.actions` | Replays recorded edits and restores history branches. Includes referenced project assets. Replay can fail if external source files have moved or changed. A failed [replay validation](/MeshEditor/manual/advanced/validation/#failure-report) can write one of these archives. |
 | `.gltf`, `.glb` | Exchange the evaluated scene, including [baked shader inputs](/MeshEditor/manual/files/gltf/#shader-graph-baking), with another application. The native project keeps the editable graphs, alternate history branches and panel layout. |
+| `.usda`, `.usdc`, `.usdz` | [Export a USD stage](/MeshEditor/manual/files/usd/#saving-a-stage) with scene objects, materials, variants and animation. |

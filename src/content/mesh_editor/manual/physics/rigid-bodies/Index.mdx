@@ -12,16 +12,23 @@ Select the object and choose **Properties → Physics → Motion type**.
 
 | Motion type | Behavior |
 | --- | --- |
-| **Static** | Stays in place and collides with moving bodies |
+| **Static** | Stays in place unless it belongs to a moving [compound body](/MeshEditor/manual/physics/collisions/#compound-shapes) |
 | **Dynamic** | Responds to gravity, contact and joints |
-| **Kinematic** | Moves with its animation or velocity and can push dynamic bodies |
-| **None** | Removes rigid-body motion and the collider |
+| **Kinematic** | Can push dynamic bodies without responding to forces or contacts |
+| **None** | Removes motion, the collider and any collision exclusions set on this object |
 
-In the active object's properties, hold **Alt** while choosing a **Motion type** to apply it to the selected objects that already have physics. To add physics to an object for the first time, make it active and choose its type.
+Hold **Alt** while choosing **Motion type** on the active object to update all selected objects that already have physics.
+To add physics to a new object, make it active and choose Static, Dynamic or Kinematic. Each adds a collider if needed.
 
 ## Dynamics
 
 The following properties apply to **Dynamic** bodies under **Properties → Physics**.
+
+### Starts Asleep
+
+Enable **Starts Asleep** to keep a dynamic body at rest until a contact, joint or velocity change wakes it.
+For example, a stack of blocks can wait for a moving ball to strike it.
+This is off by default. USD stores the setting as `physics:startsAsleep`.
 
 ### Mass and inertia
 
@@ -36,14 +43,14 @@ An imported dynamic body can have zero mass, fixing its translation while leavin
 
 ### Gravity
 
-**Gravity Factor** multiplies the [simulation gravity](/MeshEditor/manual/physics/#simulation-settings) for this body. At zero, gravity has no effect on the body. It can still respond to contact and joints.
+**Gravity Factor** multiplies the [simulation gravity](/MeshEditor/manual/physics/#simulation-settings) for this body. It ranges from −10 to 10 and defaults to 1. At zero, gravity has no effect on the body. It can still respond to contact and joints.
 
 ### Damping
 
 | Property | Effect |
 | --- | --- |
-| **Linear Damping** | Fraction of linear velocity lost per second. Higher values slow the body's travel more quickly. |
-| **Angular Damping** | Fraction of angular velocity lost per second. Higher values slow its spin more quickly. |
+| **Linear Damping** | Fraction of linear velocity lost per second. Defaults to 0.04. Higher values slow the body's travel more quickly. |
+| **Angular Damping** | Fraction of angular velocity lost per second. Defaults to 0.1. Higher values slow its spin more quickly. |
 
 For friction and bounce when surfaces meet, see [Physics materials](/MeshEditor/manual/physics/collisions/#physics-materials).
 

@@ -14,17 +14,52 @@ Set build options before the command, as in `PROFILE=1 ./script/Build --release`
 | --- | --- |
 | `VALIDATE_ACTIONS=1` | Automatically run [replay validation](#replay-validation) on the latest committed state. Requires a debug build. |
 | `PROFILE=1` | Enable CPU and GPU timing reports for [viewport benchmarks](/MeshEditor/manual/advanced/benchmarks/#viewport-and-editing-benchmarks). |
+| `ML=1` | Build the optional [model nodes](/MeshEditor/manual/models/). Install the dependencies and model files separately. |
 | `SURFACE_AUDIO=1` | Enable sustained-contact sound for [sliding and rolling](/MeshEditor/manual/physical-audio/contact/#sustained-contact). |
+
+The build puts the OpenUSD reader, oneTBB and the `usd/` schema directory beside the executable.
+Keep them together if you move the build. The reader initializes the first time MeshEditor opens USD data.
 
 ## Tests
 
-Run `./script/Build --test`, then `./build/tests/MeshEditorTests`. The glTF round-trip cases use the sample submodules. To run a single case, pass its test name or a quoted name pattern.
+For the main test executable, run `./script/Build --test`, then `./build/tests/MeshEditorTests`.
+Pass a test name or quoted pattern to limit the run. The glTF round-trip tests need the sample submodules.
 
+Run these commands from the repository root to build all test targets and run the main suites.
+
+```sh
+cmake --build build --target tests/all
+./script/Test
+```
+
+`script/Test` runs suites in parallel and splits the longest ones across processes.
+Project tests use six processes by default. To reduce memory use, run `SHARDS=2 ./script/Test`.
+Pass a build directory as the first argument to use another build.
+The runner reports each program separately and prints the failing processes’ logs.
+
+For a focused project check, run `./build/tests/MeshEditorProjectTest --no-render "AudioPage"`.
+This exercises the audio graph and history without comparing rendered images.
+Omit `--no-render` for image checks.
+Use `--walk-seeds FIRST LAST` to select seeds for the history walk.
+
+### USD reference data
+
+The USD stage tests compare imports against independent OpenUSD Python dumps from the fixtures and the USD sample submodules.
+The build looks for Blender’s macOS libraries in `../blender/lib/macos_arm64`.
+Set the CMake cache variable `MESHEDITOR_USD_ORACLE` to another Blender library directory if needed.
+If that directory contains `python/bin/python3.13`, building `MeshEditorUsdTest` installs the matching `usd-core` wheel in the build directory and generates the dumps.
+Stages that require the MaterialX plug-in use Blender’s OpenUSD.
+`script/Test` includes the USD suite when the build has a `usd-oracle/` directory.
+
+### Metal pipeline cache
+
+Shading variants compile in the background on first use and have separate Metal archives.
+Unused variant archives expire after 30 days.
 To check that Metal can write, read and replace a pipeline archive, build `cmake --build build --target MeshEditorPipelineCacheTest`, then run `./script/ValidatePipelineCache`.
 
 ## Metal shader validation
 
-Launch `MTL_SHADER_VALIDATION=1 ./build/MeshEditor` and reproduce the rendering problem to check for shader errors. After editing a shader, choose **Scene controls → Render → Recompile shaders** to reload it and redraw the open scene.
+Launch `MTL_SHADER_VALIDATION=1 ./build/MeshEditor` and reproduce the rendering problem to check for shader errors. After editing a shader, choose **Panels → Debug → Engine → Recompile shaders** to reload it and redraw the open scene.
 
 ## Lighting lookup data
 
@@ -32,16 +67,23 @@ Run `script/ImportEeveeLut BLENDER_SOURCE --verify` to check MeshEditor’s ligh
 
 ## Replay validation
 
-In a debug build, choose **History → Validate history** to check the current history step. Build with `VALIDATE_ACTIONS=1 ./script/Build` to run the check automatically after edits are committed. MeshEditor waits for the edit gesture and any pending modal solves to finish, and for the viewport and interface to update. If several edits finish before the check runs, MeshEditor validates their combined result.
+In a debug build, choose **History → Validate history** to check the current step.
+Build with `VALIDATE_ACTIONS=1 ./script/Build` to check edits automatically.
 
-MeshEditor reconstructs the current step twice. It replays the edits leading to that step (`replay`), then opens the stored state directly (`stored`). Each result must match the live document byte for byte. MeshEditor applies the current workspace to both and checks that the two restored workspaces match.
+MeshEditor waits for the edit, modal solves, model computations, pipeline compilation and viewport refinement to finish.
+If several edits finish before the check runs, it validates their combined result.
 
-At the same timeline position, MeshEditor compares the restored images with the live session pixel for pixel.
+MeshEditor restores the step twice, first by replaying edits (`replay`), then by loading the saved state (`stored`).
+Both documents must match the live document byte for byte.
+MeshEditor applies the current workspace to both and checks that the restored workspaces match.
 
-- **Viewport.** The first viewport is checked whenever it uses raster rendering. If it uses ray tracing, MeshEditor skips its pixel comparison.
-- **Application window.** The whole window is checked, including panels and viewports. If any visible viewport uses ray tracing, MeshEditor skips the whole-window pixel comparison.
+At the same Timeline position, MeshEditor compares restored images with the live session pixel for pixel.
 
-Ray-traced pixels can change as the view refines after a restore. Image dimensions, document state and workspace are still checked.
+- **Viewport.** Checks the first viewport unless it uses ray tracing.
+- **Application window.** Checks all panels and viewports unless any visible viewport uses ray tracing.
+
+Ray-traced pixels can change as the view refines after a restore.
+MeshEditor always checks image dimensions, document state and workspace.
 
 ### Failure report
 
@@ -54,4 +96,4 @@ A failed check stops MeshEditor. Read the `[validation]` messages in the termina
 | Pixel mismatch | The image name, first differing pixel `(x, y)` and channel (0–3 for blue, green, red and alpha). Two PNGs show the live and restored images. For a `stored-app` mismatch, MeshEditor saves `MeshEditor-validation-live-app.png` and `MeshEditor-validation-stored-app.png`. A replay mismatch uses `replay` in the second filename. A viewport mismatch uses `viewport` in both filenames. |
 | Image size mismatch | The image name and the expected and actual dimensions. This check stops before PNGs are written. |
 
-For a restore or replay failure, a document or workspace mismatch, or a pixel mismatch, MeshEditor also saves `MeshEditor-validation.actions`. Open that archive with the same build to replay the edits.
+For all failures above except an image size mismatch, MeshEditor also saves `MeshEditor-validation.actions`. Open it with the same build to replay the edits.

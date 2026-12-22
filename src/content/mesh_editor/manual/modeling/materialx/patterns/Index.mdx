@@ -54,6 +54,33 @@ Generate a repeatable random number.
 
 ## Procedural 2D
 
+### Flake 2D
+
+Scatter reflective flakes in UV space. Connect **Flakenormal** to a layer's normal and use **Presence** to vary its weight.
+
+<OperationPorts
+  identifier="flake2d"
+  inputs={{
+    "Size": "Flake size in the sampling space, initially 0.01.",
+    "Roughness": "Spread of the flake normals, initially 0.1.",
+    "Coverage": "Density from 0 to 1, initially 0.5.",
+    "Texcoord": "UV coordinates, initially UV set 0.",
+    "Normal, Tangent, Bitangent": "Surface frame. Supply all three in object space for geometry fields. Shaders default to world space.",
+  }}
+  outputs={{
+    "Id": "Stable integer label, shared by some flakes. Zero where no flake is present.",
+    "Rand": "Random value per flake.",
+    "Presence": "Strength of the flake at this sample.",
+    "Flakenormal": "Perturbed normal, or the base normal between flakes.",
+  }}
+  fixedTypes={{
+    "Size, Roughness, Coverage, Rand, Presence": "float",
+    "Texcoord": "vector2",
+    "Normal, Tangent, Bitangent, Flakenormal": "vector3",
+    "Id": "integer",
+  }}
+/>
+
 ### Cell Noise 2D
 
 Generate noise with one value per 2D grid cell.
@@ -265,7 +292,7 @@ Build a gradient from color stops.
     "Type": "Standard varies along U, Radial by angle around the center, and Circular by distance from the center. Box produces concentric square contours.",
     "Interpolation": "Blend linearly, ease smoothly or step directly between stop colors.",
     "Num Intervals": "Number of active stops.",
-    "Interval1–Interval10": "The positions of successive stops along the gradient.",
+    "Interval1–Interval10": "Positions along the gradient. Each interval input is followed by its matching color input.",
     "Color1–Color10": "The color at each corresponding stop.",
   }}
   result="The gradient color at the sample position."
@@ -522,6 +549,33 @@ Generate a cellular pattern from nearby points on a plane.
 <span id="procedural3d" />
 
 ## Procedural 3D
+
+### Flake 3D
+
+Scatter reflective flakes in a volume. Connect **Flakenormal** to a layer's normal and use **Presence** to vary its weight.
+
+<OperationPorts
+  identifier="flake3d"
+  inputs={{
+    "Size": "Flake size in the sampling space, initially 0.01.",
+    "Roughness": "Spread of the flake normals, initially 0.1.",
+    "Coverage": "Density from 0 to 1, initially 0.5.",
+    "Position": "Location in the volume, initially object-space position.",
+    "Normal, Tangent, Bitangent": "Surface frame. Supply all three in object space for geometry fields. Shaders default to world space.",
+  }}
+  outputs={{
+    "Id": "Stable integer label, shared by some flakes. Zero where no flake is present.",
+    "Rand": "Random value per flake.",
+    "Presence": "Strength of the flake at this sample.",
+    "Flakenormal": "Perturbed normal, or the base normal between flakes.",
+  }}
+  fixedTypes={{
+    "Size, Roughness, Coverage, Rand, Presence": "float",
+    "Position": "vector3",
+    "Normal, Tangent, Bitangent, Flakenormal": "vector3",
+    "Id": "integer",
+  }}
+/>
 
 ### Cell Noise 3D
 

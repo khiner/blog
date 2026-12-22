@@ -6,23 +6,37 @@ navOrder: 2
 
 ## Panel layout
 
-Open a panel from **Panels**. Drag its tab to a docking region to place it beside another panel or stack their tabs.
+Use **Panels** to open a panel. Drag its tab to dock it beside another panel or stack their tabs.
 
-**Panels → New Viewport** creates another view of the current scene. Each viewport has its own scene selection, lens, shading and overlays. Move the pointer over a viewport to make it active. The viewport remains active when you move the pointer into **Scene controls**. Toggle its name in **Panels** to hide it and keep its settings. Close its tab to remove it. The document keeps at least one viewport.
+**Panels → New Viewport** adds a view of the current scene. Each viewport has its own scene, lens, shading and overlays.
+Move the pointer over a viewport to activate it, then use **Scene controls** to adjust that view.
+
+To hide a viewport and keep its settings, uncheck its name in **Panels**.
+Closing its tab removes the viewport. At least one viewport must stay open.
 
 ## Panels
 
 | Panel | What it shows |
 | --- | --- |
-| **Scene controls** | Object tree, object creation, viewport settings and audio device. |
+| **Scene controls** | Use **Scene** for the object tree, **Render** for camera outputs, ray tracing and shadows, **Camera** for the working view and **Audio** for the playback device. |
+| **Viewport** | [Mode selector and menus](/MeshEditor/manual/editors/viewport/#interaction-modes), selection tools, transform gizmos and shading controls. |
 | **Properties** | Fields and actions for the active item. |
-| **Nodes** | Scene and document graphs, geometry graphs, shader graphs and armature bones. |
+| **Nodes** | Scene and document graphs, geometry graphs, shader graphs, armature bones and the [audio graph](/MeshEditor/manual/physical-audio/graph/). |
 | **Timeline** | Scene time, playback and animation keys. |
 | **History** | Recorded edits and alternate branches. |
-| **Info** | Description of the control under the pointer. |
+| **Info** | Help for the control under the pointer, including node sockets and collision filter cells. |
 | **Style** | Colors and dimensions for the viewport, nodes, Timeline and interface. |
 | **Debug** | **ImGui** shows UI frame time and geometry. The **Metal**, **Engine** and **Audio** tabs show graphics and playback diagnostics. [Debug panel](#debug-panel) |
 | **Dear ImGui Demo**, **ImSpinner Demo**, **ImPlot Demo** | Interactive examples of the interface widgets, activity indicators and plots. |
+
+## Warnings and errors
+
+The latest unread warning or error appears in the lower-left corner of the viewport until your next edit.
+Click it to read the full report and earlier messages, newest first. Opening the list marks all reports as read.
+If you launched MeshEditor from Terminal, you can also read reports on standard error.
+
+If a project operation fails, a dialog explains why. Click **OK** to return to the editor.
+If a project fails to open, your current document stays open.
 
 ## Debug panel
 
@@ -32,32 +46,36 @@ Open **Panels → Debug** to view these readouts.
 | --- | --- |
 | **ImGui** | Average frame time and frame rate for the application, along with the vertices, triangles, visible windows and allocations used by the interface. |
 | **Metal** | **Device** identifies the GPU, unified memory support, argument buffer tier, BC texture compression support and maximum size of a single buffer. **Window surface** gives the drawing size in pixels and whether frames synchronize to the display. |
-| **Engine** | **Buffer memory** compares the device’s current allocation with the maximum working set recommended by Metal. |
+| **Engine** | **Buffer memory** compares the device’s current allocation with the maximum working set recommended by Metal. Use **Recompile shaders** after changing [shader code](/MeshEditor/manual/advanced/validation/#metal-shader-validation). |
 | **Audio** | Audio device, synthesis load, pending events and contact voices. [Audio diagnostics](/MeshEditor/manual/physical-audio/listening/#audio-diagnostics) |
 
 ## Property fields
 
-**Properties** shows the active item's settings. Open **Info** and hover over a field to see its property path, type, units and allowed range where available. For an animated field, **Info** distinguishes a key on the current frame from a value between keys and indicates changes since the key.
+**Properties** shows the active item’s settings.
+Open **Info** and hover over a field to see its path, type, units and limits when available.
+For animated fields, **Info** shows whether you’re on a key or between keys and whether the value has changed since the key.
 
 | Field | How to edit it |
 | --- | --- |
-| Numeric | Drag to adjust. Hold **Shift** for a finer drag. Double-click a drag field or **Command**-click a slider to type a value. Where a slider has a soft range, typed values can extend to the limits shown in **Info**. |
+| Numeric | Drag to adjust. Hold **Shift** for finer control. Double-click a field or **Command**-click a slider to type a value. Some sliders accept values beyond the displayed range, up to the limits in **Info**. |
 | Vector and matrix | Edit components separately. A matrix shows one row per line. |
 | Rotation | The selector switches between Euler angles, a quaternion and an axis with an angle. [Rotation modes](/MeshEditor/manual/scenes/transforms/#rotation-modes) |
 | Color | Edit the color components or click the swatch to open the picker. A four-component color also includes alpha. |
 | Optional | Use the checkbox to enable or clear an override. |
-| Multiple selected objects | On supported fields, hold **Alt** as you begin. Type to give all selected objects the same value. Drag to offset their values together, preserving differences. |
+| Multiple selected objects | On supported fields, hold **Alt** as you start editing. Type to set the same value on all selected objects. Drag to change each value by the same amount. |
 | Animated | Use the control beside the field to insert or remove a key at the current frame. [Key a property](/MeshEditor/manual/animation/keyframes/) |
 | Subgraph member | With the subgraph open in **Nodes**, right-click a supported property and choose **Expose on subgraph**. The field appears on the subgraph and can be overridden on each scene instance. [Exposed properties](/MeshEditor/manual/scenes/networks/#exposed-properties) |
 
 ## Keyboard focus
 
-Move the pointer over the editor before pressing its shortcut. **G** moves the viewport selection or grabs nodes on the node canvas. **I** insets selected faces in mesh Edit mode or inserts transform keys on selected objects in Object mode. Finish editing a text field before using shortcuts.
+Finish editing any text, then point at the editor before using a shortcut.
+**G** moves the selection in the viewport or grabs nodes in **Nodes**.
+The mode matters too. **I** insets faces in mesh Edit mode and inserts transform keys in Object mode.
 
 | Where | Shortcuts |
 | --- | --- |
 | [Viewport](/MeshEditor/manual/interface/shortcuts/) | **A** selects all. **Alt+A** clears the selection. **G**, **R** and **S** move, rotate and scale. In mesh Edit mode, **1**, **2** and **3** select vertices, edges and faces. |
-| [Nodes](/MeshEditor/manual/interface/nodes/) | **Shift+A** opens **Add**. In a geometry or shader graph, **Shift+D** duplicates the selected nodes. **L** arranges the current graph. |
+| [Nodes](/MeshEditor/manual/interface/nodes/) | **Shift+A** opens **Add**. In a geometry, shader or audio graph, **Shift+D** duplicates the selected nodes. **L** arranges the current graph. |
 | [Timeline](/MeshEditor/manual/editors/timeline/) | **Left** and **Right** step one frame. Add **Shift** to jump to the start or end. **Up** and **Down** jump to the previous or next keyframe for the selection. |
 | Document | **Command+S** saves, **Command+Shift+S** opens **Save as…**, **Command+Z** undoes and **Command+Shift+Z** redoes. |
 

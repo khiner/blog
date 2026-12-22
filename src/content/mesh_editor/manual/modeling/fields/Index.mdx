@@ -17,6 +17,16 @@ A field supplies a value for each vertex, edge, face or face corner. The kind of
 | **Store Named Attribute** | Writes a field on the chosen domain, replacing any attribute with the same name. Use a name of 1–63 bytes beginning with a character other than a period. **Geometric Property** (`geompropvalue`) reads it by name and type or supplies a default if it is missing. |
 | **Store Selection** | Saves the selection as a named Boolean attribute. Read it later with **Geometric Property** set to Boolean and connect it to a **Selection** input. If you subdivide a selected face, the new faces are also selected in the stored attribute. |
 
+### Imported sets and generated attributes
+
+USD `materialBind` subsets determine material slots. Other supported **GeomSubset** prims become Boolean attributes named after the subset. Use **Vertex** for points, **Edge** for edge pairs and **Face** for faces.
+
+To select a face subset, enter its name in **Geometric Property** and connect the Boolean output to **Selection** on a face operation.
+
+**Geometric Property** also reads `part` (Integer, face) from [Parts](/MeshEditor/manual/modeling/nodes/models/#parts) and `confidence` (Float, vertex) from [Scene From Images](/MeshEditor/manual/modeling/nodes/models/#scenefromimages).
+
+To control subdivision, write [crease and hole attributes](/MeshEditor/manual/modeling/surface-refinement/#creases-and-holes) on the cage.
+
 ## Attribute domains
 
 **Convert Domain** converts a field from its source domain to another. For selections, **Any** requires one selected contributor and **All** requires every contributor. Numeric reductions include mean, minimum and maximum.
@@ -59,4 +69,6 @@ Keep UVs on the face-corner domain when faces sharing a vertex need different co
 
 ## Position fields
 
-With **Offset** enabled, **Set Position** adds its vector input to the selected vertex positions. Connect **Normal** to **Position** to move each selected vertex along its normal. Multiplying that field by a scalar controls the displacement distance. The mesh's resolution determines how much detail the displacement can represent.
+By default, **Set Position** adds its vector input to the selected vertex positions. Connect **Normal** to **Position** to move each selected vertex along its normal. Multiplying that field by a scalar controls the displacement distance. The mesh’s resolution determines how much detail the displacement can represent.
+
+To replace the coordinates, connect a Boolean value of false to **Offset**.

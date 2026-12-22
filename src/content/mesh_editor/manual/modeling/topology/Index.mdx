@@ -4,7 +4,10 @@ title: "Mesh topology"
 navOrder: 2
 ---
 
-Topology tools add, remove or reconnect mesh elements. In **Edit** mode, right-click in the viewport to open the **Mesh** menu. Its **Vertex**, **Edge** and **Face** submenus also open with **Ctrl+V**, **Ctrl+E** and **Ctrl+F**. After an edit, select its node in **Nodes** to adjust the settings.
+Topology tools add, remove or reconnect mesh elements.
+In **Edit** mode, use the viewport header menus **Vertex** (**Ctrl+V**), **Edge** (**Ctrl+E**) and **Face** (**Ctrl+F**).
+Right-click in the viewport for the full **Mesh** menu, including **Clean Up**, **Merge** and **Delete**.
+After an edit, select its node in **Nodes** to adjust the settings.
 
 ## Extrusion and revolve
 
@@ -36,7 +39,7 @@ Drag after extruding to place the new vertices. [Extrude node settings](/MeshEdi
 | **Delete**, **Delete Loose** | Delete selected vertices, edges or faces. **Only Faces** retains edges and vertices. **Only Edges And Faces** retains vertices. **Edge Loops** removes selected loop edges. Delete Loose removes selected wire edges and isolated vertices. |
 | **Dissolve Vertices**, **Dissolve Edges**, **Dissolve Faces** | Remove the selected elements and join their neighbors where possible. |
 | **Limited Dissolve**, **Degenerate Dissolve** | Limited Dissolve joins nearly coplanar faces with optional material, sharp-edge and UV boundaries. Degenerate Dissolve collapses very short edges and small faces. |
-| **Simplify**, **Un-Subdivide** | Simplify reduces detail by plane tolerance or target triangle ratio. Un-Subdivide removes levels of regular subdivision. |
+| **Simplify**, **Un-Subdivide** | Simplify reduces detail by plane tolerance, triangle ratio or target triangle count. Un-Subdivide removes levels of regular subdivision. |
 
 ## Cuts and subdivision
 
@@ -47,7 +50,7 @@ Drag after extruding to place the new vertices. [Extrude node settings](/MeshEdi
 | **Connect Vertex Path** | Cuts an edge path through faces between selected vertices. The geometry node is **Connect Vertices**. |
 | **Poke Faces** | Connects each face’s corners to a new center vertex. **Offset** moves the center along the normal. |
 | **Subdivide** | Splits selected edges and faces using a cut count or maximum edge length. |
-| **Loop Cut**, **Loop Cut and Slide** | Cut an edge ring. The slide variant also moves the new loop along the ring. |
+| **Loop Cut**, **Loop Cut and Slide** | Cut an edge ring. To place the cut interactively, hover over an edge and press **Ctrl+R**. Move the pointer and click to place the loop, or press **Esc** to keep the cut centered. |
 | **Edge Split** | Disconnects faces along selected edges. |
 
 ## Face tessellation
@@ -63,6 +66,7 @@ Drag after extruding to place the new vertices. [Extrude node settings](/MeshEdi
 | Command | Result |
 | --- | --- |
 | **New Edge/Face from Vertices**, **Fill** | Join vertices with an edge or face, or fill a selected boundary. |
+| **Fill Holes** | Finds boundary loops across the mesh and fills those with up to **Sides** edges. The default is 4. Set it to 0 to fill loops of any size. |
 | **Grid Fill**, **Bridge Edge Loops** | Grid Fill spans one closed boundary with quads. **Span** sets the edge count along the first side. Bridge Edge Loops joins two boundaries with a strip of faces. |
 | **Convex Hull** | Encloses the selection with a convex surface spanning its recesses. |
 
@@ -70,8 +74,8 @@ Drag after extruding to place the new vertices. [Extrude node settings](/MeshEdi
 
 | Command | Result |
 | --- | --- |
-| **Inset Faces** | Creates an inner boundary per region or face. **Thickness** sets its width, **Depth** moves it along the normal and **Even** maintains width around corners. |
-| **Bevel Edges**, **Bevel Vertices** | Cut back selected edges or corners. Drag to set the width. Before confirming, use the wheel, **−** or **=** to change the segment count. |
+| **Inset Faces** | Creates an inner boundary per region or face. Press **I** to adjust the width with the pointer, **I** again to toggle individual faces, then click to confirm. **Thickness** sets its width, **Depth** moves it along the normal and **Even** maintains width around corners. |
+| **Bevel Edges**, **Bevel Vertices** | Cut back selected edges or corners. For interactive bevels, press **Ctrl+B** for edges or **Ctrl+Shift+B** for vertices. Move the pointer to set the width, use the wheel, **−** or **=** to change the segment count, then click to confirm. |
 | **Solidify Faces** | Gives the selected surface thickness. |
 | **Wireframe** | Builds struts along face borders. Set their thickness and offset, include boundary edges or keep the original faces. [Wireframe settings](/MeshEditor/manual/modeling/nodes/topology/#wireframe) |
 

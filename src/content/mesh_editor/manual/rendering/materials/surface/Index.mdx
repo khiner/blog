@@ -4,21 +4,22 @@ title: "Base surface"
 navOrder: 1
 ---
 
-**Base color**, **Metallic** and **Roughness** determine the color of a surface and how clearly it reflects its surroundings.
+In **glTF PBR**, **Base Color**, **Metallic** and **Roughness** determine the color of a surface and how clearly it reflects its surroundings.
 
 ![Four orange spheres comparing painted and metallic finishes, each with a sharp and a broad reflection](./assets/metallic-roughness.webp)
 
-The first pair has **Metallic** 0 and the second pair has **Metallic** 1. In each pair, **Roughness** increases from 0.18 to 0.65. The base color is the same throughout.
+Both pairs use the same base color and show **Roughness** increasing from 0.18 to 0.65.
+**Metallic** is 0 in the first pair and 1 in the second.
 
 ## Base color, metallic and roughness
 
 | Property | Effect |
 | --- | --- |
-| **Base color** | Surface color of a nonmetal or reflection tint of a metal. RGB multiplies the base color texture and vertex color. Alpha contributes to coverage in Mask and Blend modes. |
-| **Base Color Texture** | sRGB image for the base color. RGB supplies color and alpha supplies coverage. White **Base color** preserves the image colors. |
+| **Base Color** | Surface color of a nonmetal or reflection tint of a metal. RGB multiplies the base color texture and vertex color. |
+| **Texture** under **Base Color** | Supplies RGB. To use the image’s alpha for coverage, also assign it under **Alpha**. White **Base Color** preserves the image colors. |
 | **Metallic** | Use 0 for nonmetals such as paint and 1 for bare metal. A metallic map can distinguish intact paint from exposed metal on one part. |
 | **Roughness** | Spread of reflections. Low values give sharp reflections. High values give broad highlights. |
-| **Metallic Roughness Texture** | Data image that multiplies **Metallic** by its blue channel and **Roughness** by its green channel. |
+| **Texture** under **Metallic** and **Roughness** | Each takes its own image and channel. For a packed glTF map, use blue for metallic and green for roughness. |
 
 ## Specular reflection
 
@@ -26,25 +27,27 @@ The first pair has **Metallic** 0 and the second pair has **Metallic** 1. In eac
 
 | Property | Description |
 | --- | --- |
-| **IOR** | Index of refraction. On a nonmetal it sets the strength of reflections viewed straight on. On a transmitting material it also controls how strongly light bends. |
-| **Factor** | Strength of the dielectric reflection. Found under **Specular**. |
-| **Texture** | Alpha channel multiplies the specular **Factor** across the surface. |
-| **Color Factor** | Tint of the dielectric reflection when viewed straight on. |
-| **Color Texture** | sRGB image that multiplies **Color Factor**. |
+| **Index of Refraction** | Sets the strength of head-on reflections on nonmetals and how far light bends during transmission. |
+| **Specular** | Strength of the dielectric reflection. |
+| **Texture** | Multiplies **Specular** by the selected channel, usually alpha. |
+| **Specular Color** | Tint of the dielectric reflection when viewed straight on. |
+| **Texture** under **Specular Color** | sRGB image that multiplies **Specular Color**. |
 
 ## Normal maps
 
 | Property | Description |
 | --- | --- |
-| **Normal Texture** | Tangent-space normal map. Its RGB channels vary the shading direction across the surface while preserving the mesh silhouette. Load it as a data texture. |
-| **Normal Scale** | Multiplier on the map’s X and Y components. At 0 the map adds no relief. A negative value reverses the lateral tilt. |
+| **Texture** under **Normal** | A tangent-space map changes the shading direction without changing the silhouette. Leave **sRGB** off. |
+| **Normal** | Separate scales for the X and Y components. Set both to 0 for no relief or negate Y to reverse the vertical tilt. |
 
 ## Ambient occlusion
 
 | Property | Description |
 | --- | --- |
-| **Occlusion Texture** | Data texture whose red channel darkens indirect light where the map indicates occlusion. Can share an image with the metallic and roughness channels. |
-| **Occlusion Strength** | Amount of the map applied, from 0 (no darkening) to 1 (full effect). |
+| **Texture** under **Occlusion** | Darkens indirect light using the selected channel, usually red. Can share an image with the metallic and roughness channels. |
+| **Occlusion** | Amount of the map applied, from 0 (no darkening) to 1 (full effect). |
+
+A linked **Occlusion** input supplies the final value directly. Use 0 for full occlusion and 1 for no darkening.
 
 ## Emission
 
@@ -52,12 +55,43 @@ The first pair has **Metallic** 0 and the second pair has **Metallic** 1. In eac
 | --- | --- |
 | **Emissive** | Color added by emission. White preserves the emissive texture's colors. The surface can still reflect light. |
 | **Emissive Strength** | Brightness multiplier for the emitted color. |
-| **Emissive Texture** | sRGB image that multiplies **Emissive**, controlling emission across the surface. |
+| **Texture** under **Emissive** | sRGB image that multiplies **Emissive**, controlling emission across the surface. |
 
 ## Unlit
 
 **Unlit** draws the base color, texture and vertex colors independently of the scene lighting.
 
+## OpenPBR base and subsurface
+
+**Base Weight** scales the **Base Color** contribution.
+**Base Metalness** shifts from a diffuse dielectric base at 0 to a metal at 1.
+**Base Diffuse Roughness** changes how a matte surface scatters light.
+Use **Specular Roughness** to spread the reflection instead.
+**Specular Weight**, **Specular Color** and **Specular Index of Refraction** control the amount, tint and angular response of the reflection.
+**Emission Luminance** scales **Emission Color**.
+
+To soften the boundary between light and shadow on a waxy surface, start with a nonmetal and raise **Subsurface Weight**.
+
+| Property | Effect |
+| --- | --- |
+| **Subsurface Weight** | Mixes scattered light into the nonmetallic base. Zero disables it. |
+| **Subsurface Color** | Tints light scattered inside the material. |
+| **Subsurface Radius** | Mean distance light travels between scattering events, in object units. Increase it to spread light farther. |
+| **Subsurface Radius Scale** | Multiplies the radius separately for red, green and blue. A larger red component lets red spread farther. |
+| **Subsurface Scatter Anisotropy** | Positive values favor forward scattering through a thin wall. Negative values scatter more light back. |
+
+## USD Preview Surface
+
+Use **Diffuse Color** and **Metallic** for a metallic workflow.
+Enable **Specular workflow** to replace the metallic control with **Specular Color**.
+That color applies when looking straight at the surface and approaches white at grazing angles.
+**Roughness** spreads the reflection in either workflow.
+**Clearcoat** adds a second highlight with its own **Clearcoat Roughness**.
+**Emissive Color** adds light independently of illumination.
+See [USD opacity](/MeshEditor/manual/rendering/materials/transparency/#usd-opacity) for cutouts and partial coverage.
+
 ## Material animation
 
-Material keyframes apply to every mesh using the material. The keyframe control beside an animatable field adds or removes a key at the current frame. [Animated material properties](/MeshEditor/manual/animation/keyframes/#animated-material-properties)
+Material keyframes affect every mesh using the material.
+Click the keyframe control beside a field to add or remove a key at the current frame.
+[Animated material properties](/MeshEditor/manual/animation/keyframes/#animated-material-properties)

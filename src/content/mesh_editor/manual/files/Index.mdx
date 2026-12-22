@@ -4,42 +4,85 @@ title: "Assets and interchange"
 navOrder: 10
 ---
 
-Use **File → Import** for meshes, scenes and measured sound datasets. **File → Open** opens a native project folder or archive.
+**File → Import** adds meshes, scenes or materials to the current document.
+**File → Open** replaces the current document with a saved project.
 
-You can also drop files from Finder onto the MeshEditor window. Dropping an OBJ, PLY, glTF or GLB imports it into the current document. Dropping a project folder, `.project` or `.actions` opens that project in place of the current one. For a RealImpact measurement directory, use **File → Import → RealImpact**.
+You can also drag files from Finder onto the MeshEditor window.
+OBJ, PLY, glTF, GLB, USD and MaterialX files import into the current document.
+Dropping an image starts **Mesh from image**, which requires the `image2mesh` model.
+To use the image as a texture, choose **Add → Image** in the document graph.
+
+A project folder, `.project` archive or `.actions` archive replaces the current document.
+Use **File → Import → RealImpact** for a measured dataset folder.
 
 | Format | Contents |
 | --- | --- |
-| OBJ, PLY | A mesh with the material or color data supplied by the file. |
-| glTF, GLB | A scene with objects and resources. **File → Save glTF** exports the evaluated scene. |
+| OBJ, PLY | A mesh with materials or colors from the file. |
+| [glTF, GLB](/MeshEditor/manual/files/gltf/) | **File → Save glTF** exports the scenes with the results of your mesh edits. |
+| [USD](/MeshEditor/manual/files/usd/) | Import a stage or package. **File → Save USD** exports the active scene and animation, including variants, materials and camera outputs. |
 | RealImpact | Measured geometry, strike locations and available microphone recordings. |
-| MaterialX (`.mtlx`) | **Export MaterialX** in a material's **Properties** writes its shader graph and surface material. [Shader graphs](/MeshEditor/manual/rendering/materials/shader-graphs/) |
-| Native project | Scene, geometry and shader graphs, workspace and edit history. |
+| MaterialX (`.mtlx`) | Import materials or [export a material graph](#materialx) at the current frame. |
+| Images | In **Nodes → Document**, choose **Add → Image** for a [texture](/MeshEditor/manual/rendering/textures/). With the optional model installed, **File → Import → Mesh from image** [generates a textured object](/MeshEditor/manual/modeling/nodes/models/). |
+| Native project | Scenes, node graphs, workspace and edit history. [Projects](/MeshEditor/manual/projects/) |
 
 ## External files
 
-Imported meshes, samples and textures use repository-relative or absolute paths. An `asset:/` path refers to generated data stored in the project.
+Keep the original meshes, samples and textures available.
+MeshEditor stores their paths relative to the repository or as absolute paths.
+An `asset:/` path points to data generated and stored in the project.
 
-In the document graph, **Used by** lists the items that reference a resource and the assignment on each item. Click an item’s name to locate it in **Nodes**. [Scene and document graphs](/MeshEditor/manual/scenes/networks/)
+Check [viewport reports](/MeshEditor/manual/interface/#warnings-and-errors) after import or export.
+Even a successful export can omit properties the format cannot store.
+
+In the [document graph](/MeshEditor/manual/scenes/networks/), **Used by** shows where each resource is assigned.
+Click an item’s name to find it in **Nodes**.
+
+## MaterialX
+
+1. Choose **File → Import → MaterialX (.mtlx)**. The file must define a material. Node definitions alone aren’t enough.
+2. In **Nodes → Document**, select a material to inspect its [shader graph](/MeshEditor/manual/rendering/materials/shader-graphs/).
+3. Assign the material to a [slot](/MeshEditor/manual/rendering/material-assignments/) on your mesh.
+   If the colors look wrong, check the image color spaces. Images can inherit the document’s color space.
+
+Under **File → MaterialX Samples**, open **Displacement.usda** to see how a material changes a mesh’s shape.
+
+To save a material at the current frame, select it and choose **Properties → Export MaterialX**.
+The document references image files by name or path.
+For an image embedded in a source file, check that the referenced image exists separately where the receiving application can find it.
+Keep any tile files written beside the document with it.
+Use [Save USD](/MeshEditor/manual/files/usd/#saving-a-stage) to keep keyframes and scene assignments.
 
 ## Wavefront OBJ and MTL
 
-Choose **File → Import → Wavefront (.obj)**. The file's face groups become one mesh object, named after the file. Faces are triangulated. The importer retains the first UV map and supplied normals. A position with different UVs or normals on either side of a seam becomes separate vertices. Standalone OBJ lines and points are skipped.
+Choose **File → Import → Wavefront (.obj)**. MeshEditor combines the face groups into one mesh named after the file.
+It triangulates faces and skips standalone lines and points.
+Positions stay shared across seams. Each face corner can have its own normal and UV coordinates.
+MeshEditor flips the vertical UV coordinate to account for OBJ’s bottom origin.
 
-Face material groups become material slots. The MTL file defines the diffuse and specular colors, shininess and opacity. MeshEditor uses the diffuse image as the base color texture. For the normal texture, it uses the normal map if one is named, otherwise the bump image. A separate opacity map enables alpha blending. MeshEditor does not sample that image as an opacity mask.
+Faces that use the same material share a slot.
+MeshEditor derives base color, metallic and roughness from the MTL diffuse and specular colors and shininess.
+It uses the diffuse image for base color and the normal map or, if absent, the bump image for normals.
 
-Relative image paths start at the OBJ's directory. Import stops if MeshEditor cannot read a referenced MTL library or a texture used for base color or normals.
+An opacity below 1 or a separate opacity map (`map_d`) enables alpha blending.
+MeshEditor reads the map’s **Alpha** channel by default.
+For a grayscale mask stored in RGB, choose **Red** under [Mapping → Channel](/MeshEditor/manual/rendering/textures/#channel-mapping).
+
+Relative image paths start in the OBJ’s folder.
+Import stops if MeshEditor can’t read a referenced MTL file or a required base color, normal or opacity image.
 
 ## Stanford PLY
 
-Choose **File → Import → Stanford PLY (.ply)**. The importer reads floating-point vertex positions (`x`, `y`, `z`) and polygon faces from the `vertex_indices` or `vertex_index` list. A point cloud without a face element needs a point-capable format such as glTF.
+Choose **File → Import → Stanford PLY (.ply)**. The importer reads floating-point vertex positions (`x`, `y`, `z`) and polygon faces from the `vertex_indices` or `vertex_index` list. For point clouds without faces, use glTF.
 
-Optional `red`, `green`, `blue` or `r`, `g`, `b` properties are averaged into one material color. Use glTF to retain distinct colors at individual vertices.
+MeshEditor averages `red`, `green`, `blue` or `r`, `g`, `b` into one material color. Use glTF to keep per-vertex colors.
 
 ## Measured datasets
 
-Import a RealImpact object directory to associate measured vertices with their microphone recordings. Importing a dataset replaces objects across the document, including cameras and lights, as well as the materials and textures. [Directory layout and playback](/MeshEditor/manual/physical-audio/recordings/)
+**Importing a RealImpact dataset replaces all objects, including cameras and lights, as well as materials and textures.**
+Save your work first. Choose **File → Import → RealImpact** and select an object folder to load the mesh and its recordings.
+[Directory layout and playback](/MeshEditor/manual/physical-audio/recordings/)
 
 ## In this section
 
 - [glTF import and export](/MeshEditor/manual/files/gltf/)
+- [USD import and export](/MeshEditor/manual/files/usd/)

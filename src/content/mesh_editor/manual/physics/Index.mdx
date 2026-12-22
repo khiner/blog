@@ -12,14 +12,20 @@ Select **Document** in **Nodes** and open **Properties → Simulation**. **Bodie
 
 | Setting | Effect |
 | --- | --- |
-| **Gravity** | Acceleration of dynamic bodies along the world axes. |
-| **Time Scale** | Simulated time per second of playback. A value of 0 holds the bodies still while the Timeline advances. |
-| **Substeps Per Frame** | Number of simulation steps per frame. More substeps resolve faster motion and shorter contacts. |
-| **Solver Iterations** | Number of passes used to resolve contacts and joints. Higher values reduce overlap and joint drift at greater simulation cost. |
+| **Gravity** | Acceleration of dynamic bodies along the world axes. Defaults to −9.81 m/s² along Y. |
+| **Time Scale** | Simulated time per second of playback, from 0 to 10. Defaults to 1. A value of 0 holds the bodies still while the Timeline advances. |
+| **Substeps Per Frame** | Number of simulation steps per frame, from 1 to 100. Defaults to 10. More substeps resolve faster motion and shorter contacts. |
+| **Solver Iterations** | Number of passes used to resolve contacts and joints, from 2 to 50. Defaults to 10. Higher values reduce overlap and joint drift at greater simulation cost. |
 
 ## Simulation playback
 
-Forward playback advances the simulation. The Timeline retains simulated poses for scrubbing. After changing a collider or gravity, playback from the start frame uses the new settings. The **Extras** overlay shows the collision shapes. [Collision sound](/MeshEditor/manual/physical-audio/contact/#collision-sound)
+Forward playback advances the simulation. The Timeline saves poses for scrubbing.
+Changing a collider or gravity restarts the simulation and recalculates poses through the current frame.
+
+For animated meshes, the Timeline's **Start** frame determines the collision shape.
+Changing **Start** can change the shape. Scrubbing leaves it fixed.
+
+The **Extras** overlay shows the collision shapes. [Collision sound](/MeshEditor/manual/physical-audio/contact/#collision-sound)
 
 ## In this section
 

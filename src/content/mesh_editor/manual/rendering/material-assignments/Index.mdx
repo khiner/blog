@@ -18,27 +18,58 @@ The selected mesh's **Properties → Material** lists its slots. On a glTF mesh 
 
 ## Shared materials
 
-The document graph's **Add → Material** creates an unassigned material. Existing materials can be assigned from a mesh's **Assigned material** field or the slot’s socket in **Nodes**. Deleting the material node clears every slot that uses it.
+In the document graph, **Add → Material** creates an unassigned material.
+Assign it with **Assigned material** on the mesh or connect it to a slot in **Nodes**.
+Deleting a material clears all its slots.
 
-Linked instances share the mesh's slots. For a copy with independent assignments, use **Duplicate** (**Shift+D**), then assign a different material. [Duplicates and linked objects](/MeshEditor/manual/scenes/hierarchies/) · [Scene graphs and references](/MeshEditor/manual/scenes/networks/)
+Linked objects share the mesh's slots.
+To give copies different finishes, assign materials per object under **Variants**.
+[Duplicates and linked objects](/MeshEditor/manual/scenes/hierarchies/) · [Scene graphs and references](/MeshEditor/manual/scenes/networks/)
 
 ## Material features
 
-These checkboxes appear below the material slots in **Properties → Material**. Enabling a feature on any mesh makes it available for rendering throughout the document. Each material supplies its own strength, color and textures. On a visible material, a shader graph input for clearcoat, anisotropy, sheen or iridescence also enables the corresponding layer. [Surface inputs](/MeshEditor/manual/rendering/materials/shader-graphs/#surface-inputs)
-
-| Feature | Effect |
-| --- | --- |
-| **Transmission** | Allows light to pass through the surface with refraction. |
-| **Diffuse transmission** | Scatters light through the surface to the opposite side. |
-| **Clearcoat** | Adds a reflective coating over the base material. |
-| **Anisotropy** | Stretches specular highlights along a direction on the surface. |
-| **Sheen** | Adds a soft, tinted reflection most visible at grazing angles. |
-| **Iridescence** | Adds a thin-film reflection whose color changes with the viewing angle. |
-
+Choose **Go to** and edit the material directly.
+For example, raise the coat weight to see a second highlight or the transmission weight to see through a nonmetal.
 [Surface layers](/MeshEditor/manual/rendering/materials/layers/) · [Transmission](/MeshEditor/manual/rendering/materials/transparency/)
+
+## USD material variants
+
+A material variant changes the assignments on an object or its descendants.
+For example, two instances of the same chair can show different upholstery while sharing the same frame and mesh.
+
+1. Select a mesh or an empty object, such as the root of a scene instance, and open **Properties → Variants**.
+2. Expand **Base bindings** and the target mesh.
+   Choose the usual fabric under **All purposes** for the seat slot.
+3. Expand **Add material set**.
+   Enter `Upholstery` for **Set name** and `Leather` for **First variant**, then click **Create material set**.
+4. Select **Leather**, open **Bindings** and choose the leather material for the same slot and purpose.
+5. Switch the set to **None**.
+   The original fabric returns unless another assignment overrides it.
+
+Use **Edit variants** to rename the selected choice or enter a **New variant** and click **Add material variant**.
+When you delete the active choice with **Remove variant**, select a replacement or clear the selection.
+Each set has its own selector, so a second set can change the frame finish independently.
+
+### Binding purposes
+
+| Purpose | Effect |
+| --- | --- |
+| **All purposes** | Supplies the fallback material. **Unbound** gives the default surface. |
+| **Full** | Takes precedence in the MeshEditor viewport, including Material Preview. |
+| **Preview** | Supplies a separate material for USD applications requesting the preview purpose. |
+
+**Inherit** removes the local assignment for that purpose.
+**Unbound** on **Full** or **Preview** explicitly falls back to **All purposes**.
+If changing a fabric has no visible effect, inspect **Full** on the same slot.
+See [Saving a USD stage](/MeshEditor/manual/files/usd/#saving-a-stage) for shader export options.
 
 ## glTF material variants
 
 A glTF variant is a named set of alternate material assignments. Primitives without an alternate keep their base assignments.
 
-If the document contains variants, select **Document** in **Nodes**. In **Properties → Material variants**, choose an **Active variant** or select **Default** for the base assignments. Switching variants changes materials across the document. If you assign a different material to a variant slot by hand, the next switch restores the assignment from the file. Select an affected primitive's slot to inspect its material. [glTF import and export](/MeshEditor/manual/files/gltf/)
+In **Nodes**, select **Document**.
+If the file has variants, open **Properties → Material variants** and choose an **Active variant**.
+Choose **Default** for the base assignments.
+Switching variants updates the whole document and restores any manually edited variant slots from the file.
+Select a primitive's slot to check the result.
+[glTF import and export](/MeshEditor/manual/files/gltf/)

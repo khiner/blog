@@ -13,14 +13,56 @@ Generators use object-local dimensions. Enable **Display** to inspect the mesh a
 
 Supplies the mesh's original vertices, edges and faces before any graph edits.
 
+<h3 id="geometrycache">Geometry Cache</h3>
+
+Samples an external USD file at the current frame and outputs **Geometry**. Imported animated meshes, strands, points and point instancers may already have this node. Keep the source files available.
+
+1. In **Nodes**, select **Geometry Cache**. On a new node, click **Link USD mesh**, enter **File** and **Prim**, then click **Link**. Leave **Prim** blank for the first mesh.
+2. Display the output. Check the source range, codes per second and **Current code**. **Fit Timeline** matches the playback range to the samples at the chosen speed.
+3. Connect a deformation node and scrub between frames. If topology changes, check that selections by number still affect the right elements.
+
+If the source changes or goes missing, the viewport may still show the last pose. Check the file before reloading.
+
+- **Relink** changes the file or prim of a file-backed source.
+- **Reload** refreshes all caches that share the file.
+- For [value clips](/MeshEditor/manual/animation/value-clips/), use the clip controls on this node in place of **Reload**.
+
+| Playback control | Effect |
+| --- | --- |
+| **Start Frame** | Timeline frame that maps to the source start plus **Source Offset**. Defaults to 1. |
+| **Speed** | Playback multiplier, initially 1. Use 0 to hold, 0.5 for half speed or a negative value for reverse playback. |
+| **Source Offset** | Shift the start by this many USD time codes, initially 0. For reverse playback, set it to the last code minus the source start. |
+| **Use Source Time** | Set **Source Time** in seconds from the source start. This replaces **Start Frame**, **Speed** and **Source Offset**. Key **Source Time** to vary speed or direction. |
+| **Interpolation** | **Source** uses motion data such as velocities when available. **Linear** interpolates compatible samples. **Held** keeps each sample until the next. |
+
+If the source starts at code 100 and runs at 24 codes per second, **Source Offset** 12 starts at code 112. In **Use Source Time** mode, set **Source Time** to 0.5 seconds for the same pose.
+
+**Fit Timeline** requires a sampled source, a nonzero **Speed** and **Use Source Time** off.
+
+**Freeze** holds the current pose and keeps the link. **Make Static** replaces the link and cache timing with the current geometry. On an instancer, this affects all prototype branches.
+
+#### Override a cached placement
+
+1. Select a point instancer placement. In **Nodes**, select its **Geometry Cache** node and click **Edit placement**. Check the prefilled **ID** or enter a unique source ID.
+2. Set the override for that ID. Click **Apply** to save it or **Reset** to remove it.
+
+| Control | Effect |
+| --- | --- |
+| **Offset** | Add a displacement to the animated position. |
+| **Rotation** | Rotate about the placement’s local axes. |
+| **Scale** | Multiply the source scale. |
+| **Prototype** | Choose a source slot by number. Keep −1 to follow the source. |
+| **Visibility** | **Original** follows the source. **Shown** and **Hidden** override visibility. **Deleted** removes the placement from the output. |
+
 <h3 id="plane">Plane</h3>
 
 A rectangular grid of quads centered at the origin in the XZ plane, facing +Y.
 
 | Property | Description |
 | --- | --- |
-| **Half Extents** | Distances from the center to the edges along X and Z. |
-| **Subdivisions** | Number of faces along X and Z. One subdivision in each direction gives a single quad. |
+| **Half width** | Distance from the center to either edge along X. |
+| **Half length** | Distance from the center to either edge along Z. |
+| **Subdivisions** | Number of faces along X and Z (1–256 per axis). One subdivision in each direction gives a single quad. |
 
 <h3 id="circle">Circle</h3>
 
@@ -106,6 +148,21 @@ Creates a cylinder, tapered cylinder or cone.
 | **Top** | Top cap faces, or the top ring of vertices for an open end. On a cone, the tip vertex. |
 | **Bottom** | Bottom cap faces, or the bottom ring of vertices for an open end. |
 | **Side** | Faces between the two ends, including the triangular sides of a cone. |
+
+<h3 id="capsule">Capsule</h3>
+
+Creates a rounded cylinder along Y. **Height** measures the straight side, so with equal end radii the total length is **Height** plus twice **Radius**.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Radius** | Float | Radius at both ends unless **Top Radius** is set. Defaults to 0.5. |
+| **Height** | Float | Distance between the rounded ends, initially 1. |
+| **Slices** | Integer | Segments around Y, initially 32. |
+| **Rings** | Integer | Rings on each hemisphere, initially 8. |
+
+Enable the optional **Top Radius** property to give the upper end its own radius.
+
+For **Curve** and **Points**, see [Curves and points](/MeshEditor/manual/modeling/nodes/curves/). For **Mesh From Image**, **Object From Image** and **Scene From Images**, see [Geometry models](/MeshEditor/manual/modeling/nodes/models/).
 
 <h3 id="objectinfo">Object Info</h3>
 

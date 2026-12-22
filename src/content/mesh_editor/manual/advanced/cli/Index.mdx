@@ -4,39 +4,109 @@ title: "Command-line options"
 navOrder: 1
 ---
 
-Run `./build/MeshEditor [scene] [options]`. The optional path accepts a model (`.gltf`, `.glb`, `.obj` or `.ply`), a native project directory or a `.project` or `.actions` archive. A model opens in an empty scene. With no path, the default scene opens. Use `./build/MeshEditor --help` to list the options available in your build.
+Run `./build/MeshEditor [scene] [options]`. Omit the path to open the default scene.
+Use `./build/MeshEditor --help` to list options for your build.
+
+- To open a project, pass a project folder or a `.project` or `.actions` archive.
+- glTF (`.gltf`, `.glb`), USD (`.usd`, `.usda`, `.usdc`, `.usdz`), MaterialX (`.mtlx`), OBJ and PLY files import into an empty scene.
+- An image starts [mesh generation](/MeshEditor/manual/modeling/nodes/models/#make-a-textured-object) and requires the image-to-mesh model.
 
 ## Startup
 
-For playback and captures, MeshEditor can frame the view automatically. A scene with lights or image-based lighting defined in the scene uses **Rendered** shading. A scene with neither uses **Material Preview**.
+For playback and capture, MeshEditor can frame the scene automatically.
+For ordinary captures, MeshEditor uses **Rendered** if the scene has image-based lighting or a light visible during playback.
+Otherwise it uses **Material Preview**. A selected camera output defaults to **Rendered**. Use `--shading` to override either choice.
 
 | Option | Effect |
 | --- | --- |
 | `--help`, `-h` | Print usage and exit. |
 | `--empty` | Start a scene without the default objects. |
-| `--headless` | Render in an offscreen viewport of fixed size. |
+| `--headless` | Render offscreen. The default view is 2560 × 1600 pixels. A selected camera output can set its own dimensions. |
 
 ## Playback
 
 | Option | Effect |
 | --- | --- |
-| `--play [SECONDS]` | Start animation and simulation. Supply a duration to limit playback. Headless playback without a duration exits after one loop. |
-| `--timeline-end SECONDS` | Set the timeline endpoint in seconds. Extend it to capture motion beyond the original range. |
+| `--play [SECONDS]` | Start animation and simulation. Supply a duration to limit playback. Without a duration, headless playback stops at the end of the Timeline range. |
+| `--timeline-end SECONDS` | Set the last frame to the duration times the Timeline frame rate, rounded up. At 24 fps, `--timeline-end 2` sets frame 48. |
 | `--frames N` | Render a fixed number of frames and exit. |
-| `--fps N` | Set the interactive video recording rate in frames per second. The default is 60. Headless recording uses the timeline frame rate. |
+| `--fps RATE` | Set the interactive recording rate in frames per second (default 60). Headless recording uses the Timeline rate. |
 
 ## Viewport
 
 | Option | Effect |
 | --- | --- |
-| `--camera NAME` | Choose a camera by its glTF camera definition name. Quote names containing spaces. [Command-line camera selection](/MeshEditor/manual/rendering/cameras/#command-line-camera-selection) |
+| `--camera NAME` | Use the first matching camera object or glTF camera definition name. Quote names containing spaces. Overrides the camera in the selected output. [Camera selection](/MeshEditor/manual/rendering/cameras/#command-line-camera-selection) |
+| `--render-settings PATH` | Select a [camera output](/MeshEditor/manual/rendering/output/#camera-outputs) by its USD settings path. Use `active` for the stage’s selected settings. The output sets the image size. |
+| `--render-product PATH` | Select a product by its USD path under the chosen settings. With this option alone, MeshEditor uses the active settings. |
 | `--shading MODE` | Choose `wireframe`, `solid`, `preview` or `rendered`. |
 | `--xray` | Enable X-ray in the chosen shading mode. |
 | `--overlays`, `--no-overlays` | Show or hide editor guides and selection markings, including during benchmarks. |
-| `--display LIST` | Show the selected overlays. Use a comma-separated list of `vertex-normals`, `face-normals`, `bounds` and `tet-wireframe`. Enable overlays to see them. |
+| `--display LIST` | In headless mode, use `--overlays` and a comma-separated list of `vertex-normals`, `face-normals`, `bounds` and `tet-wireframe`. |
 | `--edit ELEMENT` | Select all mesh objects in the document and enter Edit mode with `vertex`, `edge` or `face` selection. |
 | `--select-all` | Select all objects in Object mode or all elements in Edit mode. |
-| `--lod-error PIXELS` | Set the screen-space error budget for geometry simplification. Use 0 for original geometry. |
+| `--lod-error PIXELS` | Set the screen-space error budget for mesh simplification. Use 0 for full detail. Ray tracing in Material Preview or Rendered forces 0. |
+
+### Capture a USD shot
+
+Use the paths shown under **Scene controls → Render → Camera outputs**.
+To try both options, save this example as `shot.usda` in the directory where you run the commands.
+
+<details>
+<summary>Example USD stage with a camera and a square product</summary>
+
+```text
+#usda 1.0
+(
+    upAxis = "Y"
+    metersPerUnit = 1
+    renderSettingsPrimPath = "/Render/Settings"
+)
+def Cube "Box"
+{
+    double size = 1
+    float3 xformOp:rotateXYZ = (22, -32, 0)
+    uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+}
+def DistantLight "Sun"
+{
+    float inputs:intensity = 2
+}
+def Camera "Hero"
+{
+    double3 xformOp:translate = (0, 0, 7)
+    uniform token[] xformOpOrder = ["xformOp:translate"]
+}
+def Scope "Render"
+{
+    def RenderSettings "Settings"
+    {
+        rel camera = </Hero>
+        int2 resolution = (640, 360)
+        rel products = </Render/Square>
+    }
+    def RenderProduct "Square"
+    {
+        int2 resolution = (320, 320)
+    }
+}
+```
+
+</details>
+
+The first command uses the active settings and produces a 640 × 360 image.
+The second selects the product at `/Render/Square` and produces a 320 × 320 image.
+
+```sh
+./build/MeshEditor shot.usda --headless --render-settings active --screenshot /tmp/shot.png
+./build/MeshEditor shot.usda --headless --render-settings active \
+  --render-product /Render/Square --screenshot /tmp/square.png
+```
+
+Look for the same tilted cube in both images, with less background on either side in the square version.
+The product can override the settings’ resolution, data window, projection fit and shutter.
+An unresolved output or camera stops the command. For video, the output width must be even.
+To capture a stage without render settings, omit both output options.
 
 ## Lighting and sampling
 
@@ -75,14 +145,23 @@ Scene lights cast shadows with or without `--ray-tracing`.
 | Option | Effect |
 | --- | --- |
 | `--screenshot PATH` | Save a PNG, WebP or JPEG still. A name without an extension produces a `.webp` file. Combine with a timed playback or a recording to continue after capture. |
-| `--record PATH` | Play the scene and save video as MP4 or master audio as WAV. |
+| `--record PATH` | Play the scene and save 10-bit HEVC video in an MP4 file or the stereo master mix in a WAV file. A `.wav` path enables audio automatically. |
 | `--record-audio` | Include master audio in a recorded movie. |
 | `--render BASENAME` | Write all corpus outputs for one scene under the given basename. Use this option separately from `--screenshot` and `--record`. |
-| `--render-queue DIR` | Claim headless render jobs from the directory until it is empty. |
+| `--render-queue DIR` | Claim jobs until no `.job` files remain or a job fails. |
 
-For a batch, give each job a numbered filename such as `0001.job`. The first line sets the basename for its console log. The following lines are individual arguments, including the scene path and an output option such as `--render` followed by its basename on the next line. Paths with spaces occupy one line without shell quotes.
+Screenshot and recording commands wait for pending model results.
 
-Start a worker with `./build/MeshEditor --render-queue DIR`. Put the scene path and output paths in the job file. The queue command takes neither a scene path nor a screenshot, recording or render basename. Workers can share a directory. Each writes a log per job and prints a status of `ok`, `unsupported` or `failed`. [Render corpus tools](/MeshEditor/manual/advanced/corpus/)
+For batch rendering, create one numbered file per job, such as `0001.job`.
+
+1. On the first line, enter the base name for the job’s log.
+2. Put each argument on its own line. Include the scene path and an output option such as `--render`, followed by its base name on the next line.
+   Leave paths with spaces unquoted.
+3. Run `./build/MeshEditor --render-queue DIR`. Keep scene and output paths in the job files.
+
+Multiple workers can share a directory. Each renames a job to `.job.claimed` before running it and writes a `.log` file at the specified base name.
+The worker continues after `ok` or `unsupported` and stops after `failed`.
+[Render corpus tools](/MeshEditor/manual/advanced/corpus/)
 
 ## Measurement
 
@@ -93,7 +172,7 @@ For warm-up or settling, use `--headless` with a positive `--frames` count. Warm
 | `--profile`, `--profile-json PATH` | Print the frame report on exit or write it as JSON. Build with `PROFILE=1`. |
 | `--bench-action ACTION` | Interaction to repeat each frame. The default is `steady`. [Benchmark actions](/MeshEditor/manual/advanced/benchmarks/#benchmark-actions) |
 | `--bench-action-count N` | Maximum number of visible mesh objects used for `transform`, `drag` and `visibility`. For `material`, limits the search for an assigned material. The default is 64. |
-| `--bench-warmup N` | Render N stationary frames before measurement. |
-| `--bench-settle N` | Render N stationary frames after the moving phase. |
-| `--bench-recovery FILE` | With `--bench-settle`, log elapsed milliseconds from the last moving frame as refinement resumes. Add `--screenshot PATH` to write numbered recovery images. |
+| `--bench-warmup N` | Render up to 4096 stationary frames before measurement. |
+| `--bench-settle N` | Render up to 4096 stationary frames after the moving phase. |
+| `--bench-recovery FILE` | With `--bench-settle`, log elapsed milliseconds starting at the last moving frame. With `--screenshot PATH`, image `-000` shows that frame, followed by one image per settling frame. |
 | `--bench-cameras PATH` | Export benchmark camera matrices as JSON lines for comparisons using the same camera sequence. |

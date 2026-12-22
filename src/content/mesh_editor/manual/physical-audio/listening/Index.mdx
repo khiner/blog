@@ -4,7 +4,8 @@ title: "Audio playback and recording"
 navOrder: 5
 ---
 
-The active viewport camera sets the listening position for synthesized sound. Moving away from the object reduces its level. For a measured strike, you hear the recording captured at the active microphone. Moving the viewport leaves that recording's level unchanged.
+The active viewport camera sets your listening position. Move away from an object to make its synthesized sound quieter.
+Recorded strikes play at the active microphone’s level regardless of the viewport position.
 
 ## Strike recording and analysis
 
@@ -37,7 +38,8 @@ Under **Synthesis**, **Fundamental** changes the pitch of synthesized strikes an
 
 On an object with recorded samples, **Save wav files** appears when the modal strike capture finishes. It writes the comparison to `audio_samples/` in the user-data directory. The file names use the object name followed by `-modal` or `-impact`. The impact file uses the sample assigned to the selected vertex. Saving another comparison for the same object replaces the previous files.
 
-For an entire scene or a moving listener, [record the scene's master audio](/MeshEditor/manual/rendering/output/#audio-recording). A WAV capture stores sound pressure in pascals at the listening position. A movie soundtrack uses playback levels with peak limiting.
+For an entire scene or a moving listener, [record the scene's master audio](/MeshEditor/manual/rendering/output/#audio-recording). A master WAV stores the mix in pascals. MeshEditor scales recorded samples and graph audio so a full-scale sample corresponds to 20 Pa before gain adjustments.
+A movie soundtrack uses playback levels with peak limiting.
 
 ### Iron skillet recordings
 
@@ -68,6 +70,10 @@ Open **Scene controls → Audio**.
 | **Volume** | Monitor level. Disabled while muted. Offline WAV levels are independent of this setting. |
 
 ### Scene mix
+
+**Audio Output → Level** adjusts only the [audio graph](/MeshEditor/manual/physical-audio/graph/).
+A master recording includes the graph and physical sounds before monitor volume and mute settings apply.
+**Record strike** captures the mono signal before the graph is mixed in. Other ringing objects can be audible.
 
 Select **Document** in **Nodes** and open **Properties**. **Modal synthesis** appears when the scene has a modal model. **Samples** appears when an object has recorded vertex samples.
 

@@ -11,16 +11,40 @@ Subdivision adds detail to a mesh. Symmetry tools either rebuild one side from t
 | Tool | Where it acts | Result |
 | --- | --- | --- |
 | **Subdivide** | Selected edges and faces. | Adds cuts for later edits or displacement and preserves the overall shape. |
-| **Subdivision Surface** | Whole mesh. | Rounds the surface with Catmull–Clark subdivision. **Levels** sets the number of subdivisions. |
+| **Subdivision Surface** | Whole mesh. | Smooths a polygon cage or splits faces linearly. Choose separate detail levels for editing and capture. |
 | **Smooth Surface** | Closed mesh. | Refines curved areas using shading normals. **Cuts** sets the new vertices per edge. Flat shading and sharp marks preserve creases. |
 
 Subdivision changes the silhouette. [Smooth shading](/MeshEditor/manual/modeling/normals/) changes how light varies across the existing surface.
+
+## Edit a control cage
+
+1. Add a cube. In its geometry graph, connect the cube to **Subdivision Surface** and display that node. Set **Viewport Levels** to 2. The corners round off.
+2. With **Edit Cage** enabled, switch to **Edit** mode. Select a face of the coarse cube and move it outward. The smooth surface follows the cage. In **Nodes**, the edit appears before subdivision.
+3. Set **Viewport Levels** to 0 to inspect the cage by itself. Set **Render Levels** to 2 to keep the smooth shape in final captures.
+
+**Edit Cage** takes effect when subdivision ends the displayed branch. Turn it off to edit the refined mesh. Choose a fixed level first so the face count stays consistent for selections.
+
+## Creases and holes
+
+Use [Store Named Attribute](/MeshEditor/manual/modeling/fields/#named-attributes) before subdivision. The name, type and domain must match.
+
+| Name | Type and domain | Effect |
+| --- | --- | --- |
+| `crease_edge` | Float on edges | Preserves a fold between faces. |
+| `crease_vert` | Float on vertices | Holds a corner in place. |
+| `hole` | Boolean on faces | Removes the marked faces from the subdivided surface. |
+
+Sharpness 0 allows smoothing. Values below 10 decrease by one per level until they reach 0. Values of 10 or more stay sharp. **Mark Sharp** affects shading and **Smooth Surface** separately.
+
+On the cage, select one face and store the face selection as `hole` before subdivision. At level 0 the face remains visible. At level 1 an opening appears.
+
+[Subdivision Surface settings](/MeshEditor/manual/modeling/nodes/topology/#subdivisionsurface) · [Material displacement](/MeshEditor/manual/rendering/materials/shader-graphs/#displacement)
 
 ## Symmetrize
 
 **Symmetrize** cuts at a plane, reflects the retained half and welds the seam.
 
-In Edit mode, **Mesh → Symmetrize** adds the operation to the geometry graph. **Point** places the plane and **Normal** sets its orientation. Reversing the normal exchanges the retained and reflected halves. Edits to the retained side upstream of the node appear on both sides.
+In **Edit** mode, right-click in the viewport and choose **Symmetrize**. **Point** places the plane. Reverse **Normal** to swap the retained and reflected halves. Edits to the retained side before this node appear on both sides.
 
 ## Snap to Symmetry
 

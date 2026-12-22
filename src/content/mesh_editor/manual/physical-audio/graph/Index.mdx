@@ -1,0 +1,61 @@
+---
+path: /MeshEditor/manual/physical-audio/graph/
+title: "Audio graph"
+navOrder: 6
+---
+
+Use **Nodes → Audio** to mix recordings and generated sounds with sounds from the scene.
+Each document has one audio graph. Opening it for the first time creates an **Audio Output** node.
+
+## Play a tone
+
+1. In [Scene controls → Audio](/MeshEditor/manual/physical-audio/listening/#playback-device), turn **On** and set a low monitor volume.
+2. In **Nodes**, click **Audio**. Press **Shift+A**, search for **Tone** and click to place it.
+3. Connect **Tone** to the tall input on **Audio Output**. You should hear a steady pitch in both channels, even with the Timeline stopped.
+4. Select **Tone** and drag **Frequency** in **Properties**. The pitch changes continuously.
+5. To silence the graph, set **Level** on **Audio Output** to 0. To mute just the tone, disconnect its wire.
+
+## Clips and streams
+
+A **clip** has a fixed length. A **stream**, such as the output of **Tone** or a live effect, can play indefinitely.
+Audio inputs accept both. A **File** input accepts a clip or a text path. It can’t take a live stream.
+To trim or loop a recording, insert **Clip** before the effect.
+
+| Node | Controls and output |
+| --- | --- |
+| **Tone** | Sine wave. **Frequency** ranges from 20 to 20,000 Hz and starts at 220 Hz. **Level** is the peak amplitude from 0 to 1, initially 0.25. |
+| **Noise** | White noise. **Level** sets its peak from 0 to 1, initially 0.1. |
+| **Clip** | Choose **File** or connect a clip. Enable **Duration** to keep the first part of the clip (initially 1 second). Zero or a disabled limit keeps the entire clip. **Loop** repeats playback and starts off. **Level** scales the samples from 0 to 4, initially 1. |
+| **Isolate Voice** | Isolates speech using macOS. **Mix** blends the original (0) with the isolated voice (1, default). **High Quality** increases the processing delay from about 56 to 93 ms. |
+| **Audio Output** | Sums all connected clips and streams. **Level** scales the sum from 0 to 1, initially 1. This node stays in the graph. |
+
+A linked clip takes precedence over **File**.
+Two **Clip** nodes in series multiply their levels. The second can shorten the clip further and sets its own loop.
+The file picker accepts WAV, AIFF, AIFC, CAF, MP3, M4A, AAC, FLAC, Ogg and Opus files.
+
+Mono plays on both sides. Stereo keeps the left and right channels separate.
+Lower **Audio Output → Level** to turn down just the graph.
+A [master recording](/MeshEditor/manual/rendering/output/#audio-recording) includes both the graph and the physical sounds.
+
+## Audio models
+
+These nodes require a [build with model support and the corresponding local files](/MeshEditor/manual/models/#setup).
+A generated clip can feed an audio input directly or pass through **Clip** for trimming and looping.
+
+| Node | Model to install | Inputs and result |
+| --- | --- | --- |
+| **Speech** | `text2speech` | Speak **Text** in the selected **Voice**. Heart (default) and Michael use American English, Emma and George use British English. Connect to an audio input to hear each sentence as it finishes. The full clip is available at the end. |
+| **Sound** | `text2audio` | Describe a source and its surroundings in **Description**. **Seconds** rounds to 1, 2, 5, 10 or 20, initially 5. Change **Seed** to generate another stereo clip. |
+| **Music** | `text2music` | Enter style, instruments and mood in **Description**. **Seconds** rounds to 10, 20, 30 or 60, initially 20. **Seed** varies the piece. |
+| **Separate Stems** | `audio-separate` | Choose a **File** or connect a clip. The four clip outputs are **Drums**, **Bass**, **Other** and **Vocals**. Wire the parts you want to hear into **Audio Output**. |
+| **Transcript** | `speech2text` | Choose a **File** or connect a clip. The node outputs the spoken words as text. Read them in **Properties** or connect them to a text input. |
+| **Answer** | `text2text` | Appends **Context** to **Prompt**. **Seed** 0 selects the most likely answer. Other values sample a response. The output is text. |
+| **Distort** | `audio-distort` | Processes an audio stream in real time. Choose a fixed **Pedal** setting from Blues Driver, Tube Screamer or Rat. **Level** sets output gain from 0 to 4, initially 1. |
+
+### Read a summary aloud
+
+1. Connect **Transcript** to **Answer → Context**.
+2. In **Prompt**, enter `Summarize the recording in one sentence`.
+3. Connect **Answer** to **Speech → Text**, then **Speech** to **Audio Output**.
+4. Choose a recording on **Transcript**. You’ll hear the summary as **Speech** generates it.
+   Check **Text** on **Transcript** and **Answer** to compare the transcript with the summary.

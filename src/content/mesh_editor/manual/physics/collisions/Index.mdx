@@ -58,9 +58,17 @@ The triangles of the source mesh form the collision boundary, including recesses
 
 ### Size and source
 
-With **Auto-fit** on, MeshEditor refits the collider when the source geometry changes. A new collider on a cube, plane, sphere or cylinder takes the corresponding primitive shape. Other geometry starts with a convex hull. Choosing a **Shape** yourself keeps that shape on subsequent edits. Turn off **Auto-fit** to enter dimensions for a box, sphere, capsule or cylinder.
+A new collider matches a cube, plane, sphere or cylinder when its generator is the displayed node and has no connected inputs.
+Other meshes start with a convex hull, including primitives displayed through another node.
+**Auto-fit** updates dimensions when you edit the mesh. If you choose a **Shape**, later edits keep that shape.
+Turn off **Auto-fit** to enter dimensions for a box, sphere, capsule or cylinder.
 
-**Collider geometry** in Nodes selects the source mesh for a convex hull or triangle mesh. The object's own mesh supplies the geometry by default. If a geometry graph changes shape over time, the simulation uses its geometry at each frame for mesh colliders and auto-fitted dimensions.
+The simulation approximates tapered capsules and cylinders with convex hulls.
+It also uses hulls for spheres and capsules with uneven scale and for cylinders with different X and Z scales.
+
+Convex hulls and triangle meshes use the object's own mesh by default.
+Choose another mesh with **Collider geometry** in **Nodes**.
+For animated geometry, mesh colliders and auto-fitted dimensions use the shape at the Timeline's **Start** frame throughout playback.
 
 ### Compound shapes
 
@@ -107,11 +115,23 @@ A pair collides only if both filters accept it. When there are at least two filt
 | Half red | Only one filter accepts the pair. |
 | Empty | Both filters reject the pair. |
 
-Hover over a cell for its **Effective** result. To change which groups can collide, edit the filters in Nodes.
+Hover over a cell to see which filter accepts or rejects the pair. To change the rules, edit the filters in Nodes.
+Even a green pair can be blocked by [collision exclusions](#collision-exclusions) or a joint.
 
 ### Filter assignment
 
 **Add → Collision system** creates a named group in the document graph. **Add → Collision filter** creates its membership and partner rules. An object's **Properties → Physics → Collider → Collision filter** assigns the filter to its collider.
+
+## Collision exclusions
+
+To prevent contact between two objects without changing a shared filter, select one body or collider.
+Open **Properties → Physics → Collision exclusions** and choose the other object in **Add excluded node**.
+One entry covers both directions. Choose **None** to remove it.
+You can also assign or clear the corresponding socket in the scene graph.
+
+Select a body to exclude all its colliders, or a child collider to exclude just that shape.
+For example, exclude a gripper's palm from a tool while leaving its fingers free to contact the tool.
+On USD import, a filtered pair that names an articulation expands to the bodies in that articulation.
 
 ## Triggers
 
