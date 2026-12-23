@@ -18,7 +18,7 @@ Each document has one audio graph. Opening it for the first time creates an **Au
 ## Clips and streams
 
 A **clip** has a fixed length. A **stream**, such as the output of **Tone** or a live effect, can play indefinitely.
-Audio inputs accept both. A **File** input accepts a clip or a text path. It can’t take a live stream.
+Audio inputs accept both. A **File** input accepts a clip. It can’t take a live stream.
 To trim or loop a recording, insert **Clip** before the effect.
 
 | Node | Controls and output |
@@ -31,7 +31,13 @@ To trim or loop a recording, insert **Clip** before the effect.
 
 A linked clip takes precedence over **File**.
 Two **Clip** nodes in series multiply their levels. The second can shorten the clip further and sets its own loop.
-The file picker accepts WAV, AIFF, AIFC, CAF, MP3, M4A, AAC, FLAC, Ogg and Opus files.
+The file picker accepts WAV, AIFF, AIFC, CAF, MP3, M4A, AAC, FLAC, Ogg and Opus files. A file with more than two channels plays its first two.
+A missing or unreadable file reports “A parameter is invalid.”
+
+The graph plays whenever the audio device is on, independent of the Timeline, and has no play or stop control.
+A clip starts when it reaches **Audio Output** and plays once. Enable **Loop** on a **Clip** node to repeat it.
+Changing a wire, a file or a generated result restarts every clip. Changing **Level**, **Duration**, **Loop** or **Frequency** doesn’t.
+To replay a finished clip, reconnect it.
 
 Mono plays on both sides. Stereo keeps the left and right channels separate.
 Lower **Audio Output → Level** to turn down just the graph.
@@ -41,16 +47,18 @@ A [master recording](/MeshEditor/manual/rendering/output/#audio-recording) inclu
 
 These nodes require a [build with model support and the corresponding local files](/MeshEditor/manual/models/#setup).
 A generated clip can feed an audio input directly or pass through **Clip** for trimming and looping.
+Select a node to see its status and result under **Clip**, **Stems** or **Text** in **Properties**. Each generated result is a separate [history step](/MeshEditor/manual/models/#results-and-history), and a failed node shows **Retry**.
+A model doesn’t start while the Timeline plays.
 
 | Node | Model to install | Inputs and result |
 | --- | --- | --- |
-| **Speech** | `text2speech` | Speak **Text** in the selected **Voice**. Heart (default) and Michael use American English, Emma and George use British English. Connect to an audio input to hear each sentence as it finishes. The full clip is available at the end. |
-| **Sound** | `text2audio` | Describe a source and its surroundings in **Description**. **Seconds** rounds to 1, 2, 5, 10 or 20, initially 5. Change **Seed** to generate another stereo clip. |
-| **Music** | `text2music` | Enter style, instruments and mood in **Description**. **Seconds** rounds to 10, 20, 30 or 60, initially 20. **Seed** varies the piece. |
-| **Separate Stems** | `audio-separate` | Choose a **File** or connect a clip. The four clip outputs are **Drums**, **Bass**, **Other** and **Vocals**. Wire the parts you want to hear into **Audio Output**. |
-| **Transcript** | `speech2text` | Choose a **File** or connect a clip. The node outputs the spoken words as text. Read them in **Properties** or connect them to a text input. |
-| **Answer** | `text2text` | Appends **Context** to **Prompt**. **Seed** 0 selects the most likely answer. Other values sample a response. The output is text. |
-| **Distort** | `audio-distort` | Processes an audio stream in real time. Choose a fixed **Pedal** setting from Blues Driver, Tube Screamer or Rat. **Level** sets output gain from 0 to 4, initially 1. |
+| **Speech** | `kokoro-82m` | Speak English **Text** in the selected **Voice**. Heart (default) and Michael use American English, Emma and George use British English. Connected to an audio input, the speech plays in parts as they finish while generation keeps ahead of playback. Otherwise it plays once the clip is whole. |
+| **Sound** | `stable-audio-3-small-sfx` | Describe a source and its surroundings in **Description**. **Seconds** rounds to 1, 2, 5, 10 or 20, initially 5. Change **Seed** (initially 0) to generate another stereo clip. |
+| **Music** | `ace-step-15` | Enter style, instruments and mood in **Description**. The music is instrumental. **Seconds** rounds to 10, 20, 30 or 60, initially 20. **Seed** (initially 0) varies the piece. |
+| **Separate Stems** | `htdemucs` | Choose a **File** or connect a clip. The four clip outputs are **Drums**, **Bass**, **Other** and **Vocals**. Wire the parts you want to hear into **Audio Output**. A mono clip gives mono stems. |
+| **Transcript** | `whisper-large-v3-turbo` | Choose a **File** or connect a clip. The node detects the language and outputs the spoken words as text, without translating. Read them in **Properties** or connect them to a text input. |
+| **Answer** | `gemma-4-e4b` | Appends **Context** to **Prompt**. Either one alone is enough. **Seed** 0 selects the most likely answer. Other values sample a response. The output is text. |
+| **Distort** | `audio-distort` | Processes a clip or stream as it plays. Choose a **Pedal** from Blues Driver, Tube Screamer or Rat. Each is modeled at one fixed setting, from recordings of single clean guitar notes. **Level** sets output gain from 0 to 4, initially 1. Without the model, the input passes through undistorted. |
 
 ### Read a summary aloud
 

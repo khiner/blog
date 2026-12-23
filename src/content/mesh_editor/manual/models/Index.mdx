@@ -18,79 +18,120 @@ MeshEditor runs models locally on your Mac. Install only the models you need.
 
 ## Setup
 
-1. Follow the [MeshEditorML instructions](https://github.com/khiner/MeshEditorML) to install dependencies and model files.
-   The build uses MLX, llama, mtmd, eSpeak NG, Whisper and ggml.
-2. From the MeshEditor directory, run `ML=1 ./script/Build`. Include `ML=1` each time you rebuild.
-3. Start `./build/MeshEditor`. Check **File → Import** for **Mesh from image**.
-   If the command is missing, check the build option. If it’s disabled, check the `image2mesh` installation.
+1. Install the libraries the model nodes use with `brew install mlx llama.cpp espeak-ng whisper-cpp`.
+2. The models come from [MeshEditorML](https://github.com/khiner/MeshEditorML), which a recursive clone places in `external/MeshEditorML`.
+   For each model you want, download its weights, export it and install it. Replace `MODEL` with a name from the table below.
+
+   ```sh
+   cd external/MeshEditorML/common
+   uv run meshml fetch MODEL
+   (cd ../models/MODEL && uv run export.py)
+   uv run meshml install MODEL
+   ```
+
+3. From the MeshEditor directory, run `ML=1 ./script/Build`. Include `ML=1` each time you rebuild.
+4. Start `./build/MeshEditor`. Check **File → Import** for **Mesh from image**.
+   If the command is missing, check the build option. If it’s disabled, install `trellis2-4b`.
+
+| Model | Used by | License |
+| --- | --- | --- |
+| `flux2-klein-4b` | `text2image`, `edit`, **Paint From Text** | Open |
+| `gemma-4-e4b` | `image2text`, `text2text`, **Answer** | Open |
+| `sam3` | `image2mask` | Restricted |
+| `depth-anything-3` | `image2depth`, **Scene From Images** | Open |
+| `moge-3` | `image2metricdepth`, `image2normal`, `image2points`, **Scene From Images** with **Metres** | Open |
+| `open-image-denoise` | `denoise` | Open |
+| `trellis2-4b` | **Mesh from image**, **Mesh From Image**, **Object From Image**, **Paint**, **Paint From Text** | Open |
+| `squadgen` | **Quad Layout** | Open |
+| `partfield` | **Parts** | Research only |
+| `skintokens` | **Rig**, **Skin to Armature**, **Animate** | Open |
+| `kimodo-soma-rp` | **Animate** | Restricted |
+| `kokoro-82m` | **Speech** | Open |
+| `stable-audio-3-small-sfx` | **Sound** | Restricted |
+| `ace-step-15` | **Music** | Open |
+| `htdemucs` | **Separate Stems** | Open |
+| `whisper-large-v3-turbo` | **Transcript** | Open |
+| `audio-distort` | **Distort** | Open |
+
+A restricted license limits who may use the model or for what, and a research-only model isn’t licensed for commercial use.
+Each model’s README in MeshEditorML states its terms and limits, including those of the parts it depends on.
+`cutout` and `upscale` use macOS and need no model.
 
 MeshEditor looks in `~/.meshml/nodes` for installed models and uses `~/.meshml/results` for computed files.
 To change these paths, set `MESHML_NODES` and `MESHML_RESULTS` before launching MeshEditor.
+MeshEditor never deletes from the results folder, which all projects share.
+
+A build without `ML=1` hides the model nodes and commands. A project that uses them still opens.
+Generated results saved in the project load, and the other model nodes report a fault.
 
 ## Image and text nodes
 
 Open a mesh’s [geometry graph](/MeshEditor/manual/interface/nodes/#navigating-graphs) and press **Shift+A**.
-Search for the identifier in the tables below. Select the node to see its controls and result in **Properties**.
+Search for the identifier in the tables below. The list shows `edit` as **Edit Image** and the others by identifier, such as **Text2image**.
+Select the node to see its controls and result in **Properties**.
+A model runs when the displayed output needs its node or when you select the node, and waits while the Timeline plays.
 
-Try generating an image from a photo caption. You’ll need `image2text` and `text2image`.
+Try generating an image from a photo caption. You’ll need `gemma-4-e4b` and `flux2-klein-4b`.
 
 1. On the **Document** page of **Nodes**, choose **Add → Image** and select the photograph.
-2. Return to the mesh’s graph. Add `image2text` and choose the photograph for **In**.
+2. Return to the mesh’s graph. Add `image2text`, choose the photograph for **In** and enable **sRGB**.
    Leave **Prompt** at its default to get a one-sentence description. Read the result under **Text**.
 3. Add `text2image`. Connect the text output to **Prompt** and select the new node.
    When the model finishes, **Image** shows the generated square picture.
 4. Change **Seed** on `text2image` to try a different composition with the same description.
 
 Choose a document image or connect another node’s output.
-For an unlinked image, enable **sRGB** to decode sRGB colors. Leave it off for linear data such as distances and masks.
+For an unlinked image, enable **sRGB** to decode sRGB colors, as photographs and most pictures need. It starts off. Leave it off for linear data such as distances and masks.
 Use **Document Image** to share one source between several operations.
 
 ### Prompts and masks
 
 | Search for | Inputs and result |
 | --- | --- |
-| `text2image` | **Prompt** describes a 1024 × 1024 image. **Seed** starts at 0. |
-| `edit` | **In** is stretched to 1024 × 1024. **Prompt** describes the change. Vary **Seed** to try another result. Requires `image-edit`. |
+| `text2image` | **Prompt** describes an opaque 1024 × 1024 image. **Seed** starts at 0. |
+| `edit` | **In** is stretched to 1024 × 1024. **Prompt** describes the change. Vary **Seed** to try another result. The result is opaque and square whatever the shape of **In**. |
 | `image2text` | Ask a question about **In** with **Prompt**. The model reads up to 1024 pixels per side and outputs text. |
 | `text2text` | The language model answers **Prompt** with text. |
-| `image2mask` | Name the subject of **In** in **Prompt**, for example `red car`. The output keeps the colors and replaces alpha with confidence from 0 to 1. The 288 × 288 mask scales to the input. If no subject matches, the image is transparent. |
-| `cutout` | The system picks the subject of **In** automatically. Alpha marks the subject and is zero on the background. No separate model download is needed. |
+| `image2mask` | Name the subject of **In** in **Prompt**, for example `red car`. The output keeps the colors and size of **In** and replaces alpha with confidence from 0 to 1. Every match is masked, not only the best one. The 288 × 288 mask scales to the input. If no subject matches, the image is transparent. |
+| `cutout` | The system picks the subject of **In** automatically. Alpha marks the subject and is zero on the background. |
 
-For `image2text` and `text2text`, **Seed** 0 selects the most likely answer. Other seeds sample a response.
+For `image2text` and `text2text`, **Seed** 0 selects the most likely answer. Other seeds sample a response. An answer stops after 256 tokens, about 200 words.
+A **Prompt** typed in **Properties** holds one line of up to 511 characters and applies when you leave the field. For longer text, connect another node’s text output.
 
 ### Depth, normals and points
 
-These nodes return an image with an estimate for each pixel of **In**.
+These nodes return an image of estimates for the view in **In**.
 Use [Scene From Images](/MeshEditor/manual/modeling/nodes/models/#scenefromimages) when you need mesh geometry.
-The working resolution follows the closest supported aspect ratio.
+The result has its own size. **In** is stretched to the closest of five supported shapes, one square, two wide and two tall, and the result keeps that shape.
 
 | Search for | Values in the output image |
 | --- | --- |
-| `image2depth` | Depth relative to the farthest point, then confidence from 0 to 1. The preview shows depth. The longest side is at most 504 pixels. |
+| `image2depth` | Depth relative to the farthest point, then confidence from 0 to 1. The preview shows depth. The longest side is 504 pixels. |
 | `image2metricdepth` | Distance in meters along the viewing direction. Zero indicates no surface. |
 | `image2normal` | Camera-space normal with components remapped from −1…1 to 0…1. Alpha marks the surface. |
 | `image2points` | Camera-space position in meters, followed by a surface mask. Points in front of the camera have negative Z. |
 
-Metric depth, normals and points all use `image2normal` and produce images up to 896 pixels per side.
+Metric depth, normals and points produce images with a longest side of 672 to 896 pixels.
 Camera X points right, Y up and Z toward the viewer.
 
 ### Image cleanup
 
 | Search for | Inputs and result |
 | --- | --- |
-| `denoise` | **In** takes a noisy render. Supply **Albedo** and **Normal** images of the same view to preserve surface detail. Alpha stays unchanged. Requires Open Image Denoise in `image-denoise.oidn`. |
-| `upscale` | **Scale** multiplies both dimensions by 2, 3 or 4, starting at 2. Keep the output within 8192 pixels on each side. MetalFX sharpens edges, clips negative color to zero and interpolates alpha. Requires system support for spatial upscaling. |
+| `denoise` | **In** takes a noisy render. Supply **Albedo** and **Normal** images of the same view to preserve surface detail. Alpha stays unchanged. The result has the size of **In**. |
+| `upscale` | **Scale** multiplies both dimensions by 2, 3 or 4, starting at 2. Keep the output within 8192 pixels on each side, or the node reports an invalid parameter. MetalFX sharpens edges, clips negative color to zero and interpolates alpha. Requires system support for spatial upscaling. |
 
 ## Results and history
 
-When you finish editing an input, **Model running** appears in the menu bar. Check the node’s properties for progress.
+When you finish editing an input, **Model running** appears in the menu bar. Until the result arrives, the node is outlined and its properties show “The node’s model is computing its result.”
 MeshEditor reuses matching results from disk when available.
 
-Generated results get a separate [history step](/MeshEditor/manual/interface/history/).
+Generated images, text, meshes, textures, rigs, motion and audio clips each get a separate [history step](/MeshEditor/manual/interface/history/) and are saved in the project, so the project shows them on a Mac without the model.
 Undoing that step can remove the result while keeping the node and its inputs. Save after the result appears.
 
-Depth and normal estimates, cutout, denoising and upscaling run with the graph. Audio effects run during playback.
-These operations don’t add a separate history step.
+Depth, normal and point estimates, masks from `cutout`, denoising and upscaling run with the graph, and **Distort** runs on live audio.
+These operations don’t add a history step or save a result. Reopening the project computes them again, which needs the model installed.
 
-- **Missing or failed model.** Check the installation directory and required inputs. Click **Retry** in the node’s properties if available.
+- **“The node’s model is not installed, or it failed.”** If the model isn’t installed, [install it](#setup).
+  After a failed run, **Retry** appears in the node’s properties. MeshEditor doesn’t run the same request again until you click it or change an input.
 - **Blank result.** Check for an empty prompt, a missing image or a connected node that’s still running.
