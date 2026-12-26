@@ -1,0 +1,84 @@
+---
+path: /MeshEditor/manual/rendering/materials/volumes/
+title: "Volume materials"
+navOrder: 4
+---
+
+A material's **Volume** input describes how light scatters, fades and glows inside a [volume](/MeshEditor/manual/modeling/volumes/) or a closed mesh.
+Its **Surface** settings describe only the boundary.
+
+![Patchy white fog in the shape of a sphere beside a glass sphere filled with teal fog](./assets/fog.webp)
+
+## Add fog to a material
+
+1. Select the material and choose **Add volume** in **Properties**.
+   This links a **Standard Volume** node to **Volume** and creates a shader graph if the material has none.
+2. Assign the material to a volume or a closed mesh.
+3. For a mesh, choose what its boundary looks like.
+   - Set **Surface** to **None** to show only the fog.
+   - Use glass with a positive **Thickness** to see the fog through it.
+   - An opaque surface hides the fog.
+4. Switch to **Material Preview** or **Rendered** and adjust **Density**.
+
+Densities are per meter in the scene, so fog looks thicker in an object you scale up.
+
+## Standard Volume
+
+| Input | Effect |
+| --- | --- |
+| **Density** | Light scattered or absorbed per meter. Defaults to 1. |
+| **Density Grid** | Grid that multiplies the density. Defaults to `density`. In a volume without that grid, the density is the same everywhere. |
+| **Color** | Fraction of that light that scatters, per channel. Values near 1 make white clouds and low values make dark smoke. |
+| **Absorption Color** | Tint of light that would otherwise be absorbed. Black absorbs it fully. |
+| **Anisotropy** | Positive values scatter light forward and negative values backward. At about 0.5, clouds look brighter around the sun. |
+| **Emission**, **Emission Color** | Brightness per meter and color of light the volume gives off. |
+| **Emission Grid** | Grid that multiplies the emission. |
+| **Blackbody Intensity** | Strength of the glow of a hot body at **Temperature**. Use 1 for the physical brightness. |
+| **Blackbody Tint** | Multiplies the color of that glow. |
+| **Temperature** | Temperature in kelvins, initially 1000. |
+| **Temperature Grid** | Grid that multiplies the temperature. Defaults to `temperature`. |
+
+For fire, raise **Blackbody Intensity**. Set **Temperature** to 1 for a temperature grid in kelvins, or to the hottest value, such as 1500, for a grid from 0 to 1.
+
+An imported `.vdb` file starts with a **Standard Volume** that reads `density`, or the first fog grid with numbers if there is none. It also reads `emission` if the file has that grid.
+Without a volume material, a volume shows `density` as dark gray fog and adds `emission`.
+
+## Fog inside a mesh
+
+- **Glass and water.** A linked **Volume** replaces the absorption and scattering of the surface's [transmission settings](/MeshEditor/manual/rendering/materials/transparency/). Refraction and the surface tint stay.
+  For murky water, use an index of refraction of 1.33 and a low density.
+- **Thin walls.** A transmissive surface with zero **Thickness** has no inside, so its **Volume** is ignored. For smoke in a hollow glass ball, place a separate volume in it.
+- **Patterns.** Link noise or another field to **Density** to vary the fog. The field is evaluated once per voxel.
+  For finer detail, select the object and set **Fog voxel size** in **Properties**. Zero puts 64 voxels along the longest side.
+
+## MaterialX volume nodes
+
+To build your own volume, connect these nodes in the [shader graph](/MeshEditor/manual/rendering/materials/shader-graphs/) to **Volume** on the **Surface** node.
+Press **Shift+A** and search by identifier.
+
+| Node | Use |
+| --- | --- |
+| `volume` | Combines a **VDF**, which scatters and absorbs, with an **EDF**, which emits. |
+| `anisotropic_vdf` | Sets absorption and scattering per meter for each channel, with an anisotropy. |
+| `absorption_vdf` | Only absorbs. |
+| `mix`, `add`, `multiply` | Blend, add or scale volumes and their parts. |
+| `uniform_edf` | Emits a color. |
+| `blackbody` | Gives the color for a temperature. |
+
+**Geometric Property** (`geompropvalue`) reads a grid by name. Its **Default** applies where the volume has no such grid.
+**Position** gives the center of the voxel. Inputs that need a surface, such as **Normal** or UV coordinates, are unavailable.
+One material can read up to 16 grids.
+
+## Lighting and quality
+
+Fog scatters light from lamps, the sky and the rest of the fog.
+Each frame of refinement adds a bounce, so dense white clouds get brighter as the view settles.
+If a cloud still looks dark, raise [**Shadow refinement frames**](/MeshEditor/manual/rendering/lighting/#shadows) in raster views or [**Refinement frames**](/MeshEditor/manual/rendering/lighting/#ray-tracing-quality) with ray tracing.
+
+With **Shadows** on, fog casts soft shadows on surfaces and receives the shadows of other objects.
+
+| Situation | Raster shading | Ray tracing |
+| --- | --- | --- |
+| Fog behind or inside glass | Bends once, at the front surface. | Follows every refraction and reflection. |
+| Fog in reflections | Omitted. | Included. |
+| Sky light in fog | Passes through nearby objects. | Blocked by nearby objects, which also reflect light into the fog. |

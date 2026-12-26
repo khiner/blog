@@ -1,0 +1,93 @@
+---
+path: /MeshEditor/manual/modeling/volumes/
+title: "Volumes"
+navOrder: 11
+---
+
+A volume stores values in small boxes of space called *voxels*.
+Each named set of values, such as `density`, `temperature` or `velocity`, is a *grid*.
+Use volumes for clouds, smoke and fire, or to reshape a solid.
+
+To fill a closed mesh with fog through its material alone, see [Volume materials](/MeshEditor/manual/rendering/materials/volumes/).
+
+## Add a volume
+
+| Source | How to add it |
+| --- | --- |
+| A box of fog | In **Object** mode, choose **Add → Volume → Volume Box** in the viewport header. |
+| An OpenVDB file | Choose **File → Import → OpenVDB (.vdb)** or **Add → Volume → Import OpenVDB**, or drop the file onto the window. All grids in the file become one object. |
+| A USD stage | Import the stage. Each `Volume` prim becomes an object with a grid per field. [USD](/MeshEditor/manual/files/usd/) |
+| A mesh or a point cloud | Add [Mesh To Volume](/MeshEditor/manual/modeling/nodes/volumes/#meshtovolume) or [Points To Volume](/MeshEditor/manual/modeling/nodes/volumes/#pointstovolume) to its geometry graph. |
+
+Keep `.vdb` files at their original paths. MeshEditor reads them from there.
+The [viewport reports](/MeshEditor/manual/interface/#warnings-and-errors) list grids it can't read. OpenVDB point grids are unsupported.
+
+### Numbered sequences
+
+Importing one file of a numbered sequence, such as `smoke_0001.vdb`, imports the whole sequence as one animated volume.
+The first file appears at frame 1 of the Timeline, and each number after it is one frame later. A missing number keeps the previous file on screen.
+
+To change the speed, hold a frame or keep only the current one, use the volume's [Geometry Cache](/MeshEditor/manual/modeling/nodes/sources/#geometrycache) node.
+
+## Shape fog with noise
+
+1. In **Object** mode, choose **Add → Volume → Volume Box**. The box is 2 meters wide with 64 voxels along each side.
+2. In **Nodes**, add **Fractal 3D** with a `float` output and connect it to **Density** on **Volume Box** as a [voxel field](/MeshEditor/manual/modeling/fields/#voxel-fields).
+3. Switch to **Material Preview** and raise the noise's **Amplitude** to about 20. Voxels with a negative density stay clear.
+4. For smaller clumps, connect **Position** through a **Multiply** node to the noise's **Position** and raise the factor.
+5. If the detail looks soft, lower **Voxel Size** on **Volume Box**.
+
+## Reshape a solid
+
+A *level set* is a grid that stores the distance from each voxel to a surface, negative inside.
+You can offset, smooth and combine the surface without repairing edges or faces.
+
+1. Select a closed mesh. In **Nodes**, connect its output to **Mesh To Volume** and set **Type** to **Level Set**.
+2. Connect the result to **Offset Level Set** to thicken or thin the shape, or to **Smooth Volume** to round its edges.
+3. To join it with another level set, connect both to **Combine Volumes** and choose **Union**, **Intersection** or **Difference**.
+4. For polygons you can edit, connect the result to **Volume To Mesh**.
+
+Features thinner than about two voxels are lost. Lower **Voxel Size** to keep them.
+
+## What a volume shows
+
+| Class | Appearance |
+| --- | --- |
+| **Fog** | A cloud with the object's volume material. |
+| **Level Set** | A surface where the distance is zero, with the object's surface material. |
+| **Staggered** | Not drawn. These are vectors stored on the sides of the voxels, usually a [velocity](#motion). |
+| **Unknown** | Fog, if the material reads the grid and the volume has no level set. |
+
+A volume with fog draws only the fog. To see a level set in the same volume, connect it to **Volume To Mesh** and enter its name under **Grid**.
+
+**Properties** lists the type, class, voxel size and number of active voxels of each grid.
+*Active* voxels have their own values. The rest of space has the grid's background value, which is zero for fog.
+
+## Viewport display
+
+**Wireframe** draws the bounds of a volume and **Solid** draws its density in gray. **Material Preview** and **Rendered** draw it with its material and lighting.
+
+![The same cloud in Solid shading with its bounds, its bricks and a slice through its center](./assets/volume-display.webp)
+
+When the document contains a volume, the arrow beside the overlays button also opens these settings.
+
+| Control | Effect |
+| --- | --- |
+| **Boxes** | **Bounds** outlines each volume. **Bricks** outlines each stored block of 8 × 8 × 8 voxels. Defaults to **None**. |
+| **Density** | Multiplies the density in Solid shading. Raise it to see thin smoke. |
+| **Slice** | Shows one plane through each volume in Solid shading. |
+| **Axis**, **Position** | Direction of the slice and its place across the bounds, from 0 to 1. |
+
+Click visible fog to select it. You can transform, parent and instance a volume like any other object.
+Volumes have no **Edit** mode. Edit them with [volume nodes](/MeshEditor/manual/modeling/nodes/volumes/).
+
+## Motion
+
+With [motion blur](/MeshEditor/manual/rendering/lighting/#motion-blur) on, a vector grid named `velocity` or `vel` moves the fog while the shutter is open.
+Its values are in meters per second. They turn and scale with the volume.
+
+## Saving and export
+
+**File → Save USD** writes volumes to `.usd`, `.usda` and `.usdc` stages.
+The stage refers to unchanged `.vdb` files. MeshEditor writes edited and generated grids to new `.vdb` files beside it.
+USDZ and glTF exports leave volumes out and report each one.

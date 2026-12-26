@@ -12,6 +12,7 @@ Expand either heading to adjust its quality settings.
 By default, the viewport rasterizes surfaces and traces shadows.
 Enable **Ray tracing** to see objects behind the camera in reflections or follow light through nested glass.
 Blended surfaces also receive traced lighting.
+[Volumes](/MeshEditor/manual/rendering/materials/volumes/#lighting-and-quality) appear in both methods.
 For studio lighting, exposure and **Real transmission**, open the [viewport shading popover](/MeshEditor/manual/editors/shading/).
 
 ## Lighting methods
@@ -52,7 +53,7 @@ Direct light, polished opaque reflections and geometry edges always use full res
 ## Shadows
 
 Scene lights cast shadows even from objects outside the viewport.
-Blended surfaces and glass can cast partial shadows.
+Blended surfaces, glass and volumes can cast partial shadows.
 Enable **Scene world** for Dome lights. They can cast shadows in both raster and ray-traced shading.
 Each light can also [exclude casters or receivers](/MeshEditor/manual/rendering/lights/#light-and-shadow-linking).
 
@@ -62,7 +63,7 @@ The defaults are one shadow sample, 16 shadow refinement frames and transmitted 
 | --- | --- |
 | **Shadows** | Casts the shadows of scene lights. |
 | **Shadow samples** | Rays per surface sample for each light with a nonzero size (1–64). Dome lights share this budget. More rays reduce grain in soft shadows. |
-| **Shadow refinement frames** | Frames to average in a stationary raster view. At 1, each frame shows its own unfiltered shadows. Moving the camera or editing the scene restarts refinement. |
+| **Shadow refinement frames** | Frames to average in a stationary raster view. At 1, each frame shows its own unfiltered shadows. Moving the camera or editing the scene restarts refinement. Each frame also adds a bounce of light in fog. |
 | **Transmitted shadows** | Glass casts a tinted shadow when enabled and an opaque shadow when disabled. Focused caustics are unsupported. |
 
 Both refinement controls accept 1–4096 frames.
@@ -80,6 +81,7 @@ Zero renders the original geometry. Higher values allow coarser geometry, especi
 
 Enable **Scene controls → Render → Motion blur** for playback, scrubbing and capture in **Material Preview** or **Rendered**.
 Overlays stay sharp.
+Fog moves with the [velocity grid](/MeshEditor/manual/modeling/volumes/#motion) of its volume.
 
 ### Camera sampling
 

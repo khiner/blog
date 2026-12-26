@@ -15,7 +15,7 @@ Both pairs use the same base color and show **Roughness** increasing from 0.18 t
 
 | Property | Effect |
 | --- | --- |
-| **Base Color** | Surface color of a nonmetal or reflection tint of a metal. RGB multiplies the base color texture and vertex color. |
+| **Base Color** | Surface color of a nonmetal or reflection tint of a metal. RGB multiplies the base color texture and the [mesh color](/MeshEditor/manual/modeling/uvs/#mesh-colors). |
 | **Texture** under **Base Color** | Supplies RGB. To use the image’s alpha for coverage, also assign it under **Alpha**. White **Base Color** preserves the image colors. |
 | **Metallic** | Use 0 for nonmetals such as paint and 1 for bare metal. A metallic map can distinguish intact paint from exposed metal on one part. |
 | **Roughness** | Spread of reflections. Low values give sharp reflections. High values give broad highlights. |
@@ -59,7 +59,7 @@ A linked **Occlusion** input supplies the final value directly. Use 0 for full o
 
 ## Unlit
 
-**Unlit** draws the base color, texture and vertex colors independently of the scene lighting.
+**Unlit** draws the base color, texture and mesh colors independently of the scene lighting.
 
 ## OpenPBR base and subsurface
 

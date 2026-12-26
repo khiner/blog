@@ -15,9 +15,9 @@ Supplies the mesh's original vertices, edges and faces before any graph edits.
 
 <h3 id="geometrycache">Geometry Cache</h3>
 
-Samples an external USD file at the current frame and outputs **Geometry**. Imported animated meshes, strands, points and point instancers may already have this node. Keep the source files available.
+Reads an external USD or OpenVDB file at the current frame and outputs **Geometry**. Imported volumes have this node, and imported animated meshes, strands, points and point instancers may have it. Keep the source files available.
 
-1. In **Nodes**, select **Geometry Cache**. On a new node, click **Link USD mesh**, enter **File** and **Prim**, then click **Link**. Leave **Prim** blank for the first mesh.
+1. In **Nodes**, select **Geometry Cache**. On a new node, click **Link File**, enter **File** or click **Browse**, then click **Link**. For a USD file, enter **Prim** or leave it blank for the first geometry.
 2. Display the output. Check the source range, codes per second and **Current code**. **Fit Timeline** matches the playback range to the samples at the chosen speed.
 3. Connect a deformation node and scrub between frames. If topology changes, check that selections by number still affect the right elements.
 
@@ -174,11 +174,11 @@ Outputs the referenced object's mesh in its local coordinates.
 
 <h3 id="join">Join</h3>
 
-Combines meshes without welding coincident vertices.
+Combines meshes without welding coincident vertices, or combines the grids of volumes.
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Geometry** | `Geometry` (ordered links) | Meshes to combine, in the order of the links. Disconnected islands stay separate. |
+| **Geometry** | `Geometry` (ordered links) | Meshes to combine, in the order of the links. Disconnected islands stay separate. Volumes join only with other volumes, and every grid needs a different name. |
 
 <h3 id="boolean">Boolean</h3>
 
@@ -216,15 +216,17 @@ Computes a Minkowski sum or difference of two closed surfaces or planar regions.
 
 <h3 id="levelset">Level Set</h3>
 
-Creates a surface where a scalar field crosses a threshold. The surface closes at the sampling bounds.
+Creates a surface of quads where a scalar field crosses a threshold. The surface closes at the sides of the box.
 
 | Input | Type | Description |
 | --- | --- | --- |
 | **Value** | `Float` field | Scalar field to sample. Values above **Level** are inside. |
-| **Min** | `Vector` | Minimum X, Y and Z coordinates of the sampling box. |
-| **Max** | `Vector` | Maximum X, Y and Z coordinates of the sampling box. |
-| **Edge Length** | `Float` | Spacing of samples within the box. Smaller spacing resolves finer detail. |
+| **Min** | `Vector` | Minimum X, Y and Z coordinates of the box. Defaults to −1. |
+| **Max** | `Vector` | Maximum X, Y and Z coordinates of the box. Defaults to 1. |
+| **Voxel Size** | `Float` | Spacing of samples within the box, initially 0.05. Halving it resolves finer detail with about four times as many faces. |
 | **Level** | `Float` | Field value at the surface. With a level of zero, positive values are inside. |
+
+To smooth, offset or combine a surface before making polygons, use [volume nodes](/MeshEditor/manual/modeling/nodes/volumes/).
 
 <h3 id="project">Project</h3>
 

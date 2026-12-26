@@ -1,7 +1,7 @@
 ---
 path: /MeshEditor/manual/modeling/materialx/
 title: "MaterialX operations"
-navOrder: 12
+navOrder: 13
 ---
 
 Open **Add** to browse MaterialX operations. In geometry graphs, connect an output to a field input such as **Position** or **Selection**. In [shader graphs](/MeshEditor/manual/rendering/materials/shader-graphs/), connect it to a **Surface** input such as `roughness` or `base_color`.
@@ -19,7 +19,7 @@ Use **Node** to switch operations. Sockets that share a name keep compatible con
 | Control | Effect |
 | --- | --- |
 | Unlinked input | Enter a number, vector or color. If the input accepts several types, choose one beside the field to convert its current value. |
-| Geometric input | Some unlinked sockets read a mesh property, such as the first UV set. The inspector names the property. Connect an explicit value to replace it. |
+| Geometric input | Some unlinked sockets read a mesh property, such as the UV map `st`. The inspector names the property. Connect an explicit value to replace it. |
 | Linked input | The input uses the connected output’s value. Disconnect it to use the local value again. |
 | Image input | Choose a document image or **None** for the default. Enable **sRGB** to decode color to linear values. Keep data maps such as roughness raw. |
 | Text and choice properties | Enter text or choose an option in the inspector. |
@@ -33,15 +33,17 @@ Compatible types can connect directly. Use **Convert** when you want a particula
 | --- | --- |
 | One value for the entire operation | Supply a constant to a single-value input. A varying field supplies a different value at each point. |
 | A mesh attribute or selection | In geometry graphs, check the name, type and domain of the field. On **Convert Domain**, specify the source domain when it is ambiguous. For shading, store the field in a named mesh attribute and read it with **Geometric Property**. |
-| Texture coordinates or neighboring samples | For a texture, check the UV set. To smooth a field that depends on mesh geometry, bake it to an image before applying **Blur** in the geometry graph. In shader graphs **Blur** passes its input through. |
+| Texture coordinates or neighboring samples | For a texture, check the UV map. To smooth a field that depends on mesh geometry, bake it to an image before applying **Blur** in the geometry graph. In shader graphs **Blur** passes its input through. |
 | A coordinate space | Use **model** or **object** for mesh-local values. In shaders, **Position**, **Normal**, **Surface Tangent** and **Surface Bitangent** also support **world**. In geometry graphs, use **Transform Matrix** to change spaces. |
 | A view direction | Supply **Facing Ratio** with a surface normal and view direction in the same space. |
 
 ## Library coverage
 
 Only geometry graphs can evaluate **Adjacent**, **Boundary**, **Convert Domain**, **Curvature**, **Edge Loop**, **Edge Ring**, **Element Index**, **Linked** and **Selection Attribute**. These operations need mesh elements.
+Volumes support the inputs listed under [voxel fields](/MeshEditor/manual/modeling/fields/#voxel-fields).
 
 - For reflection, transmission and emission sockets, see [custom surface shading](/MeshEditor/manual/rendering/materials/shader-graphs/#custom-reflection-transmission-and-emission).
+- For fog, smoke and fire, see [MaterialX volume nodes](/MeshEditor/manual/rendering/materials/volumes/#materialx-volume-nodes).
 - For **Document Image** and operations on whole images or text, see [image and text nodes](/MeshEditor/manual/models/#image-and-text-nodes).
 
 ## In this section

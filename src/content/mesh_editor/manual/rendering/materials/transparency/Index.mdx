@@ -8,7 +8,7 @@ Alpha controls coverage. Transmission controls how light passes through the cove
 
 ## Alpha modes
 
-In **glTF PBR**, **Alpha**, its selected texture channel and vertex alpha multiply together.
+In **glTF PBR**, **Alpha**, its selected texture channel and the [mesh opacity](/MeshEditor/manual/modeling/uvs/#mesh-colors) multiply together.
 To cut holes in a leaf card, assign the leaf image to both **Base Color** and **Alpha**.
 Under **Alpha → Mapping**, choose the alpha channel and turn off **sRGB**.
 Set **Alpha Mode** to **Mask** and adjust **Alpha Cutoff** until only the leaf remains.
@@ -61,6 +61,8 @@ In raster shading, **Real transmission** uses a screen image of the scene behind
 
 In **File → Examples → RayTracingGlass.gltf**, **Clear glass** (left) shows the checkerboard.
 **Green absorption** (center) tints the tiles. **Frosted glass** (right) softens their edges with higher roughness.
+
+To fill the inside with fog, link a [volume](/MeshEditor/manual/rendering/materials/volumes/). It replaces the attenuation and transmission color.
 
 ## Diffuse transmission
 

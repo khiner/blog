@@ -9,7 +9,7 @@ The **Object tree** in **Scene controls → Scene** lists objects by hierarchy. 
 ## Object types
 
 In Object mode, open **Add** in the viewport header.
-Choose a primitive under **Mesh** or another object type directly from **Add**.
+Choose a primitive under **Mesh**, a volume under **Volume** or another object type directly from **Add**.
 Move the pointer to position the new object and click to confirm.
 To add an object without starting a move, use **Add** inside a scene in [Nodes](/MeshEditor/manual/scenes/networks/).
 
@@ -17,6 +17,7 @@ To add an object without starting a move, use **Add** inside a scene in [Nodes](
 | --- | --- |
 | Mesh primitive | Start with a plane, circle, cube, UV sphere, ico sphere, quad sphere, torus, cylinder, cone or capsule. Open its geometry graph to edit the generator. |
 | **Points**, **Curve** | Start a point cloud or a curve from the **Mesh** submenu. Edit the generator in **Nodes**. |
+| [Volume](/MeshEditor/manual/modeling/volumes/) | Add a box of fog or import an OpenVDB file from the **Volume** submenu. |
 | Empty | Group other objects under a transform with no surface. |
 | [Armature](/MeshEditor/manual/animation/rigging/) | Add bones in Edit mode and pose them in Pose mode. |
 | [Camera](/MeshEditor/manual/rendering/cameras/) | Sets the viewpoint and projection for a render. Choose **Properties → Camera → Look through** to see the camera view. |
@@ -32,7 +33,7 @@ In the viewport, **Ctrl+Shift+E** adds an empty, **Ctrl+Shift+A** an armature, *
 
 Click an **Object tree** row to select it. **Shift**-click another row to select the range.
 A dim highlight marks parents of selected objects. A colored type label marks the active row.
-**Properties** shows vertex, edge and face counts for meshes and the bone count for armatures.
+**Properties** shows vertex, edge and face counts for meshes, a table of grids for volumes and the bone count for armatures.
 
 ## Visibility
 

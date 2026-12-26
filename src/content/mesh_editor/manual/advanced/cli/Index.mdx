@@ -8,7 +8,7 @@ Run `./build/MeshEditor [scene] [options]`. Omit the path to open the default sc
 Use `./build/MeshEditor --help` to list options for your build.
 
 - To open a project, pass a project folder or a `.project` or `.actions` archive.
-- glTF (`.gltf`, `.glb`), USD (`.usd`, `.usda`, `.usdc`, `.usdz`), MaterialX (`.mtlx`), OBJ and PLY files import into an empty scene.
+- glTF (`.gltf`, `.glb`), USD (`.usd`, `.usda`, `.usdc`, `.usdz`), OpenVDB (`.vdb`), MaterialX (`.mtlx`), OBJ and PLY files import into an empty scene.
 - An image starts [mesh generation](/MeshEditor/manual/modeling/nodes/models/#make-a-textured-object) and requires the image-to-mesh model.
 
 ## Startup
@@ -42,7 +42,7 @@ Otherwise it uses **Material Preview**. A selected camera output defaults to **R
 | `--shading MODE` | Choose `wireframe`, `solid`, `preview` or `rendered`. |
 | `--xray` | Enable X-ray in the chosen shading mode. |
 | `--overlays`, `--no-overlays` | Show or hide editor guides and selection markings, including during benchmarks. |
-| `--display LIST` | In headless mode, use `--overlays` and a comma-separated list of `vertex-normals`, `face-normals`, `bounds` and `tet-wireframe`. |
+| `--display LIST` | In headless mode, use `--overlays` and a comma-separated list of `vertex-normals`, `face-normals`, `bounds`, `tet-wireframe`, `volume-bounds`, `volume-bricks` and `volume-slice`. `volume-slice` works without `--overlays` but needs `--shading solid`. |
 | `--edit ELEMENT` | Select all mesh objects in the document and enter Edit mode with `vertex`, `edge` or `face` selection. |
 | `--select-all` | Select all objects in Object mode or all elements in Edit mode. |
 | `--lod-error PIXELS` | Set the screen-space error budget for mesh simplification. Use 0 for full detail. Ray tracing in Material Preview or Rendered forces 0. |

@@ -1,0 +1,204 @@
+---
+path: /MeshEditor/manual/modeling/nodes/volumes/
+title: "Volume nodes"
+navTitle: "Volumes"
+navOrder: 7
+---
+
+These nodes are under **Add → Volumes** in a geometry graph.
+They create [volumes](/MeshEditor/manual/modeling/volumes/), convert them to and from meshes and points, and edit their grids.
+
+**Object Info**, **Capture**, **Store Named Attribute**, **Join** and **Instance On Points** also accept volumes.
+For a node that needs polygons, connect **Volume To Mesh** first.
+
+## Shared settings
+
+**Grid** is the name of the grid to use. If it is blank, the nodes under [Grid edits](#grid-edits) change every suitable grid and other nodes use the first suitable one.
+
+**Voxel Size** is the width of a voxel in the object's local space. Zero puts 64 voxels along the longest side.
+Halving it resolves finer detail but can take eight times the memory. If a node reports that its result is too large, increase it.
+
+## Volume sources
+
+<h3 id="volumebox">Volume Box</h3>
+
+Fills a box with fog in the grid `density`.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Density** | `Float` field | Density of each voxel, initially 1. A linked field is evaluated at the voxel centers. |
+| **Min**, **Max** | `Vector` | Opposite corners of the box. The defaults are −1 and 1 on every axis. |
+| **Voxel Size** | `Float` | Width of a voxel. Defaults to 0. |
+
+**Output** · Volume (`Geometry`)
+
+<h3 id="meshtovolume">Mesh To Volume</h3>
+
+Fills a closed mesh with fog or stores the distance to its surface. Overlapping parts of the mesh merge.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Mesh** | `Geometry` | Closed polygon mesh. |
+| **Voxel Size** | `Float` | Width of a voxel. Defaults to 0. |
+| **Density** | `Float` | Density of the fog away from its edge. Defaults to 1. |
+| **Falloff** | `Float` | Distance from the surface over which the density rises from zero. Defaults to 0.1 meters. |
+
+| Property | Description |
+| --- | --- |
+| **Type** | **Fog** (default) writes the grid `density`. **Level Set** writes the grid `surface` and ignores **Density** and **Falloff**. |
+
+**Output** · Volume (`Geometry`)
+
+<h3 id="pointstovolume">Points To Volume</h3>
+
+Fills a sphere around each point with fog or stores the distance to the spheres' combined surface. The radius of a point is the radius of its sphere.
+The settings match **Mesh To Volume**, with **Points** in place of **Mesh**. To use the vertices of a mesh, add **Mesh To Points** first.
+
+**Output** · Volume (`Geometry`)
+
+## Conversion
+
+<h3 id="volumetomesh">Volume To Mesh</h3>
+
+Makes a closed surface where a grid crosses a value, with about one quad per voxel.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Volume** | `Geometry` | Volume to read. |
+| **Threshold** | `Float` | Values above this are inside. Defaults to 0.1. The surface of a level set is always at zero. |
+
+| Property | Description |
+| --- | --- |
+| **Grid** | Grid of numbers to read. |
+
+**Output** · Mesh (`Geometry`)
+
+To make a surface directly from a field, use [Level Set](/MeshEditor/manual/modeling/nodes/sources/#levelset).
+
+<h3 id="volumetopoints">Volume To Points</h3>
+
+Places points inside a volume. Connect them to **Instance On Points** to scatter objects through a cloud.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Volume** | `Geometry` | Volume to read. |
+| **Density** | `Float` | In **Random** mode, points per cubic meter where the grid's value is 1. Defaults to 100. A level set counts as 1 inside. |
+| **Seed** | `Integer` | Varies the random points. |
+| **Spacing** | `Float` | In **Grid** mode, distance between points. Defaults to 0.1 meters. |
+| **Threshold** | `Float` | In **Grid** mode, points appear where values are above this or inside a level set. Defaults to 0.1. |
+| **Radius** | `Float` | Radius of each point. Defaults to 0.02 meters. |
+
+| Property | Description |
+| --- | --- |
+| **Mode** | **Random** (default) follows the density. **Grid** spaces points evenly. |
+| **Grid** | Grid of numbers to read. |
+
+**Output** · Points (`Geometry`)
+
+## Grid edits
+
+Each of these nodes takes a **Volume**, edits the grids chosen with **Grid** and outputs the **Volume**.
+
+<h3 id="resamplevolume">Resample Volume</h3>
+
+Stores grids with another **Voxel Size**. Larger voxels hold the mean of the values they cover.
+Before adding fine noise to a cloud, use this node to make its voxels smaller than the noise.
+
+<h3 id="smoothvolume">Smooth Volume</h3>
+
+Averages the values around each voxel, with more weight on nearer ones. On a level set, this rounds edges and corners.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Radius** | `Float` | Distance to average over along each axis. Defaults to 0.1 meters. A radius below the voxel size changes nothing. |
+
+<h3 id="clipvolume">Clip Volume</h3>
+
+Removes the part of a volume outside a box.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Min**, **Max** | `Vector` | Opposite corners of the box. The defaults are −1 and 1 on every axis. |
+| **Invert** | `Boolean` | Removes the part inside the box instead. |
+
+<h3 id="activatevoxels">Activate Voxels</h3>
+
+Activates the voxels up to **Voxels** (Integer, 1) away from active ones along each axis. Their values stay the same.
+Fields are evaluated only at active voxels, so use this node before adding noise that extends past the edge of a cloud.
+
+<h3 id="deactivatevoxels">Deactivate Voxels</h3>
+
+Deactivates voxels within **Tolerance** (Float, 0) of the background value and sets them to that value.
+Use a small tolerance to remove nearly empty fog.
+
+<h3 id="advectvolume">Advect Volume</h3>
+
+Moves grids along a velocity grid of the same volume.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Time** | `Float` | Seconds to move. Defaults to 0.1. A negative time moves against the velocity. |
+| **Steps** | `Integer` | Number of equal steps in time. Defaults to 1. More steps follow curved paths more closely. |
+
+| Property | Description |
+| --- | --- |
+| **Grid** | Grid to move. |
+| **Velocity** | Grid of vectors in meters per second. If it is blank, the node reads `velocity` or `vel`. |
+
+<h3 id="offsetlevelset">Offset Level Set</h3>
+
+Moves the surface of a level set outward by **Distance** (Float, 0.1 meters). A negative distance moves it inward.
+
+## Combination and derivatives
+
+<h3 id="combinevolumes">Combine Volumes</h3>
+
+Combines a grid of one volume with a grid of another. The result replaces the grid of **Volume 1**.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Volume 1** | `Geometry` | Volume to change. |
+| **Volume 2** | `Geometry` | Volume to read. |
+
+| Property | Description |
+| --- | --- |
+| **Operation** | **Union** (default), **Intersection** and **Difference** combine two level sets. **Add**, **Subtract**, **Multiply**, **Minimum** and **Maximum** apply to the values of any two grids of numbers or vectors. |
+| **Grid** | Grid of **Volume 1** to replace. |
+| **Other Grid** | Grid of **Volume 2** to read. If it is blank, the node uses the grid with the same name as the first, or else the first suitable one. |
+
+**Output** · Volume (`Geometry`)
+
+<h3 id="differentiatevolume">Differentiate Volume</h3>
+
+Stores a derivative of a grid as a new grid.
+
+| Operation | Reads | Result |
+| --- | --- | --- |
+| **Gradient** (default) | Numbers | Vectors toward increasing values. On a level set, they point away from the surface. |
+| **Divergence** | Vectors | Numbers, positive where a flow spreads out. |
+| **Curl** | Vectors | Vectors along the axis of rotation of a flow. |
+| **Laplacian** | Either | Difference between each value and those around it. |
+
+Results are per meter, or per square meter for **Laplacian**.
+**Grid** is the grid to read. **Name** is the grid to write. If it is blank, the new grid is named after the operation, as in `gradient`.
+
+**Output** · Volume (`Geometry`)
+
+<h3 id="samplevolume">Sample Volume</h3>
+
+Reads a grid at each element of a mesh, a point cloud or another volume and stores the values as an attribute.
+For example, store the temperature of a fire on a mesh and read it in the material with **Geometric Property**.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Geometry** | `Geometry` | Elements that receive the values. |
+| **Volume** | `Geometry` | Volume to read. |
+| **Position** | `Vector` field | Where to read, in local coordinates. Unlinked, each element reads at its own position. |
+
+| Property | Description |
+| --- | --- |
+| **Grid** | Grid to read. |
+| **Name** | Attribute to write. If it is blank, the attribute has the grid's name. |
+| **Domain** | Elements that store the values, initially **Vertex**. Use **Voxel** if **Geometry** is a volume. |
+
+**Output** · Geometry

@@ -1,7 +1,7 @@
 ---
 path: /MeshEditor/manual/rendering/materials/preview/
 title: "Material preview"
-navOrder: 4
+navOrder: 5
 ---
 
 **Material Preview** shows the mesh under studio lighting by default.
@@ -23,6 +23,8 @@ Choose **Shape** to inspect different features of the same finish.
 | **Shader Ball** | Reflections across changes of curvature. |
 | **Cloth** | Sheen on folds and grazing angles. |
 | **Fluid** | Refraction and absorption through varying thickness. |
+
+**Sphere**, **Cube** and **Fluid** are closed, so they also show a linked [volume](/MeshEditor/manual/rendering/materials/volumes/).
 
 Enable **World** to add the active scene's image light and visible domes to the preview lighting.
 Select a [shader operation](/MeshEditor/manual/rendering/materials/shader-graphs/#preview-and-rendering) to inspect its first output on the same shape.
@@ -47,18 +49,18 @@ Channels include shader graph results and bypass exposure and tone mapping.
 | Property | Description |
 | --- | --- |
 | **None** | Displays the lit material. |
-| **Texture Coordinates 0** | U and V of the first texture coordinate set, displayed as red and green. |
-| **Texture Coordinates 1** | U and V of the second texture coordinate set, displayed as red and green. |
+| **Texture Coordinates 0** | U and V of the UV map `st`, displayed as red and green. |
+| **Texture Coordinates 1** | U and V of the UV map `st1`, displayed as red and green. |
 | **Normal Texture** | Tangent-space direction supplied by the normal map or the shader graph. |
 | **Geometry Normal** | Surface normal before the normal map is applied. |
 | **Geometry Tangent** | Surface direction along the texture’s U axis. |
 | **Geometry Bitangent** | Surface direction perpendicular to the tangent and normal, along the texture’s V axis. |
 | **Geometry Tangent W** | Handedness of the tangent frame. Opposite signs appear black and white. |
 | **Shading Normal** | Surface normal used for lighting after applying the normal map. |
-| **Alpha** | Opaque areas appear white. Mask shows white or holes. Blend shows the combined material, texture and vertex alpha. |
+| **Alpha** | Opaque areas appear white. Mask shows white or holes. Blend shows the combined alpha of the material, texture and mesh. |
 | **Occlusion** | Ambient occlusion from the material. Darker areas receive less indirect light. |
 | **Emissive** | Color emitted by the surface. |
-| **Base Color** | Base RGB after applying vertex color, before lighting. |
+| **Base Color** | Base RGB after applying the mesh color, before lighting. |
 | **Metallic** | Metallic fraction. White is fully metallic. |
 | **Roughness** | Base surface roughness. White is the roughest surface. |
 

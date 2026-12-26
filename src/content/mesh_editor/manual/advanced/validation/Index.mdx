@@ -51,6 +51,11 @@ If that directory contains `python/bin/python3.13`, building `MeshEditorUsdTest`
 Stages that require the MaterialX plug-in use Blender’s OpenUSD.
 `script/Test` includes the USD suite when the build has a `usd-oracle/` directory.
 
+### Volume reference data
+
+Run `./build/tests/MeshEditorGeometryTest "volumes*"` to compare `.vdb` files, grid edits and conversions with OpenVDB and NumPy.
+The test runs `script/VdbOracle.py` with the OpenVDB library in the same Blender directory as the USD tests.
+
 ### Metal pipeline cache
 
 Shading variants compile in the background on first use and have separate Metal archives.

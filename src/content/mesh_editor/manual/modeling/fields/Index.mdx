@@ -4,7 +4,7 @@ title: "Fields and attributes"
 navOrder: 9
 ---
 
-A field supplies a value for each vertex, edge, face or face corner. The kind of element it uses is its *domain*. A literal supplies the same value everywhere.
+A field supplies a value for each vertex, edge, face, face corner or [voxel](/MeshEditor/manual/modeling/volumes/). The kind of element it uses is its *domain*. A literal supplies the same value everywhere.
 
 ## Captured fields
 
@@ -14,7 +14,7 @@ A field supplies a value for each vertex, edge, face or face corner. The kind of
 
 | Node | Use |
 | --- | --- |
-| **Store Named Attribute** | Writes a field on the chosen domain, replacing any attribute with the same name. Use a name of 1–63 bytes beginning with a character other than a period. **Geometric Property** (`geompropvalue`) reads it by name and type or supplies a default if it is missing. |
+| **Store Named Attribute** | Writes a field on the chosen domain, replacing any attribute with the same name. Use a name of 1–63 bytes beginning with a character other than a period. On a volume, the attribute is a grid. **Geometric Property** (`geompropvalue`) reads it by name and type or supplies a default if it is missing. |
 | **Store Selection** | Saves the selection as a named Boolean attribute. Read it later with **Geometric Property** set to Boolean and connect it to a **Selection** input. If you subdivide a selected face, the new faces are also selected in the stored attribute. |
 
 ### Imported sets and generated attributes
@@ -27,6 +27,10 @@ To select a face subset, enter its name in **Geometric Property** and connect th
 
 To control subdivision, write [crease and hole attributes](/MeshEditor/manual/modeling/surface-refinement/#creases-and-holes) on the cage.
 
+### UV and color attributes
+
+[UV maps](/MeshEditor/manual/modeling/uvs/#uv-maps) (`st`, `st1`) and [mesh colors](/MeshEditor/manual/modeling/uvs/#mesh-colors) (`displayColor`, `displayOpacity`) are also named attributes.
+
 ## Attribute domains
 
 **Convert Domain** converts a field from its source domain to another. For selections, **Any** requires one selected contributor and **All** requires every contributor. Numeric reductions include mean, minimum and maximum.
@@ -34,6 +38,16 @@ To control subdivision, write [crease and hole attributes](/MeshEditor/manual/mo
 A field connected to another domain converts automatically. Numeric values are averaged. A face selection includes every edge and vertex it touches. An edge selection includes every vertex it touches, but includes a face only when all its edges are selected. Use **Convert Domain** to choose a different rule.
 
 Keep UVs on the face-corner domain when faces sharing a vertex need different coordinates along a seam.
+
+### Voxel fields
+
+Volumes have only the **Voxel** domain. A field stored on it becomes a grid, with a value for the center of every active voxel.
+
+- **Position** gives the voxel's center in local coordinates. **Geometric Property** reads a grid by name.
+- **Frame**, **Time**, math and noise also work. Fields that need mesh elements, such as **Normal** or UVs, don't.
+- A new grid covers the voxels of the grids its field reads, or every active voxel of the volume if it reads none.
+
+For example, to break up a cloud, read `density` with **Geometric Property**, multiply it by **Noise 3D** and store the product as `density`.
 
 ## Selection fields
 
@@ -59,11 +73,11 @@ Keep UVs on the face-corner domain when faces sharing a vertex need different co
 
 ## Image baking
 
-**Bake** turns a field or constant into an image using the mesh’s [UV layout](/MeshEditor/manual/modeling/uvs/#uv-sets). Select the node in the mesh's geometry graph to preview the result in **Properties → Image**. Connect its output to an **Image** node to sample it elsewhere in the graph.
+**Bake** turns a field or constant into an image using the mesh’s [UV layout](/MeshEditor/manual/modeling/uvs/#uv-maps). Select the node in the mesh's geometry graph to preview the result in **Properties → Image**. Connect its output to an **Image** node to sample it elsewhere in the graph.
 
 | Setting | Effect |
 | --- | --- |
-| **UV set** | Chooses the mesh coordinates for the bake (0–3). Keep UV islands separate if their faces need different values in the image. Overlapping faces share pixels. |
+| **UV map** | Name of the UV map for the bake, initially `st`. Keep UV islands separate if their faces need different values in the image. Overlapping faces share pixels. |
 | **Width**, **Height** | Image size in pixels. Each dimension accepts 1–16,384 in the inspector. |
 | **Margin** | Distance in pixels to extend the nearest surface value past the island boundary (0–4,096). Leave room between islands for the margin. Pixels outside it stay at zero. |
 

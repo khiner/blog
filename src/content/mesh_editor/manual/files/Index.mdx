@@ -8,7 +8,7 @@ navOrder: 10
 **File → Open** replaces the current document with a saved project.
 
 You can also drag files from Finder onto the MeshEditor window.
-OBJ, PLY, glTF, GLB, USD and MaterialX files import into the current document.
+OBJ, PLY, glTF, GLB, USD, OpenVDB and MaterialX files import into the current document.
 Dropping an image starts **Mesh from image**, which requires the `trellis2-4b` model.
 To use the image as a texture, choose **Add → Image** in the document graph.
 
@@ -20,6 +20,7 @@ Use **File → Import → RealImpact** for a measured dataset folder.
 | OBJ, PLY | A mesh with materials or colors from the file. |
 | [glTF, GLB](/MeshEditor/manual/files/gltf/) | **File → Save glTF** exports the scenes with the results of your mesh edits. |
 | [USD](/MeshEditor/manual/files/usd/) | Import a stage or package. **File → Save USD** exports the active scene and animation, including variants, materials and camera outputs. |
+| [OpenVDB](/MeshEditor/manual/modeling/volumes/) (`.vdb`) | Import fog, smoke and level sets, including numbered sequences. **File → Save USD** writes edited volumes to new `.vdb` files. |
 | RealImpact | Measured geometry, strike locations and available microphone recordings. |
 | MaterialX (`.mtlx`) | Import materials or [export a material graph](#materialx) at the current frame. |
 | Images | In **Nodes → Document**, choose **Add → Image** for a [texture](/MeshEditor/manual/rendering/textures/). With the optional model installed, **File → Import → Mesh from image** [generates a textured object](/MeshEditor/manual/modeling/nodes/models/). |
@@ -27,7 +28,7 @@ Use **File → Import → RealImpact** for a measured dataset folder.
 
 ## External files
 
-Keep the original meshes, samples and textures available.
+Keep the original meshes, volumes, samples and textures available.
 MeshEditor stores their paths relative to the repository or as absolute paths.
 An `asset:/` path points to data generated and stored in the project.
 

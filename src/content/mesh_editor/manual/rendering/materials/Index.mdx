@@ -4,7 +4,7 @@ title: "Materials"
 navOrder: 4
 ---
 
-A material defines how a surface responds to light.
+A material defines how a surface or a volume responds to light.
 Select a mesh to assign a material, or select the material to edit it everywhere it appears.
 
 Edit the material fields directly or use a [shader graph](/MeshEditor/manual/rendering/materials/shader-graphs/) to vary them across the surface.
@@ -18,6 +18,7 @@ Select the material and choose **Surface** in **Properties**.
 | **glTF PBR** | Control metallic and roughness values, alpha mode, transmission, volume and surface layers. |
 | **OpenPBR** | Edit coat and fuzz independently, add subsurface scattering or tint transmitted light. |
 | **USD Preview Surface** | Choose a metallic or RGB specular workflow and control how opacity affects reflections. |
+| **None** | Show only the [volume](/MeshEditor/manual/rendering/materials/volumes/) inside the mesh. |
 
 Expand a property group and check **Advanced** for additional controls.
 **Texture** under a value selects an image for that specific input.
@@ -32,6 +33,7 @@ If **Surface** itself is hidden, inspect the [custom BSDF and EDF connections](/
 - [Base surface](/MeshEditor/manual/rendering/materials/surface/) — base color, metallic, roughness, specular reflection, normal maps and emission.
 - [Surface layers](/MeshEditor/manual/rendering/materials/layers/) — clearcoat, sheen, anisotropy and iridescence.
 - [Transparency and transmission](/MeshEditor/manual/rendering/materials/transparency/) — alpha modes, refraction, volume absorption and diffuse transmission.
+- [Volume materials](/MeshEditor/manual/rendering/materials/volumes/) — fog, smoke, fire and cloudy glass.
 
 Use [displacement](/MeshEditor/manual/rendering/materials/shader-graphs/#displacement) to move vertices with a height or vector field.
 

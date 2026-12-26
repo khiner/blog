@@ -40,7 +40,7 @@ The object fits a cube one unit on a side, centered at the origin with +Y up.
 
 <h3 id="meshfromimage">Mesh From Image</h3>
 
-Use this node to handle cleanup and UV layout yourself. Supply one **Image** and a **Seed** (Integer, 0). **Geometry** outputs triangles with vertex colors and, when available, Float vertex attributes `metallic` and `roughness`.
+Use this node to handle cleanup and UV layout yourself. Supply one **Image** and a **Seed** (Integer, 0). **Geometry** outputs triangles with a color per vertex and, when available, Float vertex attributes `metallic` and `roughness`.
 
 <h3 id="scenefromimages">Scene From Images</h3>
 
@@ -59,7 +59,7 @@ The **Cameras** input and output use one vertex at each camera center. Supply bo
 - `rotation` is a 4D Vector quaternion in X, Y, Z, W order. The camera looks along local −Z with +Y up.
 - `fov` is the vertical field of view in radians (Float). Each source image’s aspect ratio determines the horizontal field of view.
 
-**Geometry** outputs triangles with vertex colors and UV set 0. Each view has its own triangles, so surfaces can overlap. All views share the same UV square.
+**Geometry** outputs triangles with a color per vertex and the UV map `st`. Each view has its own triangles, so surfaces can overlap. All views share the same UV square.
 
 Expect gaps behind foreground objects. Triangles stop at invalid depths or where the farthest sample is more than 4% deeper than the nearest.
 
@@ -91,11 +91,11 @@ The `part` attribute exists only once the model finishes. Until then, a node tha
 
 <h3 id="paint">Paint</h3>
 
-Select a mesh with faces. In the viewport header, choose **Object → Texture from Image...** and select a picture of the object. The command adds **Document Image** and **Paint** to the active mesh’s graph, inserting [Unwrap](/MeshEditor/manual/modeling/nodes/data/#unwrap) first if UV set 0 is missing.
+Select a mesh with faces. In the viewport header, choose **Object → Texture from Image...** and select a picture of the object. The command adds **Document Image** and **Paint** to the active mesh’s graph, inserting [Unwrap](/MeshEditor/manual/modeling/nodes/data/#unwrap) first if the mesh has no UV map named `st`.
 
 The picture should show the side of the mesh that faces +Z, with +Y up. Transparency cuts out the subject. For an opaque picture, macOS picks it.
 
-To add **Paint** directly, connect **Geometry** with UV set 0 and an **Image**. **Seed** (Integer, 0) varies the textures. The **Geometry** output keeps the shape and UVs and drops vertex colors. Without UV set 0, the node reports a missing attribute.
+To add **Paint** directly, connect **Geometry** with a UV map named `st` and an **Image**. **Seed** (Integer, 0) varies the textures. The **Geometry** output keeps the shape and UVs and drops mesh colors. Without `st`, the node reports a missing attribute.
 
 When the model finishes, it assigns a double-sided material with 2048 × 2048 base color and metallic-roughness textures, named after the object.
 A new result, such as one from another **Seed**, replaces that material and its images, so edits to the material are lost.

@@ -45,14 +45,15 @@ With **Bypass** on, the node outputs its input unchanged. A subgraph can be bypa
 | Node | Result |
 | --- | --- |
 | **Source** | The mesh's original geometry. A primitive generator supplies a mesh with editable dimensions. |
-| [Geometry Cache](/MeshEditor/manual/modeling/nodes/sources/#geometrycache) | A sample of an external USD source, with playback and retiming controls. |
+| [Geometry Cache](/MeshEditor/manual/modeling/nodes/sources/#geometrycache) | A sample of an external USD or OpenVDB source, with playback and retiming controls. |
 | [Curve and Points](/MeshEditor/manual/modeling/nodes/curves/) | A strand or a row of points. Sample the strand, sweep a tube or connect points into strands. |
-| **Object Info** | Another object's mesh in its local coordinates. A missing mesh or one shared with the current graph gives empty geometry. |
-| **Join** | Meshes combined in link order. Use **Merge** to weld coincident vertices. |
+| **Object Info** | Another object's mesh or volume in its local coordinates. A missing mesh or one shared with the current graph gives empty geometry. |
+| **Join** | Meshes combined in link order. Use **Merge** to weld coincident vertices. Volumes join with other volumes. |
 | **Boolean** | A union, difference or intersection of closed solids or coplanar regions. Use **Space** to place the starting mesh and connect cutters to **Mesh 2**. MeshEditor applies them in connection order. |
 | **Minkowski** | The sum or difference of two solids or planar regions. A sum sweeps one shape over the other. |
 | **Project** | Silhouette regions projected onto a plane along its normal. |
-| **Level Set** | A surface where a scalar field crosses a threshold inside a box. Decrease **Edge Length** for finer detail or enlarge the box if it clips the surface. |
+| **Level Set** | A surface where a scalar field crosses a threshold inside a box. Decrease **Voxel Size** for finer detail or enlarge the box if it clips the surface. |
+| [Volume nodes](/MeshEditor/manual/modeling/nodes/volumes/) | Fog and level sets made from a box, a mesh or points. Edit their grids or convert them to polygons. |
 
 An object reference cannot form a dependency cycle. [Boolean operands](/MeshEditor/manual/modeling/booleans/#operand-placement)
 

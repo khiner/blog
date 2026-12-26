@@ -52,6 +52,7 @@ The list shows the newest first and omits sessions open in another instance.
 
 MeshEditor keeps generated files under `working/assets/`. A project copy includes these files.
 Imported sources normally stay external. Keep them at their original locations when moving a project.
+Opening a project reads its [volume](/MeshEditor/manual/modeling/volumes/) files and computes edited voxels again.
 A [USD geometry cache](/MeshEditor/manual/modeling/nodes/sources/#geometrycache) may still read samples from a stage on disk.
 A [generated model result](/MeshEditor/manual/models/#results-and-history) gets its own history step and is saved with the project. Save after it appears to reopen the project at that step.
 Estimates such as depth and normals are computed again on opening, which needs the model installed.

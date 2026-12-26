@@ -159,12 +159,12 @@ A vertex keeps the same index until an edit renumbers it. A field based on that 
 
 ### Geometry Color
 
-Read the mesh’s color. Faces can have different colors on either side of a shared edge. Meshes made entirely of points or edges use vertex colors.
+Read the [mesh color](/MeshEditor/manual/modeling/uvs/#mesh-colors), which comes from the attributes `displayColor` and `displayOpacity`. Faces can have different colors on either side of a shared edge.
 
 <OperationPorts
   identifier="geomcolor"
   inputs={{
-    "Index": "Use 0 for the mesh color set. Other indices return zero.",
+    "Index": "Use 0 for the mesh color. Other indices return zero.",
   }}
   result="The color at the current point. A float output reads its red channel."
   fixedTypes={{
@@ -174,12 +174,12 @@ Read the mesh’s color. Faces can have different colors on either side of a sha
   rows={[
     ["float, color3, color4"],
   ]}
-  contexts="vertices or face corners according to color storage, UV bakes, shaded surfaces"
+  contexts="vertices, edges, faces, face corners, UV bakes, shaded surfaces"
 />
 
 ### Geometric Property
 
-Read an attribute by name. Match **Default** to the stored type. On a USD point instancer, a primvar can vary the material per placement.
+Read an attribute of a mesh or a grid of a volume by name. Match **Default** to the stored type. On a USD point instancer, a primvar can vary the material per placement.
 
 <OperationPorts
   identifier="geompropvalue"
@@ -187,14 +187,14 @@ Read an attribute by name. Match **Default** to the stored type. On a USD point 
     "Default": "The fallback value when the named attribute is absent.",
   }}
   properties={{
-    "Geomprop": "The name of the mesh attribute to read.",
+    "Geomprop": "The name of the attribute or grid to read.",
   }}
   result="The attribute value at the mesh element or shaded surface point. A missing attribute or a different storage type gives the supplied fallback."
   columns={["Default", "Output"]}
   rows={[
     ["boolean, integer, float, vector2, vector3, vector4, color3, color4", {"sameAs": "Default"}],
   ]}
-  contexts="vertices, edges, faces, face corners, UV bakes, shaded surfaces"
+  contexts="vertices, edges, faces, face corners, voxels, UV bakes, shaded surfaces, volumes"
 />
 
 ### Linked
@@ -254,18 +254,18 @@ Classify points relative to a plane defined by a point and normal.
 
 ### Position
 
-Read a point’s coordinates on the mesh.
+Read a point’s coordinates on a mesh or in a volume.
 
 <OperationPorts
   identifier="position"
   properties={{
     "Space": "Use object space to read the mesh-local position.",
   }}
-  result="The coordinates of the point on the mesh."
+  result="The coordinates of the point. In a volume, this is the center of the voxel."
   fixedTypes={{
     "Output": "vector3",
   }}
-  contexts="vertices, face corners, UV bakes, shaded surfaces"
+  contexts="vertices, face corners, voxels, UV bakes, shaded surfaces, volumes"
 >
 
 An object-local position stays the same when the whole object moves. A pattern sampled at that position moves with the object.
@@ -321,23 +321,12 @@ Read a surface tangent.
 
 ### Texture Coordinate
 
-Read a mesh UV set. Corners that share a vertex can have different UVs at a seam.
+Read a [UV map](/MeshEditor/manual/modeling/uvs/#uv-maps). Corners that share a vertex can have different UVs at a seam.
 
-<OperationPorts
-  identifier="texcoord"
-  inputs={{
-    "Index": "UV set to read, from 0 to 3. An unavailable set gives zero.",
-  }}
-  result="The UV coordinates at that point. A three-component output adds a zero Z coordinate."
-  fixedTypes={{
-    "Index": "integer",
-  }}
-  columns={["Output"]}
-  rows={[
-    ["vector2, vector3"],
-  ]}
-  contexts="face corners, UV bakes, image filters over 0–1 UV coordinates, shaded surfaces"
-/>
+**Texture Coordinate** in the **Add** menu creates a [Geometric Property](#geometric-property) node with a `vector2` output that reads `st`.
+To read another UV map, enter its name in **Geomprop**. A mesh without that map gives zero.
+
+In MaterialX files, `texcoord` reads a UV map by its index, which must be a constant. Import changes index 0 to `st`, 1 to `st1` and so on.
 
 ### UsdPrimvarReader
 

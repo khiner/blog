@@ -157,7 +157,7 @@ Repeat and offset an image across a surface.
 
 ### glTF texture nodes
 
-Each node samples a **File** image at **Texcoord** (Vector2, UV set 0). **Default** supplies a missing sample.
+Each node samples a **File** image at **Texcoord** (Vector2, the UV map `st`). **Default** supplies a missing sample.
 
 - Place the texture with **Pivot**, **Scale**, **Offset** (Vector2) and **Rotate** (degrees). Where available, **Operationorder** 0 applies scale, rotation and translation in that order. Value 1 reverses the order.
 - **Uaddressmode** and **Vaddressmode** set addressing on each axis. Choose constant, clamp, periodic or mirror.
@@ -179,7 +179,7 @@ Read RGB or individual channels from a USD texture. If green stores roughness, c
   identifier="UsdUVTexture"
   inputs={{
     "File": "Image to read.",
-    "St": "Sample coordinates. Defaults to UV set 0.",
+    "St": "Sample coordinates. Defaults to the UV map `st`.",
     "Fallback": "Color when the texture is unavailable, initially opaque black.",
     "Scale": "Multiplier per channel, initially 1.",
     "Bias": "Offset per channel after scaling, initially 0.",
@@ -244,7 +244,7 @@ Project an image along each axis and blend the three according to surface orient
 
 ### Blur
 
-Soften detail in an image or a field that uses one UV coordinate set. For a field that reads mesh geometry or combines several UV sets, [bake the field to an image](/MeshEditor/manual/modeling/fields/#image-baking) first. In a geometry graph a nonzero blur of an image or varying field has a preview in **Properties → Image**. In a shader graph the output passes through unchanged for any **Size**.
+Soften detail in an image or a field that uses one UV map. For a field that reads mesh geometry or combines several UV maps, [bake the field to an image](/MeshEditor/manual/modeling/fields/#image-baking) first. In a geometry graph a nonzero blur of an image or varying field has a preview in **Properties → Image**. In a shader graph the output passes through unchanged for any **Size**.
 
 <OperationPorts
   identifier="blur"

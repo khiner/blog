@@ -9,7 +9,7 @@ Connect a mesh to [**Geometry**](/MeshEditor/manual/modeling/nodes/#geometry-inp
 
 <h3 id="unwrap">Unwrap</h3>
 
-Unfolds all faces of **Geometry** into connected patches called *charts*. The **Geometry** output packs the charts into a unit square, replacing UV set 0.
+Unfolds all faces of **Geometry** into connected patches called *charts*. The **Geometry** output packs the charts into a unit square, replacing the UV map `st`.
 
 | Input | Type | Description |
 | --- | --- | --- |
@@ -70,18 +70,18 @@ Rearranges data among the corners of each selected face while keeping the vertic
 | Input | Type | Description |
 | --- | --- | --- |
 | **Selection** | `Boolean` field | Faces whose corner values will be rearranged. |
-| **UVSet** | `Integer` | UV coordinate set to edit when **Attribute** is **UVs**. |
 
 | Property | Description |
 | --- | --- |
 | **Attribute** | Face-corner data to rearrange, either UV coordinates or colors. |
+| **UV map** | Name of the UV map to edit when **Attribute** is **UVs**. Defaults to `st`. |
 | **Cycle** | **Forward** and **Backward** shift values by one corner. **Reverse** reverses their order. |
 
 **Output** · Geometry
 
 <h3 id="storenamedattribute">Store Named Attribute</h3>
 
-Writes a named attribute on the input mesh. An existing attribute with the same name is replaced.
+Writes a named attribute on the input geometry, replacing any attribute with the same name. On a volume, it writes a grid.
 
 | Input | Type | Description |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ Writes a named attribute on the input mesh. An existing attribute with the same 
 | Property | Description |
 | --- | --- |
 | **Name** | Name used by subsequent nodes to read the attribute. |
-| **Domain** | **Vertex**, **Edge** and **Face** store one value per element of that kind. **Corner** stores a separate value for each occurrence of a vertex on a face, so adjoining faces can differ at a seam. |
+| **Domain** | **Vertex**, **Edge** and **Face** store one value per element of that kind. **Corner** stores a separate value for each occurrence of a vertex on a face, so adjoining faces can differ at a seam. **Voxel** stores one value per active voxel of a [volume](/MeshEditor/manual/modeling/fields/#voxel-fields). |
 
 **Output** · Geometry
 
@@ -104,7 +104,7 @@ Evaluates a field at this point in the geometry graph. Add it from **Add → Att
 
 | Property | Description |
 | --- | --- |
-| **Domain** | Elements on which to evaluate **Value**. The choices are **Vertex** (default), **Edge**, **Face** and **Corner**. A field from another domain is converted to the selected domain. |
+| **Domain** | Elements on which to evaluate **Value**. The choices are **Vertex** (default), **Edge**, **Face**, **Corner** and, for volumes, **Voxel**. A field from another domain is converted to the selected domain. |
 
 | Output | Description |
 | --- | --- |
@@ -136,10 +136,13 @@ Writes a field to an image using the input mesh’s UV layout. [Image baking](/M
 | Input | Type | Description |
 | --- | --- | --- |
 | **Value** | field of `Float`, `2D Vector`, `Vector`, `4D Vector`, `Color` or `Color with Alpha` | Value or field sampled at the mesh surface. |
-| **Uv Set** | `Integer` | Texture coordinates that place the faces in the output image. In Properties, **UV set** defaults to 0 and accepts 0–3. |
 | **Width** | `Integer` | Horizontal size in pixels (default 1,024). |
 | **Height** | `Integer` | Vertical size in pixels (default 1,024). |
 | **Margin** | `Integer` | Distance in pixels to extend values beyond the UV islands (default 16). Pixels outside the margin remain zero. |
+
+| Property | Description |
+| --- | --- |
+| **UV map** | Name of the UV map that places the faces in the output image. Defaults to `st`. |
 
 **Output** · Image
 

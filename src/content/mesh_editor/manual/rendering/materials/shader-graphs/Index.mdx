@@ -1,7 +1,7 @@
 ---
 path: /MeshEditor/manual/rendering/materials/shader-graphs/
 title: "Shader graphs"
-navOrder: 5
+navOrder: 6
 ---
 
 Use a shader graph to vary a material across a surface or over time.
@@ -65,7 +65,7 @@ Use floats for weights and distances and three-component colors for tints.
 A single number linked to a color supplies all three RGB channels.
 For a tangent-space RGB normal map, turn off **sRGB** and remap each channel from 0–1 to the range −1 to 1.
 A flat normal is (0, 0, 1).
-Connect opacity separately from base RGB. Vertex colors still multiply the graph’s RGB and alpha values.
+Connect opacity separately from base RGB. [Mesh colors](/MeshEditor/manual/modeling/uvs/#mesh-colors) still multiply the graph’s RGB and alpha values unless you turn them off in the material.
 In glTF PBR, choose **Mask** or **Blend** to see an alpha pattern.
 
 glTF PBR also accepts `thickness`, `anisotropy_rotation` in radians, `diffuse_transmission` and `diffuse_transmission_color`.
@@ -97,6 +97,12 @@ Connect it to the top of a **Layer** with an anisotropic volume distribution (**
 Connect the resulting BSDF to the surface.
 Increase green and blue absorption. Thicker areas take on a stronger red tint.
 
+This **VDF** belongs to the glass layer. For the space inside the whole mesh, use **Volume**.
+
+## Volume
+
+Connect a volume node to **Volume** to fill a closed mesh or a volume object with fog, smoke or fire. [Volume materials](/MeshEditor/manual/rendering/materials/volumes/)
+
 ## Displacement
 
 Displacement moves vertices after subdivision and skinning.
@@ -106,7 +112,7 @@ For fine relief, give the mesh enough vertices to resolve the pattern.
 | Input | Effect |
 | --- | --- |
 | **Displacement** | Signed distance along each vertex normal in object space. Positive values push outward. |
-| **Tangent offset** | Two offsets along the surface directions of the first UV set, measured in UV units. |
+| **Tangent offset** | Two offsets along the surface directions of the first UV map, measured in UV units. |
 | **Displacement scale** | Multiplies the offset. The default is 1. Zero restores the original shape and a negative scale reverses the offset. |
 
 Link a float for height alone or a `vector3` for offsets along the surface (X, Y) and height (Z).
@@ -121,12 +127,13 @@ The outline becomes round while the blue sphere keeps its relief.
 ## Preview and rendering
 
 Select the material or **Surface** to inspect the lit [preview shape](/MeshEditor/manual/rendering/materials/preview/#properties-preview).
+A Standard Volume or another volume node previews the whole material.
 Select an operation with a scalar, color or vector as its first output to inspect that value without lighting.
 Scalars appear in grayscale. Colors and vectors use the first three components as RGB. A two-component vector has zero blue.
 The preview shape has its own geometry.
 Check named attributes and per-instance values on the object in the viewport.
 
-A shader can read position, directions, vertex colors, UV sets, named attributes and time.
+A shader can read position, directions, mesh colors, UV maps, named attributes and time.
 Store fields that depend on mesh connectivity as named attributes in the geometry graph. Read them with **Geometric Property**.
 **Geometric Property** can also read USD point instancer primvars to vary color across instances sharing a material.
 [Geometric Property](/MeshEditor/manual/modeling/materialx/geometry/#geompropvalue) · [Field domains](/MeshEditor/manual/modeling/fields/#attribute-domains)

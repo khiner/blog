@@ -4,7 +4,7 @@ title: "Image textures and samplers"
 navOrder: 6
 ---
 
-A texture slot connects an image to a material property. Slots can share an image and use different UV sets and transforms.
+A texture slot connects an image to a material property. Slots can share an image and use different UV maps and transforms.
 
 ## Texture assignment
 
@@ -78,7 +78,7 @@ Use the keyframe controls beside these fields to animate the mapping.
 | Property | Description |
 | --- | --- |
 | **Texture** | Document texture used by this slot. With **None**, only the material factor applies. |
-| **UV set** | Mesh texture coordinate set used by this slot, from 0 to 3. A shader graph can read additional UV attributes by name. |
+| **UV map** | Name of the [UV map](/MeshEditor/manual/modeling/uvs/#uv-maps) used by this slot, initially `st`. |
 | **UV offset** | Translation in U and V, applied after scale and rotation. |
 | **UV scale** | Multiplier on each coordinate. With **Repeat** wrapping, a scale of 4 tiles the image four times along that axis. |
 | **UV rotation** | Counterclockwise angle of the coordinates in degrees, about the UV origin. |
