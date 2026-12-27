@@ -4,21 +4,21 @@ title: "Geometry models"
 navOrder: 6
 ---
 
-Use **Object From Image** to model one subject from all sides. Use **Scene From Images** to reconstruct visible surfaces, such as the walls of a room in overlapping photos.
+Use **Image to Object** to model one subject from all sides. Use **Images to Scene** to reconstruct visible surfaces, such as the walls of a room in overlapping photos.
 
 [Install the models](/MeshEditor/manual/models/) for the nodes you need.
 
 | Operation | Models to install | Add menu group |
 | --- | --- | --- |
-| **Mesh From Image**, **Object From Image** | `trellis2-4b` | Generators |
-| **Paint** | `trellis2-4b` | Attributes |
-| **Paint From Text** | `flux2-klein-4b` and `trellis2-4b` | Attributes |
-| **Scene From Images** | `depth-anything-3`, or `moge-3` for a single photo with **Metres** enabled | Generators |
-| **Quad Layout** | `squadgen` | Operators |
-| **Parts** | `partfield` | Attributes |
+| **Image to Mesh**, **Image to Object** | `trellis2-4b` | Generators |
+| **Mesh to Texture** | `trellis2-4b` | Attributes |
+| **Text to Texture** | `flux2-klein-4b` and `trellis2-4b` | Attributes |
+| **Images to Scene** | `depth-anything-3`, or `moge-3` for a single photo with **Metres** enabled | Generators |
+| **Mesh to Quads** | `squadgen` | Operators |
+| **Mesh to Parts** | `partfield` | Attributes |
 
 Display the node's output or connect it to the displayed branch. The model runs in the background and adds its result as a separate history step.
-Until then, **Quad Layout**, **Parts** and **Paint** pass their input through unchanged.
+Until then, **Mesh to Quads**, **Mesh to Parts** and **Mesh to Texture** pass their input through unchanged.
 
 If the model fails, the node reports “The node's model is not installed, or it failed.” Check the inputs and click **Retry** in the node's properties, or change **Seed**.
 These nodes need a mesh with faces. For points or curves they report “This operation requires a polygon mesh.”
@@ -27,26 +27,26 @@ These nodes need a mesh with faces. For points or curves they report “This ope
 
 1. Choose **File → Import → Mesh from image** and select an image with a distinct subject. A transparent background isolates it.
    For an opaque image, macOS picks the subject, and the model fails if it finds none. The new object takes the file's name.
-2. Open the new object’s geometry graph. **Document Image** feeds **Object From Image**. The shape appears first, then the painted material.
+2. Open the new object’s geometry graph. **Document Image** feeds **Image to Object**. The shape appears first, then the painted material.
 3. Check the silhouette from several angles. Change **Seed** for another shape or lower **Triangles** to simplify this one.
-4. Inspect the textures in **Material Preview**. To change only this object’s finish, choose **Make unique** and edit **Paint** inside the subgraph.
+4. Inspect the textures in **Material Preview**. To change only this object’s finish, choose **Make unique** and edit **Mesh to Texture** inside the subgraph.
 
-<h3 id="objectfromimage">Object From Image</h3>
+<h3 id="imagetoobject">Image to Object</h3>
 
-This built-in subgraph shares **Image** and **Seed** (Integer, 0) between **Mesh From Image** and **Paint**.
+This built-in subgraph shares **Image** and **Seed** (Integer, 0) between **Image to Mesh** and **Mesh to Texture**.
 
 Before painting, it fills holes with up to 16 boundary edges, simplifies the mesh toward **Triangles** (Integer, 100,000), removes loose geometry and unwraps the surface. **Mesh** outputs the textured object.
 The object fits a cube one unit on a side, centered at the origin with +Y up.
 
-<h3 id="meshfromimage">Mesh From Image</h3>
+<h3 id="imagetomesh">Image to Mesh</h3>
 
 Use this node to handle cleanup and UV layout yourself. Supply one **Image** and a **Seed** (Integer, 0). **Geometry** outputs triangles with a color per vertex and, when available, Float vertex attributes `metallic` and `roughness`.
 
-<h3 id="scenefromimages">Scene From Images</h3>
+<h3 id="imagestoscene">Images to Scene</h3>
 
 1. Add one **Document Image** node per photo. Connect the outputs to **Images** in view order.
 2. To estimate real-world size from one photo, enable **Metres**. Leave it off for multiple views.
-3. Display the node and orbit to see where surfaces end. To check the spacing between viewpoints, connect **Cameras** to **Mesh To Points** and display that node.
+3. Display the node and orbit to see where surfaces end. To check the spacing between viewpoints, connect **Cameras** to **Mesh to Points** and display that node.
 
 | Input | Type | Description |
 | --- | --- | --- |
@@ -70,14 +70,18 @@ Cameras without `rotation` and `fov` on their vertices report a missing attribut
 
 ## Edit an existing mesh
 
-<h3 id="quadlayout">Quad Layout</h3>
+<h3 id="meshtoquads">Mesh to Quads</h3>
 
-Connect a mesh with faces to **Geometry**. The **Geometry** output is a new mesh laid out in quads. Vary **Seed** (Integer, 0) to try another layout. The new mesh follows the input’s shape without being projected onto its surface.
-Generation can fail on meshes with open borders or thin parts. **Retry** repeats the same layout, so change **Seed** instead.
+Connect a mesh with faces to **Geometry**. The **Geometry** output is a new mesh laid out in quads. Vary **Seed** (Integer, 0) to try another layout. The new mesh follows the input’s shape without being projected onto its surface, so details smaller than 3% of the input’s bounding diagonal can be smoothed over or bridged.
+A layout has up to about 20,000 quads. A mesh with thousands of small holes gives more, so close holes first for a cleaner layout.
 
-Run **Quad Layout** before edits that depend on vertex indices, UVs or face groups. To merge neighboring triangles in place, see [Tris To Quads](/MeshEditor/manual/modeling/nodes/topology/#tristoquads).
+The node fails instead of returning a layout that strays from the input: one farther than 3% of the bounding diagonal from it, or with over 15% more area.
+This happens with many thin parts side by side, parts much smaller than the whole, such as a full scene, and a long thin spike on a large body.
+**Retry** repeats the same layout, so change **Seed** instead. Most meshes that fail at one seed succeed at another.
 
-<h3 id="parts">Parts</h3>
+Run **Mesh to Quads** before edits that depend on vertex indices, UVs or face groups. To merge neighboring triangles in place, see [Tris to Quads](/MeshEditor/manual/modeling/nodes/topology/#tristoquads).
+
+<h3 id="meshtoparts">Mesh to Parts</h3>
 
 Groups faces on the **Geometry** input. The **Geometry** output keeps the shape and writes each face’s group number to `part` (Integer), replacing any existing attribute with that name. **Count** (Integer, 8) ranges from one group to one per face. The slider stops at 32, and you can type a larger number. The model expects +Y up.
 
@@ -89,20 +93,20 @@ To select the first group, connect **Geometry** to an operation that takes a fac
 Groups are numbered from 0 in the order of their first faces. Changing **Count** doesn’t run the model again but can change which faces belong to each number.
 The `part` attribute exists only once the model finishes. Until then, a node that reads it reports a missing attribute.
 
-<h3 id="paint">Paint</h3>
+<h3 id="meshtotexture">Mesh to Texture</h3>
 
-Select a mesh with faces. In the viewport header, choose **Object → Texture from Image...** and select a picture of the object. The command adds **Document Image** and **Paint** to the active mesh’s graph, inserting [Unwrap](/MeshEditor/manual/modeling/nodes/data/#unwrap) first if the mesh has no UV map named `st`.
+Select a mesh with faces. In the viewport header, choose **Object → Texture from Image...** and select a picture of the object. The command adds **Document Image** and **Mesh to Texture** to the active mesh’s graph, inserting [Unwrap](/MeshEditor/manual/modeling/nodes/data/#unwrap) first if the mesh has no UV map named `st`.
 
 The picture should show the side of the mesh that faces +Z, with +Y up. Transparency cuts out the subject. For an opaque picture, macOS picks it.
 
-To add **Paint** directly, connect **Geometry** with a UV map named `st` and an **Image**. **Seed** (Integer, 0) varies the textures. The **Geometry** output keeps the shape and UVs and drops mesh colors. Without `st`, the node reports a missing attribute.
+To add **Mesh to Texture** directly, connect **Geometry** with a UV map named `st` and an **Image**. **Seed** (Integer, 0) varies the textures. The **Geometry** output keeps the shape and UVs and drops mesh colors. Without `st`, the node reports a missing attribute.
 
 When the model finishes, it assigns a double-sided material with 2048 × 2048 base color and metallic-roughness textures, named after the object.
 A new result, such as one from another **Seed**, replaces that material and its images, so edits to the material are lost.
 
-<h3 id="paintfromtext">Paint From Text</h3>
+<h3 id="texttotexture">Text to Texture</h3>
 
-Supply a UV-mapped **Mesh** and describe the front view in **Prompt**. This built-in subgraph generates an image, cuts out the subject and feeds it to **Paint**. **Seed** varies the generated image. The **Mesh** output keeps the shape. See [image and text nodes](/MeshEditor/manual/models/#image-and-text-nodes).
+Supply a UV-mapped **Mesh** and describe the front view in **Prompt**. This built-in subgraph generates an image, cuts out the subject and feeds it to **Mesh to Texture**. **Seed** varies the generated image. The **Mesh** output keeps the shape. See [image and text nodes](/MeshEditor/manual/models/#image-and-text-nodes).
 
 <h3 id="skin">Skin</h3>
 

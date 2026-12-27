@@ -10,10 +10,12 @@ MeshEditor runs models locally on your Mac. Install only the models you need.
 | Task | Where to start |
 | --- | --- |
 | Generate a mesh from a picture | [File → Import → Mesh from image](/MeshEditor/manual/modeling/nodes/models/#make-a-textured-object) |
-| Reconstruct visible surfaces and camera positions | [Scene From Images](/MeshEditor/manual/modeling/nodes/models/#scenefromimages) in a geometry graph |
-| Group faces, rebuild the mesh with quads or paint it | [Parts, Quad Layout and Paint](/MeshEditor/manual/modeling/nodes/models/#edit-an-existing-mesh) |
+| Reconstruct visible surfaces and camera positions | [Images to Scene](/MeshEditor/manual/modeling/nodes/models/#imagestoscene) in a geometry graph |
+| Group faces, rebuild the mesh with quads or paint it | [Mesh to Parts, Mesh to Quads and Mesh to Texture](/MeshEditor/manual/modeling/nodes/models/#edit-an-existing-mesh) |
 | Bind a mesh to bones or animate a human figure | [Rig, Skin to Armature and Animate](/MeshEditor/manual/animation/rigging/models/) in the viewport’s **Object** menu |
+| Make a face speak a recording | [Animate Face](/MeshEditor/manual/animation/rigging/models/#animate-a-face-from-speech) in the viewport’s **Object** menu |
 | Generate images, extract masks or estimate depth | [Image and text nodes](#image-and-text-nodes) in a geometry graph |
+| Generate a tiling surface from a description or a picture | [Text to Material and Image to Material](/MeshEditor/manual/rendering/materials/shader-graphs/#materials-from-a-model) in a shader graph |
 | Transcribe speech, separate instruments or synthesize sound | [Audio graph](/MeshEditor/manual/physical-audio/graph/#audio-models) in **Nodes → Audio** |
 
 ## Setup
@@ -35,23 +37,27 @@ MeshEditor runs models locally on your Mac. Install only the models you need.
 
 | Model | Used by | License |
 | --- | --- | --- |
-| `flux2-klein-4b` | `text2image`, `edit`, **Paint From Text** | Open |
-| `gemma-4-e4b` | `image2text`, `text2text`, **Answer** | Open |
+| `flux2-klein-4b` | `text2image`, `edit`, **Text to Texture** | Open |
+| `gemma-4-e4b` | `image2text`, `text2text`, **Text to Text** | Open |
 | `sam3` | `image2mask` | Restricted |
-| `depth-anything-3` | `image2depth`, **Scene From Images** | Open |
-| `moge-3` | `image2metricdepth`, `image2normal`, `image2points`, **Scene From Images** with **Metres** | Open |
+| `depth-anything-3` | `image2depth`, **Images to Scene** | Open |
+| `moge-3` | `image2metricdepth`, `image2normal`, `image2points`, **Images to Scene** with **Metres** | Open |
+| `stable-materials` | `text2material`, `image2material`, **Text to Material**, **Image to Material** | Restricted |
 | `open-image-denoise` | `denoise` | Open |
-| `trellis2-4b` | **Mesh from image**, **Mesh From Image**, **Object From Image**, **Paint**, **Paint From Text** | Open |
-| `squadgen` | **Quad Layout** | Open |
-| `partfield` | **Parts** | Research only |
-| `skintokens` | **Rig**, **Skin to Armature**, **Animate** | Open |
+| `trellis2-4b` | **Mesh from image**, **Image to Mesh**, **Image to Object**, **Mesh to Texture**, **Text to Texture** | Open |
+| `squadgen` | **Mesh to Quads** | Open |
+| `partfield` | **Mesh to Parts** | Research only |
+| `skintokens` | **Rig**, **Skin to Armature** | Open |
 | `kimodo-soma-rp` | **Animate** | Restricted |
-| `kokoro-82m` | **Speech** | Open |
-| `stable-audio-3-small-sfx` | **Sound** | Restricted |
-| `ace-step-15` | **Music** | Open |
+| `audio2face-3d` | **Animate Face** | Restricted |
+| `kokoro-82m` | **Text to Speech** | Open |
+| `stable-audio-3-small-sfx` | **Text to Sound Effect** | Restricted |
+| `ace-step-15` | **Text to Music** | Open |
+| `magenta-realtime-2` | **Text to Music Stream** | Open |
 | `htdemucs` | **Separate Stems** | Open |
-| `whisper-large-v3-turbo` | **Transcript** | Open |
+| `whisper-large-v3-turbo` | **Speech to Text** | Open |
 | `audio-distort` | **Distort** | Open |
+| `rave` | **Transfer Timbre** | Research only |
 
 A restricted license limits who may use the model or for what, and a research-only model isn’t licensed for commercial use.
 Each model’s README in MeshEditorML states its terms and limits, including those of the parts it depends on.
@@ -66,7 +72,7 @@ Generated results saved in the project load, and the other model nodes report a 
 
 ## Image and text nodes
 
-Open a mesh’s [geometry graph](/MeshEditor/manual/interface/nodes/#navigating-graphs) and press **Shift+A**.
+Open a mesh’s [geometry graph](/MeshEditor/manual/interface/nodes/#navigating-graphs) or a material’s [shader graph](/MeshEditor/manual/rendering/materials/shader-graphs/) and press **Shift+A**.
 Search for the identifier in the tables below. The list shows `edit` as **Edit Image** and the others by identifier, such as **Text2image**.
 Select the node to see its controls and result in **Properties**.
 A model runs when the displayed output needs its node or when you select the node, and waits while the Timeline plays.
@@ -83,6 +89,7 @@ Try generating an image from a photo caption. You’ll need `gemma-4-e4b` and `f
 Choose a document image or connect another node’s output.
 For an unlinked image, enable **sRGB** to decode sRGB colors, as photographs and most pictures need. It starts off. Leave it off for linear data such as distances and masks.
 Use **Document Image** to share one source between several operations.
+To draw an image on a surface, connect it to the **File** input of an **Image** node, whose output has the type of the surface input it feeds.
 
 ### Prompts and masks
 
@@ -98,10 +105,29 @@ Use **Document Image** to share one source between several operations.
 For `image2text` and `text2text`, **Seed** 0 selects the most likely answer. Other seeds sample a response. An answer stops after 256 tokens, about 200 words.
 A **Prompt** typed in **Properties** holds one line of up to 511 characters and applies when you leave the field. For longer text, connect another node’s text output.
 
+### Materials
+
+| Search for | Inputs and result |
+| --- | --- |
+| `text2material` | **Prompt** describes a surface, for example `mossy cobblestones`. |
+| `image2material` | **In** is a picture for the new material to resemble. The model reads the center square. It does not separate the picture into its own maps, so the result is the same kind of surface, but its colors, pattern and direction can differ. |
+
+Both nodes make one material and output five 512 × 512 images of it.
+
+| Output | Values |
+| --- | --- |
+| **Basecolor** | Linear color |
+| **Normal** | Tangent-space normal with Y up, remapped from −1…1 to 0…1 |
+| **Height** | 0 to 1, with 0.5 at the middle of the relief |
+| **Roughness**, **Metallic** | 0 to 1 |
+
+**Seed** (Integer, 0) makes another material. **Tileable** (Boolean, on) makes opposite edges continue each other, so the material repeats without a seam.
+[Text to Material and Image to Material](/MeshEditor/manual/rendering/materials/shader-graphs/#materials-from-a-model) connect the images to the inputs of a surface.
+
 ### Depth, normals and points
 
 These nodes return an image of estimates for the view in **In**.
-Use [Scene From Images](/MeshEditor/manual/modeling/nodes/models/#scenefromimages) when you need mesh geometry.
+Use [Images to Scene](/MeshEditor/manual/modeling/nodes/models/#imagestoscene) when you need mesh geometry.
 The result has its own size. **In** is stretched to the closest of five supported shapes, one square, two wide and two tall, and the result keeps that shape.
 
 | Search for | Values in the output image |
@@ -126,10 +152,10 @@ Camera X points right, Y up and Z toward the viewer.
 When you finish editing an input, **Model running** appears in the menu bar. Until the result arrives, the node is outlined and its properties show “The node’s model is computing its result.”
 MeshEditor reuses matching results from disk when available.
 
-Generated images, text, meshes, textures, rigs, motion and audio clips each get a separate [history step](/MeshEditor/manual/interface/history/) and are saved in the project, so the project shows them on a Mac without the model.
+Generated images, materials, text, meshes, textures, rigs, motion and audio clips each get a separate [history step](/MeshEditor/manual/interface/history/) and are saved in the project, so the project shows them on a Mac without the model.
 Undoing that step can remove the result while keeping the node and its inputs. Save after the result appears.
 
-Depth, normal and point estimates, masks from `cutout`, denoising and upscaling run with the graph, and **Distort** runs on live audio.
+Depth, normal and point estimates, masks from `cutout`, denoising and upscaling run with the graph, and **Distort**, **Text to Music Stream** and **Transfer Timbre** run on live audio.
 These operations don’t add a history step or save a result. Reopening the project computes them again, which needs the model installed.
 
 - **“The node’s model is not installed, or it failed.”** If the model isn’t installed, [install it](#setup).

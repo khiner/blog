@@ -27,7 +27,7 @@ In **Material Preview** and **Rendered**, the **Texture Coordinates 0** and **Te
 
 1. In **Nodes**, add [Unwrap](/MeshEditor/manual/modeling/nodes/data/#unwrap) after the last topology edit. Display the result.
 2. Use **Texture Coordinates 0** to inspect the seams. Lower **Angle** if a patch stretches too far around a bend. Raise it to keep more faces together.
-3. Connect the result to **Bake** or to [Paint](/MeshEditor/manual/modeling/nodes/models/#paint). Increase **Padding** if filtering picks up color from neighboring patches.
+3. Connect the result to **Bake** or to [Mesh to Texture](/MeshEditor/manual/modeling/nodes/models/#meshtotexture). Increase **Padding** if filtering picks up color from neighboring patches.
 
 **Padding** leaves room between patches. **Bake → Margin** fills space beyond each patch with nearby colors. Check both when changing the bake resolution.
 

@@ -16,7 +16,7 @@ Unfolds all faces of **Geometry** into connected patches called *charts*. The **
 | **Padding** | Integer | Gap between charts in texels at 1024 × 1024. Defaults to 4, range 0–64. The same UV gap spans 8 texels at 2048 × 2048. |
 | **Angle** | Float | Largest allowed angle between a face normal and its chart normal. The editor shows degrees (default 45°, maximum about 86°). Linked values use radians (0–1.5). Increase for fewer charts, decrease to reduce stretching. |
 
-[Check the layout](/MeshEditor/manual/modeling/uvs/) before baking or painting. For the **Paint**, **Paint From Text**, **Parts** and **Skin** nodes, see [Geometry models](/MeshEditor/manual/modeling/nodes/models/).
+[Check the layout](/MeshEditor/manual/modeling/uvs/) before baking or painting. For the **Mesh to Texture**, **Text to Texture**, **Mesh to Parts** and **Skin** nodes, see [Geometry models](/MeshEditor/manual/modeling/nodes/models/).
 
 <h3 id="flipnormals">Flip Normals</h3>
 
@@ -146,13 +146,13 @@ Writes a field to an image using the input mesh’s UV layout. [Image baking](/M
 
 **Output** · Image
 
-<h3 id="meshtopoints">Mesh To Points</h3>
+<h3 id="meshtopoints">Mesh to Points</h3>
 
-Creates one point at each vertex of the mesh connected to **Geometry**. An existing point cloud passes through unchanged. For strands, use **Curve To Points**.
+Creates one point at each vertex of the mesh connected to **Geometry**. An existing point cloud passes through unchanged. For strands, use **Curve to Points**.
 
 **Output** · Points (`Geometry`)
 
-<h3 id="instanceonpoints">Instance On Points</h3>
+<h3 id="instanceonpoints">Instance on Points</h3>
 
 Places an instance at each input point.
 
@@ -175,7 +175,7 @@ Converts mesh instances into editable geometry. To inspect a scene subgraph prot
 
 | Input | Type | Description |
 | --- | --- | --- |
-| **Instances** | `Instances` | Connect the output of **Instance On Points** directly. Leave **Subgraph** empty on that node. |
+| **Instances** | `Instances` | Connect the output of **Instance on Points** directly. Leave **Subgraph** empty on that node. |
 
 **Output** · Geometry
 

@@ -48,22 +48,47 @@ A [master recording](/MeshEditor/manual/rendering/output/#audio-recording) inclu
 These nodes require a [build with model support and the corresponding local files](/MeshEditor/manual/models/#setup).
 A generated clip can feed an audio input directly or pass through **Clip** for trimming and looping.
 Select a node to see its status and result under **Clip**, **Stems** or **Text** in **Properties**. Each generated result is a separate [history step](/MeshEditor/manual/models/#results-and-history), and a failed node shows **Retry**.
-A model doesn’t start while the Timeline plays.
+A model that makes a clip or text doesn’t start while the Timeline plays. **Distort**, **Text to Music Stream** and **Transfer Timbre** run with the graph, whether or not it plays.
 
 | Node | Model to install | Inputs and result |
 | --- | --- | --- |
-| **Speech** | `kokoro-82m` | Speak English **Text** in the selected **Voice**. Heart (default) and Michael use American English, Emma and George use British English. Connected to an audio input, the speech plays in parts as they finish while generation keeps ahead of playback. Otherwise it plays once the clip is whole. |
-| **Sound** | `stable-audio-3-small-sfx` | Describe a source and its surroundings in **Description**. **Seconds** rounds to 1, 2, 5, 10 or 20, initially 5. Change **Seed** (initially 0) to generate another stereo clip. |
-| **Music** | `ace-step-15` | Enter style, instruments and mood in **Description**. The music is instrumental. **Seconds** rounds to 10, 20, 30 or 60, initially 20. **Seed** (initially 0) varies the piece. |
+| **Text to Speech** | `kokoro-82m` | Speak English **Text** in the selected **Voice**. Heart (default) and Michael use American English, Emma and George use British English. Connected to an audio input, the speech plays in parts as they finish while generation keeps ahead of playback. Otherwise it plays once the clip is whole. |
+| **Text to Sound Effect** | `stable-audio-3-small-sfx` | Describe a source and its surroundings in **Description**. **Seconds** rounds to 1, 2, 5, 10 or 20, initially 5. Change **Seed** (initially 0) to generate another stereo clip. |
+| **Text to Music** | `ace-step-15` | Enter style, instruments and mood in **Description**. The music is instrumental. **Seconds** rounds to 10, 20, 30 or 60, initially 20. **Seed** (initially 0) varies the piece. |
+| **Text to Music Stream** | `magenta-realtime-2` | Plays instrumental music that never ends and follows **Prompt** as you change it. The output is a stream, so it can’t feed a **File** input. See [Play endless music](#play-endless-music). |
 | **Separate Stems** | `htdemucs` | Choose a **File** or connect a clip. The four clip outputs are **Drums**, **Bass**, **Other** and **Vocals**. Wire the parts you want to hear into **Audio Output**. A mono clip gives mono stems. |
-| **Transcript** | `whisper-large-v3-turbo` | Choose a **File** or connect a clip. The node detects the language and outputs the spoken words as text, without translating. Read them in **Properties** or connect them to a text input. |
-| **Answer** | `gemma-4-e4b` | Appends **Context** to **Prompt**. Either one alone is enough. **Seed** 0 selects the most likely answer. Other values sample a response. The output is text. |
+| **Speech to Text** | `whisper-large-v3-turbo` | Choose a **File** or connect a clip. The node detects the language and outputs the spoken words as text, without translating. Read them in **Properties** or connect them to a text input. |
+| **Text to Text** | `gemma-4-e4b` | Appends **Context** to **Prompt**. Either one alone is enough. **Seed** 0 selects the most likely answer. Other values sample a response. The output is text. |
 | **Distort** | `audio-distort` | Processes a clip or stream as it plays. Choose a **Pedal** from Blues Driver, Tube Screamer or Rat. Each is modeled at one fixed setting, from recordings of single clean guitar notes. **Level** sets output gain from 0 to 4, initially 1. Without the model, the input passes through undistorted. |
+| **Transfer Timbre** | `rave` | Plays a clip or stream in another **Timbre** as it plays: an instrument, voices, birds, water, whales, magnets or an ensemble. **Mix** blends the original (0) with the timbre (1, default), and both have the same delay. **Variation** (0 to 2, initially 1) sets how much of the sound is left to chance. The input is mixed to mono. The delay is about 64 to 70 ms, or 21 to 24 ms for **Organ Short Delay** and **Dawn Chorus**, and can be longer with an audio device whose buffers hold more than 512 frames. A new timbre takes about a third of a second to load, and the previous one plays until then. Results vary with the input: each timbre follows best what resembles the recordings it learned from. Loud noise makes some timbres drop out for a moment. Without the model, the input passes through unchanged. |
 
 ### Read a summary aloud
 
-1. Connect **Transcript** to **Answer → Context**.
+1. Connect **Speech to Text** to **Text to Text → Context**.
 2. In **Prompt**, enter `Summarize the recording in one sentence`.
-3. Connect **Answer** to **Speech → Text**, then **Speech** to **Audio Output**.
-4. Choose a recording on **Transcript**. You’ll hear the summary as **Speech** generates it.
-   Check **Text** on **Transcript** and **Answer** to compare the transcript with the summary.
+3. Connect **Text to Text** to **Text to Speech → Text**, then **Text to Speech** to **Audio Output**.
+4. Choose a recording on **Speech to Text**. You’ll hear the summary as **Text to Speech** generates it.
+   Check **Text** on **Speech to Text** and **Text to Text** to compare the transcript with the summary.
+
+### Play endless music
+
+1. Add **Text to Music Stream** and connect it to **Audio Output**. The first time, it can take about ten seconds to start. After that it starts almost at once.
+2. In **Prompt**, enter a style, an instrument or a mood, such as `Warm lo-fi hip hop with electric piano`.
+3. Change **Prompt** while it plays. The music moves to the new style without stopping.
+4. To borrow the style of a recording, choose a **File** or connect a clip to it. **File Share** blends its style (1) with the prompt’s (0) and starts at 0.5.
+
+The node generates only while it’s connected to **Audio Output** and the audio device is on. It isn’t stored in the history. The music starts from **Seed** when you open the project, so with the same prompt and controls it starts the same way.
+A video or audio recording made offline waits for the music, so it has no gaps.
+
+| Control | Effect |
+| --- | --- |
+| **Drums** | Turn off to keep drums out. Starts on, which leaves the choice to the model. |
+| **Prompt Guidance** | How closely the music follows the prompt and the file’s style, from -1 to 7, initially 3. |
+| **Drum Guidance** | How closely the music follows **Drums** when it’s off, from -1 to 7, initially 1. |
+| **Temperature** | Higher values make the music less predictable, from 0 to 3, initially 1.3. |
+| **Top K** | How many of the most likely sounds the model chooses each next one from, from 1 to 1,024, initially 40. |
+| **Seed** | Each seed makes a different performance. Changing it starts the music again. |
+| **Level** | Gain from 0 to 4, initially 1. |
+
+The music keeps playing while another model runs, which takes a little longer meanwhile. If the Mac can’t compute both in time, the music has gaps until that model is done. Until that model is done, a change to the prompt or a control takes up to a second to be heard.
+If the Mac can’t compute the music fast enough, it falls silent for a moment and then continues where it stopped.

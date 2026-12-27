@@ -103,6 +103,32 @@ This **VDF** belongs to the glass layer. For the space inside the whole mesh, us
 
 Connect a volume node to **Volume** to fill a closed mesh or a volume object with fog, smoke or fire. [Volume materials](/MeshEditor/manual/rendering/materials/volumes/)
 
+## Materials from a model
+
+These built-in subgraphs make the inputs of a surface with the `stable-materials` model. [Install it](/MeshEditor/manual/models/#setup) first.
+
+1. Open the shader graph and press **Shift+A**. Choose **Materials → Text to Material**.
+2. Link **Base Color**, **Metallic**, **Roughness** and **Normal** to the inputs of **Surface** with those names.
+3. Type a surface in **Prompt**, such as `rusty metal with peeling paint`.
+   The surface shows the material when the model finishes, which takes about a second, or a few seconds the first time. Until then, it's gray.
+4. Change **Seed** for another material, and **Tiling** to repeat it across the UV square.
+5. For relief that changes the silhouette, link **Displacement** too, on a mesh with enough vertices to follow it.
+
+**Image to Material** takes an image in place of the prompt. Add **Document Image**, choose a picture and link it to **Image**.
+The material resembles the picture. It is a new material, not the picture taken apart, so features don't stay where they are in the picture.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| **Prompt** or **Image** | String or Image | The surface to make |
+| **Seed** | Integer, 0 | Another number makes another material. |
+| **Tileable** | Boolean, on | Opposite edges continue each other. |
+| **Tiling** | 2D Vector, 1 × 1 | Repeats across the UV square |
+| **Normal Scale** | Float, 1 | Strength of the normal's relief. Zero is flat. |
+| **Displacement Scale** | Float, 0.05 | Height from the lowest to the highest point, in object units |
+
+To use the maps another way, open the subgraph or add `text2material` or `image2material` and sample its outputs with **Image** nodes.
+To enlarge a map, put [Upscale](/MeshEditor/manual/models/#image-cleanup) between the output and the node that samples it.
+
 ## Displacement
 
 Displacement moves vertices after subdivision and skinning.
@@ -149,6 +175,7 @@ Assign one to a [material slot](/MeshEditor/manual/rendering/material-assignment
 
 In **Properties**, **Export MaterialX** writes the material, slot textures and connected graph to a MaterialX 1.39 document.
 Standalone export captures keyed values at the current frame.
+An image that an operation makes, such as a map of `text2material`, is written as an OpenEXR file beside the document.
 Save USD to retain keyframes.
 USD uses MaterialX by default, with an optional Preview Surface representation.
 [MaterialX files](/MeshEditor/manual/files/#materialx) · [Saving a USD stage](/MeshEditor/manual/files/usd/#saving-a-stage) · [glTF shader graph baking](/MeshEditor/manual/files/gltf/#shader-graph-baking)

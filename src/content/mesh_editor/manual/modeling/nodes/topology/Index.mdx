@@ -19,7 +19,7 @@ Removes elements from the mesh.
 
 | Property | Description |
 | --- | --- |
-| **Mode** | **Vertices**, **Edges** and **Faces** remove elements of that kind and dependent geometry. **Only Faces** preserves edges and vertices. **Only Edges And Faces** preserves vertices. **Loose** removes isolated vertices and wire edges. |
+| **Mode** | **Vertices**, **Edges** and **Faces** remove elements of that kind and dependent geometry. **Only Faces** preserves edges and vertices. **Only Edges and Faces** preserves vertices. **Loose** removes isolated vertices and wire edges. |
 
 <h3 id="merge">Merge</h3>
 
@@ -81,6 +81,8 @@ Disconnects the selection at its border and keeps it in the mesh. To move it to 
 <h3 id="dissolve">Dissolve</h3>
 
 Removes selected elements and joins surrounding geometry where possible.
+Faces keep the edges between them where one face cannot replace them: where its border would pass a vertex twice, where the faces close a surface without a border, or where they wrap around a handle.
+A vertex between two edges stays where removing it would repeat an edge.
 
 | Input | Type | Description |
 | --- | --- | --- |
@@ -134,7 +136,7 @@ Each level splits a quad into four quads. **Loop** splits a triangle into four t
 
 | Property | Description |
 | --- | --- |
-| **Boundary** | **Edge Only** (default) creases open edges. **Edge And Corner** also fixes corners that belong to just one face. **None** drops faces touching boundary vertices and can remove an entire narrow strip. |
+| **Boundary** | **Edge Only** (default) creases open edges. **Edge and Corner** also fixes corners that belong to just one face. **None** drops faces touching boundary vertices and can remove an entire narrow strip. |
 | **Face Varying** | Determines where UVs and other corner values stay linear. See the options below. |
 | **Triangles** | For Catmull–Clark, choose **Catmull Clark** (default) to weight triangle edges like quad edges or **Smooth** to soften triangle regions. |
 
@@ -172,9 +174,9 @@ Splits polygons to match a target face shape.
 | --- | --- |
 | **Target** | **Triangle** triangulates the faces. **Convex** splits concave polygons. **Planar** splits faces that bend beyond the angle tolerance. |
 
-<h3 id="tristoquads">Tris To Quads</h3>
+<h3 id="tristoquads">Tris to Quads</h3>
 
-Joins eligible pairs of adjacent triangles into quads. To rebuild the whole mesh as a new quad layout, see [Quad Layout](/MeshEditor/manual/modeling/nodes/models/#quadlayout).
+Joins eligible pairs of adjacent triangles into quads. To rebuild the whole mesh as a new quad layout, see [Mesh to Quads](/MeshEditor/manual/modeling/nodes/models/#meshtoquads).
 
 | Input | Type | Description |
 | --- | --- | --- |
@@ -357,6 +359,7 @@ Spans one closed boundary with a quad grid. The boundary must have an even numbe
 <h3 id="edgerotate">Edge Rotate</h3>
 
 Replaces the diagonal between adjacent faces with the other diagonal, keeping the vertices in place.
+An edge stays as it is where the new edge exists already, would pass outside the two faces, or where a face has two selected edges.
 
 | Input | Type | Description |
 | --- | --- | --- |

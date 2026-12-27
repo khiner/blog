@@ -17,7 +17,7 @@ To fill a closed mesh with fog through its material alone, see [Volume materials
 | A box of fog | In **Object** mode, choose **Add → Volume → Volume Box** in the viewport header. |
 | An OpenVDB file | Choose **File → Import → OpenVDB (.vdb)** or **Add → Volume → Import OpenVDB**, or drop the file onto the window. All grids in the file become one object. |
 | A USD stage | Import the stage. Each `Volume` prim becomes an object with a grid per field. [USD](/MeshEditor/manual/files/usd/) |
-| A mesh or a point cloud | Add [Mesh To Volume](/MeshEditor/manual/modeling/nodes/volumes/#meshtovolume) or [Points To Volume](/MeshEditor/manual/modeling/nodes/volumes/#pointstovolume) to its geometry graph. |
+| A mesh or a point cloud | Add [Mesh to Volume](/MeshEditor/manual/modeling/nodes/volumes/#meshtovolume) or [Points to Volume](/MeshEditor/manual/modeling/nodes/volumes/#pointstovolume) to its geometry graph. |
 
 Keep `.vdb` files at their original paths. MeshEditor reads them from there.
 The [viewport reports](/MeshEditor/manual/interface/#warnings-and-errors) list grids it can't read. OpenVDB point grids are unsupported.
@@ -42,10 +42,10 @@ To change the speed, hold a frame or keep only the current one, use the volume's
 A *level set* is a grid that stores the distance from each voxel to a surface, negative inside.
 You can offset, smooth and combine the surface without repairing edges or faces.
 
-1. Select a closed mesh. In **Nodes**, connect its output to **Mesh To Volume** and set **Type** to **Level Set**.
+1. Select a closed mesh. In **Nodes**, connect its output to **Mesh to Volume** and set **Type** to **Level Set**.
 2. Connect the result to **Offset Level Set** to thicken or thin the shape, or to **Smooth Volume** to round its edges.
 3. To join it with another level set, connect both to **Combine Volumes** and choose **Union**, **Intersection** or **Difference**.
-4. For polygons you can edit, connect the result to **Volume To Mesh**.
+4. For polygons you can edit, connect the result to **Volume to Mesh**.
 
 Features thinner than about two voxels are lost. Lower **Voxel Size** to keep them.
 
@@ -58,7 +58,7 @@ Features thinner than about two voxels are lost. Lower **Voxel Size** to keep th
 | **Staggered** | Not drawn. These are vectors stored on the sides of the voxels, usually a [velocity](#motion). |
 | **Unknown** | Fog, if the material reads the grid and the volume has no level set. |
 
-A volume with fog draws only the fog. To see a level set in the same volume, connect it to **Volume To Mesh** and enter its name under **Grid**.
+A volume with fog draws only the fog. To see a level set in the same volume, connect it to **Volume to Mesh** and enter its name under **Grid**.
 
 **Properties** lists the type, class, voxel size and number of active voxels of each grid.
 *Active* voxels have their own values. The rest of space has the grid's background value, which is zero for fog.

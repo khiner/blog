@@ -71,7 +71,8 @@ Select operations in a geometry or shader graph and press **Ctrl+G** to group th
 Each wire that crosses the group boundary becomes a port.
 Inside the group, **Subgraph Input** supplies incoming values and **Subgraph Output** returns the results.
 
-In a geometry graph, use **Add → Subgraphs** to insert another instance or **Add → Operators → Subgraph Node** to start an empty definition.
+In a geometry graph or a material’s shader graph, use **Add → Subgraphs** to insert another instance or **Add → Operators → Subgraph Node** to start an empty definition.
+A shader graph and the subgraphs it uses hold only operations and subgraphs of operations, so the menu leaves out subgraphs that hold geometry nodes.
 The menu omits groups that would contain themselves.
 
 In a shader graph, **Surface** stays at the top level, where **Add** offers MaterialX operations.

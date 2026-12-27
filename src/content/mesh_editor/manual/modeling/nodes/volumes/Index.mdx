@@ -8,8 +8,8 @@ navOrder: 7
 These nodes are under **Add → Volumes** in a geometry graph.
 They create [volumes](/MeshEditor/manual/modeling/volumes/), convert them to and from meshes and points, and edit their grids.
 
-**Object Info**, **Capture**, **Store Named Attribute**, **Join** and **Instance On Points** also accept volumes.
-For a node that needs polygons, connect **Volume To Mesh** first.
+**Object Info**, **Capture**, **Store Named Attribute**, **Join** and **Instance on Points** also accept volumes.
+For a node that needs polygons, connect **Volume to Mesh** first.
 
 ## Shared settings
 
@@ -32,7 +32,7 @@ Fills a box with fog in the grid `density`.
 
 **Output** · Volume (`Geometry`)
 
-<h3 id="meshtovolume">Mesh To Volume</h3>
+<h3 id="meshtovolume">Mesh to Volume</h3>
 
 Fills a closed mesh with fog or stores the distance to its surface. Overlapping parts of the mesh merge.
 
@@ -49,16 +49,16 @@ Fills a closed mesh with fog or stores the distance to its surface. Overlapping 
 
 **Output** · Volume (`Geometry`)
 
-<h3 id="pointstovolume">Points To Volume</h3>
+<h3 id="pointstovolume">Points to Volume</h3>
 
 Fills a sphere around each point with fog or stores the distance to the spheres' combined surface. The radius of a point is the radius of its sphere.
-The settings match **Mesh To Volume**, with **Points** in place of **Mesh**. To use the vertices of a mesh, add **Mesh To Points** first.
+The settings match **Mesh to Volume**, with **Points** in place of **Mesh**. To use the vertices of a mesh, add **Mesh to Points** first.
 
 **Output** · Volume (`Geometry`)
 
 ## Conversion
 
-<h3 id="volumetomesh">Volume To Mesh</h3>
+<h3 id="volumetomesh">Volume to Mesh</h3>
 
 Makes a closed surface where a grid crosses a value, with about one quad per voxel.
 
@@ -75,9 +75,9 @@ Makes a closed surface where a grid crosses a value, with about one quad per vox
 
 To make a surface directly from a field, use [Level Set](/MeshEditor/manual/modeling/nodes/sources/#levelset).
 
-<h3 id="volumetopoints">Volume To Points</h3>
+<h3 id="volumetopoints">Volume to Points</h3>
 
-Places points inside a volume. Connect them to **Instance On Points** to scatter objects through a cloud.
+Places points inside a volume. Connect them to **Instance on Points** to scatter objects through a cloud.
 
 | Input | Type | Description |
 | --- | --- | --- |

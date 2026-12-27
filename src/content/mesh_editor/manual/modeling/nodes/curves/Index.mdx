@@ -12,7 +12,7 @@ A strand is a sequence of controls. **Basis** determines how the curve runs betw
 2. Switch to **Edit** mode and move a handle to bend the strand. On **Transform Elements**, enable **Align Handles** to keep the opposite handle in line without changing its length.
 3. Select all controls and choose **Curve → Split Spans**. The strand keeps its shape. Move a new anchor to add a second bend.
 4. Select one end and choose **Curve → Set Radius**. Increase **Radius** to thicken that end.
-5. In **Nodes**, connect the last edit’s **Geometry** output to **Curve To Mesh**. Display the result to edit polygons, or display the previous node to adjust the strand.
+5. In **Nodes**, connect the last edit’s **Geometry** output to **Curve to Mesh**. Display the result to edit polygons, or display the previous node to adjust the strand.
 
 In **Edit** mode, the viewport shows a **Curve** or **Point** menu in place of the vertex, edge and face menus.
 
@@ -41,7 +41,7 @@ Creates one strand. **Length** (Float, 2) sets its initial width along X. **Radi
 
 <h3 id="points">Points</h3>
 
-Creates a row along X. To use mesh vertices, see [Mesh To Points](/MeshEditor/manual/modeling/nodes/data/#meshtopoints).
+Creates a row along X. To use mesh vertices, see [Mesh to Points](/MeshEditor/manual/modeling/nodes/data/#meshtopoints).
 
 | Input | Type | Default | Effect |
 | --- | --- | --- | --- |
@@ -73,18 +73,18 @@ Replaces the radius at selected controls or cloud points. **Radius** (Float, 0.0
 
 Convert, split, reverse, duplicate or delete strands before adding skin weights or blend shapes. Either deformation disables these operations.
 
-<h3 id="curvetopoints">Curve To Points</h3>
+<h3 id="curvetopoints">Curve to Points</h3>
 
-Samples the strands in **Geometry**. **Resolution** (Integer, 8) sets 1–256 intervals per span. Longer spans give wider spacing. Connect **Points** to [Instance On Points](/MeshEditor/manual/modeling/instances/) to place objects along the path.
+Samples the strands in **Geometry**. **Resolution** (Integer, 8) sets 1–256 intervals per span. Longer spans give wider spacing. Connect **Points** to [Instance on Points](/MeshEditor/manual/modeling/instances/) to place objects along the path.
 
-<h3 id="curvetomesh">Curve To Mesh</h3>
+<h3 id="curvetomesh">Curve to Mesh</h3>
 
 Sweeps a circular profile along each strand in **Geometry** and outputs polygon **Geometry**. Open strands have open ends.
 
 - Increase **Resolution** (Integer, 8, range 1–256) for smoother bends.
 - Increase **Sides** (Integer, 8, range 3–128) for a rounder cross section. Imported strands with orientation data form flat ribbons and ignore **Sides**.
 
-<h3 id="pointstocurves">Points To Curves</h3>
+<h3 id="pointstocurves">Points to Curves</h3>
 
 Connects the points in **Geometry** into linear strands and outputs **Geometry**. With both fields unlinked, points connect in input order.
 
