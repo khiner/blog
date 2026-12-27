@@ -53,7 +53,7 @@ Direct light, polished opaque reflections and geometry edges always use full res
 ## Shadows
 
 Scene lights cast shadows even from objects outside the viewport.
-Blended surfaces, glass and volumes can cast partial shadows.
+Blended surfaces, glass, volumes and [Gaussian splats](/MeshEditor/manual/modeling/gaussian-splats/#appearance) can cast partial shadows. Splats don’t receive shadows.
 Enable **Scene world** for Dome lights. They can cast shadows in both raster and ray-traced shading.
 Each light can also [exclude casters or receivers](/MeshEditor/manual/rendering/lights/#light-and-shadow-linking).
 
@@ -74,6 +74,7 @@ For playback, raise **Shadow samples** if soft edges look grainy while the camer
 
 Use `--lod-error PIXELS` to control geometry detail. A new viewport allows 1 pixel of error.
 Zero renders the original geometry. Higher values allow coarser geometry, especially in the distance.
+Splat clouds also draw fewer splats in the distance.
 **Material Preview** and **Rendered** use zero LOD error whenever **Ray tracing** is on.
 [Command-line options](/MeshEditor/manual/advanced/cli/)
 

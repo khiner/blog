@@ -1,0 +1,65 @@
+---
+path: /MeshEditor/manual/modeling/gaussian-splats/
+title: "Gaussian splats"
+navOrder: 12
+---
+
+A *Gaussian splat* is a soft, colored ellipsoid. A cloud of thousands or millions of splats can reproduce a real place or object from photographs.
+MeshEditor draws splats together with meshes, glass and fog. To create splats from photographs, use a splat training tool and import its result.
+
+![A tree made of Gaussian splats casts a shadow on the ground and appears in a mirror ball](./assets/splats.webp)
+
+## Import splats
+
+| Format | What loads |
+| --- | --- |
+| PLY | Splat captures saved as uncompressed, binary little-endian `.ply` files. Choose **File → Import → Stanford PLY (.ply)**. |
+| [USD](/MeshEditor/manual/files/usd/) | `ParticleField3DGaussianSplat` prims, and `ParticleField` prims with a Gaussian ellipsoid or Gaussian surflet kernel. An animated cloud plays through its [Geometry Cache](/MeshEditor/manual/modeling/nodes/sources/#geometrycache) node. |
+| [glTF](/MeshEditor/manual/files/gltf/) | Points with the `KHR_gaussian_splatting` extension. |
+
+Compressed PLY, SPZ, SOG and `.splat` files are unsupported. Convert them to uncompressed PLY first.
+Import leaves out splats with infinite or undefined values.
+
+Each cloud becomes one object. **Vertices** in **Properties** is its number of splats.
+Captures in PLY files have no standard scale or up direction. If one appears upside down, tilted or too small, rotate or scale the object.
+
+## Appearance
+
+The color of a splat includes the light at the time of the capture and can change with the view direction.
+Materials, scene lights and shadows don't change it.
+
+- **Shading modes.** Splats look the same in **Solid**, **Material Preview** and **Rendered**. **Wireframe** shows a dot at the center of each splat.
+- **Shadows.** With [**Shadows**](/MeshEditor/manual/rendering/lighting/#shadows) on, splats cast shadows on meshes and fog.
+- **Reflections.** Turn on [**Ray tracing**](/MeshEditor/manual/rendering/lighting/) to see splats in reflections. A scene with only splats looks almost the same with it on or off.
+- **Detail.** Distant clouds draw fewer, wider splats. [Level of detail](/MeshEditor/manual/rendering/lighting/#level-of-detail)
+
+## Edit splats
+
+Transform, parent, duplicate and instance a cloud like any other object. To change some of its splats:
+
+1. Select the cloud and switch to **Edit** mode. You select each splat by its center.
+2. Click splats or drag a box around them. The box also selects the splats behind others. To include splats behind meshes, turn on **X-ray**.
+3. Move, rotate or scale the selection. The size and direction of each splat change with it.
+4. To remove or copy the selection, choose **Point → Delete Points** or **Point → Duplicate**.
+
+### Edit with nodes
+
+Splats are points with [named attributes](/MeshEditor/manual/modeling/fields/#named-attributes), so geometry nodes and fields work on them.
+
+| Goal | Nodes |
+| --- | --- |
+| Crop a cloud | Connect the cloud to **Delete** and a field such as **Plane Side** to its **Selection**. |
+| Fade splats | Use **Store Named Attribute** on the **Vertex** domain to write `displayOpacity`, from 0 for invisible to 1 for opaque. To fade the captured opacity, read `displayOpacity` with [**Geometric Property**](/MeshEditor/manual/modeling/materialx/geometry/#geometric-property) set to Float and multiply it first. |
+| Combine clouds | Connect them to [Join](/MeshEditor/manual/modeling/nodes/sources/#join). Clouds with linear colors can't join clouds with sRGB colors. |
+
+The colors of splats can't be edited. Writing `displayColor` or setting a radius has no effect on them.
+
+## Saving and export
+
+| Format | What it stores |
+| --- | --- |
+| [USD](/MeshEditor/manual/files/usd/#saving-a-stage) | Each cloud as a `ParticleField3DGaussianSplat` prim, including in `.usdz` packages. |
+| [glTF](/MeshEditor/manual/files/gltf/#export) | Each cloud as points with `KHR_gaussian_splatting`. |
+
+Splats blend in order of their depth or their distance from the camera, as the source file specifies. PLY captures use depth.
+glTF can only store order by distance. Export reports each cloud this changes. Its splats can overlap differently near the edges of a wide view.

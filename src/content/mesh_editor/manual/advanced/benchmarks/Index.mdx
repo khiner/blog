@@ -32,7 +32,7 @@ PROFILE=1 ./script/Build --release
 
 | `--bench-action` | Workload |
 | --- | --- |
-| `steady` | Renders the current view without moving it. |
+| `steady` | Renders the current view without moving it. Raster frames can reuse finished [Gaussian splats](/MeshEditor/manual/modeling/gaussian-splats/), so use `orbit` to time drawing them. |
 | `orbit` | Orbits the viewport camera each frame. |
 | `transform` | Alternates mesh objects between their original positions and a vertical offset. |
 | `drag` | Selects visible mesh objects, moves them in one continuous transform and commits it at the end. |

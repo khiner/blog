@@ -17,7 +17,7 @@ Use **File → Import → RealImpact** for a measured dataset folder.
 
 | Format | Contents |
 | --- | --- |
-| OBJ, PLY | A mesh with materials or colors from the file. |
+| OBJ, PLY | A mesh with materials or colors from the file. A `.ply` file can also hold [Gaussian splats](/MeshEditor/manual/modeling/gaussian-splats/). |
 | [glTF, GLB](/MeshEditor/manual/files/gltf/) | **File → Save glTF** exports the scenes with the results of your mesh edits. |
 | [USD](/MeshEditor/manual/files/usd/) | Import a stage or package. **File → Save USD** exports the active scene and animation, including variants, materials and camera outputs. |
 | [OpenVDB](/MeshEditor/manual/modeling/volumes/) (`.vdb`) | Import fog, smoke and level sets, including numbered sequences. **File → Save USD** writes edited volumes to new `.vdb` files. |
@@ -74,6 +74,8 @@ Import stops if MeshEditor can’t read a referenced MTL file or a required base
 ## Stanford PLY
 
 Choose **File → Import → Stanford PLY (.ply)**. The importer reads floating-point vertex positions (`x`, `y`, `z`) and polygon faces from the `vertex_indices` or `vertex_index` list. For point clouds without faces, use glTF.
+
+A file with the properties of a splat capture, such as `scale_0`, `rot_0` and `f_dc_0`, imports as [Gaussian splats](/MeshEditor/manual/modeling/gaussian-splats/#import-splats).
 
 MeshEditor averages `red`, `green`, `blue` or `r`, `g`, `b` into one material color. Use glTF to keep per-vertex colors.
 

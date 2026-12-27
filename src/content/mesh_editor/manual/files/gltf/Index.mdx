@@ -26,6 +26,7 @@ If you launched MeshEditor from Terminal, check there for additional warnings.
 | Nodes and hierarchy | The object tree shows the hierarchy. Nodes that reference the same mesh share geometry. Each camera or light has its own settings, even when nodes share a definition. |
 | Objects with multiple attachments | On a node with several attachments, meshes take priority over cameras and cameras over lights. Put attachments on separate child nodes to keep them all. |
 | Mesh primitives | Triangle lists, strips and fans become faces. MeshEditor also reads lines, line strips, line loops and points. On mixed meshes, extra parts appear as child objects. |
+| Gaussian splats | Points with `KHR_gaussian_splatting` become a [splat cloud](/MeshEditor/manual/modeling/gaussian-splats/). |
 | Surface attributes | Triangle meshes support normals, tangents, one color set (`COLOR_0`) and any number of UV maps. `TEXCOORD_0` becomes `st`, `TEXCOORD_1` becomes `st1` and so on. [UV maps and mesh colors](/MeshEditor/manual/modeling/uvs/) |
 | Skins, morph targets and animation clips | MeshEditor uses every joint weight, even for vertices with more than four influences. Joint node transforms set the rest pose. Clips can animate joint transforms and morph weights. [Skinning](/MeshEditor/manual/animation/rigging/skinning/) · [Morph targets](/MeshEditor/manual/animation/morph-targets/) |
 | Materials and images | Inspect assignments in the mesh’s material slots. Choose [material variants](/MeshEditor/manual/rendering/material-assignments/) at the document level. |
@@ -123,6 +124,7 @@ To keep the graph editable, select the material and choose **Properties → Expo
 | Images and sampling | OpenEXR, AVIF and Radiance HDR convert to PNG. Clamp to black becomes clamp to edge. Repacked channels share the first input’s UV mapping and sampler. |
 | Materials | The exporter approximates inputs outside the glTF surface model and drops displacement. MeshEditor keeps mesh assignments and document variants. Use [USD](/MeshEditor/manual/files/usd/) for per-object variant sets and bindings. |
 | Curves and points | Curve controls export as points. Use [Curve to Mesh](/MeshEditor/manual/modeling/nodes/curves/) first for a surface. Points lose their physical widths and IDs. |
+| Gaussian splats | glTF orders splats only by distance from the camera. Export reports each cloud ordered by depth. Use [USD](/MeshEditor/manual/files/usd/) to keep its order. |
 | Volumes | Export leaves volumes out and reports each one. Use [Volume To Mesh](/MeshEditor/manual/modeling/nodes/volumes/#volumetomesh) to keep the shape or [USD](/MeshEditor/manual/files/usd/) to keep the fog. |
 | Transforms and rigs | Complex animated transforms can be sampled. Projective transforms lose the non-affine part. Skins use linear blending on the exported vertices, so bends can differ from dual quaternion skinning or skinning a subdivision cage. |
 | Cameras | Framing may be sampled. An animated switch between perspective and orthographic uses the default projection throughout. Lens shift, extra clipping planes, depth of field, exposure, shutter, render settings and products are omitted. |
