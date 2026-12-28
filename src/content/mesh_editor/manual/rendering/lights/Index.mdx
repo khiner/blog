@@ -45,6 +45,40 @@ Object scale also changes the emitting area.
 **Length** excludes the caps, which emit no light.
 **Treat as line** ignores the radius.
 
+### Mesh lights
+
+Select a mesh with faces and choose **Add mesh light** in Properties.
+Open **Light**, choose a color and adjust **Luminance**.
+Place a white card facing the lit side of the mesh and switch to **Rendered**.
+If the card stays dark, check the face normals, the light links and the **Scene lights** switch.
+
+**Material sync** controls how a face's material affects the light.
+
+| Mode | What you see | What lights the card |
+| --- | --- | --- |
+| **Independent** | The surface material | Light color and intensity. New mesh lights start here. |
+| **Tint by material glow** | The surface material | The light color multiplied by the material's emission color and texture. Black emission gives no light. |
+| **Light only** | The light color on an opaque surface | Light color and intensity. The face ignores material shading and opacity. |
+
+Faces without a bound material use **Light only** until you assign one.
+For a blue display that casts warm light, give the display a blue emissive material and set the light to **Independent** with a warm color.
+For a sign whose letters light the room, choose **Tint by material glow** and use an emissive texture with a black background.
+Change **Exposure** to brighten the room while keeping the material's own glow unchanged.
+A directional MaterialX emission distribution can tint two receivers differently according to their angle to the emitting face.
+
+In the two material modes, cutouts remove light from the missing parts of the face.
+With [USD opacity](/MeshEditor/manual/rendering/materials/transparency/#usd-opacity), turn on **Presence** to fade the light with the surface.
+Leave it off for glowing glass that lights the room even at zero opacity.
+
+Single-sided faces emit toward their front side.
+Double-sided faces emit in both directions.
+**Normalize** divides emission by the total area of the transformed mesh, counting each triangle once.
+Dark parts of a texture still count toward that area.
+Increase shadow samples or refinement frames to reduce grain, especially when only small patches emit.
+
+**Remove mesh light** keeps the geometry and material and clears the light settings, links and light keys.
+Undo restores them together.
+
 ### Dome light
 
 A **Dome** surrounds the scene.

@@ -57,6 +57,10 @@ A linked **Occlusion** input supplies the final value directly. Use 0 for full o
 | **Emissive Strength** | Brightness multiplier for the emitted color. |
 | **Texture** under **Emissive** | sRGB image that multiplies **Emissive**, controlling emission across the surface. |
 
+To light other objects directly, select the emitting mesh and choose [Add mesh light](/MeshEditor/manual/rendering/lights/#mesh-lights).
+**Tint by material glow** uses the emissive color before **Emissive Strength**.
+Use **Exposure** on the light to control illumination separately.
+
 ## Unlit
 
 **Unlit** draws the base color, texture and mesh colors independently of the scene lighting.

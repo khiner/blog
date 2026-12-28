@@ -40,12 +40,27 @@ These menus use the [sample submodules](https://github.com/khiner/MeshEditor#sam
 | Value clips | [Choose clip files and retime them](/MeshEditor/manual/animation/value-clips/) to assemble motion from several sources. |
 | UsdSkel | Edit [armatures and skinning](/MeshEditor/manual/animation/rigging/skinning/), including dual quaternion skinning, and [blend shapes and inbetweens](/MeshEditor/manual/animation/morph-targets/). |
 | UsdShade | Inspect USD Preview Surface and MaterialX materials in [shader graphs](/MeshEditor/manual/rendering/materials/shader-graphs/). Check the UV names, color spaces, [UDIM tiles and image sequences](/MeshEditor/manual/rendering/textures/) and [displacement](/MeshEditor/manual/rendering/materials/shader-graphs/#displacement). |
-| UsdLux | Adjust distant, sphere, disk, rectangle and cylinder emitters, texture maps, photometric profiles and [light and shadow links](/MeshEditor/manual/rendering/lights/#light-and-shadow-linking). A dome lights the [world](/MeshEditor/manual/rendering/world/). |
+| UsdLux | Adjust mesh, distant, sphere, disk, rectangle and cylinder emitters, texture maps, photometric profiles and [light and shadow links](/MeshEditor/manual/rendering/lights/#light-and-shadow-linking). A dome lights the [world](/MeshEditor/manual/rendering/world/). |
 | Cameras and UsdRender | Edit the [physical camera](/MeshEditor/manual/rendering/cameras/). In **Scene controls → Render → Camera outputs**, preview a [settings entry or product](/MeshEditor/manual/rendering/output/#camera-outputs) with its own framing and resolution. |
 | UsdPhysics | Edit [bodies](/MeshEditor/manual/physics/rigid-bodies/), materials, [colliders and pair exclusions](/MeshEditor/manual/physics/collisions/) and [joints](/MeshEditor/manual/physics/joints/), including break thresholds. |
 
 MeshEditor can retain data it doesn’t display. NURBS curves may appear as empty objects.
-It skips geometry lights and portal lights, and usually excludes guide and proxy geometry except for hidden collision shapes.
+It skips separate `GeometryLight` and `PortalLight` prims and usually excludes guide and proxy geometry except for hidden collision shapes.
+
+### Mesh lights
+
+A Mesh with `MeshLightAPI` or `LightAPI` opens as one [editable mesh light](/MeshEditor/manual/rendering/lights/#mesh-lights).
+The composed `light:materialSyncMode` determines how the material affects lighting.
+With no override, `MeshLightAPI` defaults to **Tint by material glow** and generic `LightAPI` defaults to **Light only**.
+When both APIs are present, their order matters.
+An emissive material alone leaves the mesh an ordinary surface.
+
+New mesh lights save with `MeshLightAPI` on the Mesh prim.
+For imported lights, MeshEditor keeps the applied schemas in their relative order.
+Check renderer-specific shaders in the destination renderer.
+A connection that MeshEditor cannot evaluate may preview with the local input value.
+Editing that input replaces its connection.
+Exporting to glTF keeps the mesh and material and omits the mesh light.
 
 ## Source files
 
